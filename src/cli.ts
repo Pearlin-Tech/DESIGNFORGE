@@ -1,0 +1,1352 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import path from "node:path";
+import {
+  ASSETS_RELATIVE_PATH,
+  checkAssetsReferenceLinks,
+  formatAssetsSummary,
+  readAssets,
+  validateAssets,
+  validateAssetsUpdate,
+  writeAssetsAtomic,
+} from "./assets.js";
+import {
+  BRIEF_RELATIVE_PATH,
+  checkBriefReferenceLinks,
+  checkReferencesBriefLinks,
+  formatBriefSummary,
+  readBrief,
+  validateBrief,
+  validateBriefUpdate,
+  writeBriefAtomic,
+} from "./brief.js";
+import { invokeDesignKnowledge } from "./designKnowledge.js";
+import {
+  checkDesignSystemContrast,
+  checkDesignSystemLinks,
+  DESIGN_SYSTEM_RELATIVE_PATH,
+  formatDesignSystemSummary,
+  generateDesignSystemCss,
+  readDesignSystem,
+  validateDesignSystem,
+  validateDesignSystemUpdate,
+  writeDesignSystemAtomic,
+} from "./designSystem.js";
+import { inspectProject, toProjectSummary } from "./inspect.js";
+import {
+  formatReferencesSummary,
+  readReferences,
+  REFERENCES_RELATIVE_PATH,
+  validateReferences,
+  validateReferencesUpdate,
+  writeReferencesAtomic,
+} from "./reference.js";
+import { runReferenceCompare } from "./fidelity.js";
+import { runLighthouseCheck } from "./lighthouse.js";
+import { measureEfficiency } from "./metrics.js";
+import { runCodeReview } from "./review.js";
+import { runSeoCheck } from "./seo.js";
+import { runBrowserVerify } from "./verify.js";
+import {
+  createInitialState,
+  PLANNING_MODES,
+  readState,
+  STATE_RELATIVE_PATH,
+  validateState,
+  validateStateTransition,
+  writeStateAtomic,
+  writeStateExclusive,
+  type PlanningMode,
+} from "./state.js";
+
+const EXIT_OK = 0;
+const EXIT_ERROR = 1;
+const EXIT_USAGE = 2;
+
+const USAGE = `DESIGNFORGE CLI (v0.1.0)
+
+Usage:
+  designforge inspect [--root <project-path>]
+  designforge init [--root <project-path>] [--mode <direct|compact|phased>]
+  designforge state get [--root <project-path>]
+  designforge state update --file <path> [--root <project-path>]
+  designforge brief get [--root <project-path>]
+  designforge brief update --file <path> [--root <project-path>]
+  designforge reference get [--root <project-path>]
+  designforge reference update --file <path> [--root <project-path>]
+  designforge reference discover --industry <text> [--audience <text>] [--style <text>] [--aspects <csv>] [--limit <n>] [--python <bin>]
+  designforge reference compare [--root <project-path>] [--verify-report <path>]
+  designforge assets get [--root <project-path>]
+  designforge assets update --file <path> [--root <project-path>]
+  designforge design search --query <text> [--root <project-path>] [--domains <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
+  designforge design recommend [--root <project-path>] [--query <text>] [--types <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
+  designforge design profile [--root <project-path>] [--query <text>] [--types <csv>] [--python <bin>]
+  designforge system get [--root <project-path>]
+  designforge system update --file <path> [--root <project-path>]
+  designforge system css [--root <project-path>] [--out <path>] [--force]
+  designforge components select [--root <project-path>] [--query <text>] [--category <cat>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
+  designforge review code [--root <project-path>]
+  designforge seo check [--root <project-path>] [--entry <file>] [--site-url <url>]
+  designforge verify browser [--root <project-path>] [--entry <file>] [--out-dir <dir>] [--chrome <path>] [--skip-browser]
+  designforge verify lighthouse [--root <project-path>] [--entry <file>] [--out <path>] [--baseline <path>] [--chrome <path>]
+  designforge metrics summary [--root <project-path>]
+
+All commands emit JSON on stdout and diagnostics on stderr.
+`;
+
+interface ParsedArgs {
+  positionals: string[];
+  flags: Map<string, string>;
+  boolFlags: Set<string>;
+  help: boolean;
+}
+
+class UsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UsageError";
+  }
+}
+
+const VALUE_FLAGS = new Set([
+  "--root",
+  "--file",
+  "--mode",
+  "--query",
+  "--domains",
+  "--types",
+  "--category",
+  "--industry",
+  "--audience",
+  "--style",
+  "--aspects",
+  "--limit",
+  "--budget",
+  "--python",
+  "--out",
+  "--out-dir",
+  "--entry",
+  "--site-url",
+  "--chrome",
+  "--baseline",
+  "--verify-report",
+]);
+const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser"]);
+
+function parseArgs(argv: string[]): ParsedArgs {
+  const positionals: string[] = [];
+  const flags = new Map<string, string>();
+  const boolFlags = new Set<string>();
+  let help = false;
+
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i]!;
+    if (token === "--help" || token === "-h") {
+      help = true;
+      continue;
+    }
+    if (BOOLEAN_FLAGS.has(token)) {
+      boolFlags.add(token);
+      continue;
+    }
+    if (token.startsWith("--")) {
+      const eqIndex = token.indexOf("=");
+      if (eqIndex !== -1) {
+        const key = token.slice(0, eqIndex);
+        const value = token.slice(eqIndex + 1);
+        if (!VALUE_FLAGS.has(key)) {
+          throw new UsageError(`Unknown flag: ${key}`);
+        }
+        if (value.length === 0) {
+          throw new UsageError(`Flag ${key} requires a value`);
+        }
+        flags.set(key, value);
+        continue;
+      }
+      if (!VALUE_FLAGS.has(token)) {
+        throw new UsageError(`Unknown flag: ${token}`);
+      }
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith("-")) {
+        throw new UsageError(`Flag ${token} requires a value`);
+      }
+      flags.set(token, next);
+      i++;
+      continue;
+    }
+    if (token.startsWith("-")) {
+      throw new UsageError(`Unknown flag: ${token}`);
+    }
+    positionals.push(token);
+  }
+
+  return { positionals, flags, boolFlags, help };
+}
+
+function rejectDisallowedFlags(
+  flags: Map<string, string>,
+  allowed: Set<string>,
+  command: string,
+  boolFlags?: Set<string>,
+  allowedBoolFlags?: Set<string>,
+): void {
+  for (const key of flags.keys()) {
+    if (!allowed.has(key)) {
+      throw new UsageError(`Flag ${key} is not supported by "${command}"`);
+    }
+  }
+  if (boolFlags) {
+    for (const key of boolFlags) {
+      if (!allowedBoolFlags || !allowedBoolFlags.has(key)) {
+        throw new UsageError(`Flag ${key} is not supported by "${command}"`);
+      }
+    }
+  }
+}
+
+function printJson(payload: unknown): void {
+  process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+}
+
+function handleInspect(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "inspect");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const result = inspectProject(root);
+  printJson(result);
+  return EXIT_OK;
+}
+
+function handleInit(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--mode"]), "init");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+
+  const modeRaw = args.flags.get("--mode") ?? "phased";
+  if (!PLANNING_MODES.includes(modeRaw as PlanningMode)) {
+    throw new UsageError(`Invalid --mode "${modeRaw}". Expected one of: ${PLANNING_MODES.join(", ")}`);
+  }
+
+  const inspection = inspectProject(root);
+  if (inspection.state.exists) {
+    process.stderr.write(
+      `Error: ${STATE_RELATIVE_PATH} already exists at ${root}. Existing state was preserved.\n`,
+    );
+    return EXIT_ERROR;
+  }
+
+  const initialState = createInitialState(toProjectSummary(inspection), modeRaw as PlanningMode);
+  try {
+    const statePath = writeStateExclusive(root, initialState);
+    printJson({ created: true, path: statePath, state: initialState });
+    return EXIT_OK;
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "EEXIST") {
+      process.stderr.write(
+        `Error: ${STATE_RELATIVE_PATH} already exists at ${root}. Existing state was preserved.\n`,
+      );
+      return EXIT_ERROR;
+    }
+    throw err;
+  }
+}
+
+function handleStateGet(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "state get");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readState(root);
+  if (result.status === "missing") {
+    process.stderr.write(`Error: State file not found at ${result.path}. Run "designforge init" first.\n`);
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid state file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+  printJson(result.state);
+  return EXIT_OK;
+}
+
+function handleStateUpdate(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--file"]), "state update");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const fileArg = args.flags.get("--file");
+  if (!fileArg) {
+    throw new UsageError('"state update" requires --file <path>');
+  }
+
+  inspectProjectRootExists(root);
+
+  const existing = readState(root);
+  if (existing.status === "missing") {
+    process.stderr.write(`Error: State file not found at ${existing.path}. Run "designforge init" first.\n`);
+    return EXIT_ERROR;
+  }
+  if (existing.status === "invalid") {
+    process.stderr.write(`Error: Existing state file at ${existing.path} is invalid and will not be overwritten:\n`);
+    for (const err of existing.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const updatePath = path.resolve(process.cwd(), fileArg);
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(updatePath, "utf8");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Unable to read update file ${updatePath}: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Update file ${updatePath} contains invalid JSON: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  const validation = validateState(parsed);
+  if (!validation.ok) {
+    process.stderr.write("Error: Proposed state failed validation (previous state unchanged):\n");
+    for (const err of validation.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const transitionErrors = validateStateTransition(existing.state, validation.value);
+  if (transitionErrors.length > 0) {
+    process.stderr.write("Error: Proposed state transition is not allowed (previous state unchanged):\n");
+    for (const err of transitionErrors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const statePath = writeStateAtomic(root, validation.value);
+  printJson({ updated: true, path: statePath, state: validation.value });
+  return EXIT_OK;
+}
+
+function handleBriefGet(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "brief get");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readBrief(root);
+  if (result.status === "missing") {
+    process.stderr.write(
+      `Error: Brief file not found at ${result.path}. Run "designforge brief update --file <path>" to create one.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid brief file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const warnings = checkBriefReferenceLinks(root, result.brief);
+  const summary = formatBriefSummary(result.brief, warnings);
+  printJson({ brief: result.brief, summary, warnings });
+  return EXIT_OK;
+}
+
+function handleBriefUpdate(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--file"]), "brief update");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const fileArg = args.flags.get("--file");
+  if (!fileArg) {
+    throw new UsageError('"brief update" requires --file <path>');
+  }
+
+  inspectProjectRootExists(root);
+
+  const existing = readBrief(root);
+  if (existing.status === "invalid") {
+    process.stderr.write(
+      `Error: Existing brief file at ${existing.path} is invalid and will not be overwritten:\n`,
+    );
+    for (const err of existing.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const updatePath = path.resolve(process.cwd(), fileArg);
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(updatePath, "utf8");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Unable to read brief update file ${updatePath}: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Brief update file ${updatePath} contains invalid JSON: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  const validation = validateBrief(parsed);
+  if (!validation.ok) {
+    process.stderr.write(
+      `Error: Proposed brief failed validation (${existing.status === "ok" ? "previous brief unchanged" : `${BRIEF_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const err of validation.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  if (existing.status === "ok") {
+    const updateErrors = validateBriefUpdate(existing.brief, validation.value);
+    if (updateErrors.length > 0) {
+      process.stderr.write("Error: Proposed brief update is not allowed (previous brief unchanged):\n");
+      for (const err of updateErrors) {
+        process.stderr.write(`  - ${err}\n`);
+      }
+      return EXIT_ERROR;
+    }
+  }
+
+  const crossFileIssues = checkBriefReferenceLinks(root, validation.value);
+  if (validation.value.status === "confirmed" && crossFileIssues.length > 0) {
+    process.stderr.write(
+      `Error: Confirmed brief has unresolved reference issues (${existing.status === "ok" ? "previous brief unchanged" : `${BRIEF_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const issue of crossFileIssues) {
+      process.stderr.write(`  - ${issue.message}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const created = existing.status === "missing";
+  const briefPath = writeBriefAtomic(root, validation.value);
+  const summary = formatBriefSummary(validation.value, crossFileIssues);
+  printJson({
+    created,
+    updated: !created,
+    path: briefPath,
+    brief: validation.value,
+    summary,
+    warnings: crossFileIssues,
+  });
+  return EXIT_OK;
+}
+
+function handleReferenceGet(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "reference get");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readReferences(root);
+  if (result.status === "missing") {
+    process.stderr.write(
+      `Error: References file not found at ${result.path}. Run "designforge reference update --file <path>" to create one.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid references file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const { issues } = checkReferencesBriefLinks(root, result.references);
+  const summary = formatReferencesSummary(
+    result.references,
+    issues.map((i) => i.code),
+  );
+  printJson({ references: result.references, summary, warnings: issues });
+  return EXIT_OK;
+}
+
+function handleReferenceUpdate(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--file"]), "reference update");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const fileArg = args.flags.get("--file");
+  if (!fileArg) {
+    throw new UsageError('"reference update" requires --file <path>');
+  }
+
+  inspectProjectRootExists(root);
+
+  const existing = readReferences(root);
+  if (existing.status === "invalid") {
+    process.stderr.write(
+      `Error: Existing references file at ${existing.path} is invalid and will not be overwritten:\n`,
+    );
+    for (const err of existing.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const updatePath = path.resolve(process.cwd(), fileArg);
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(updatePath, "utf8");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Unable to read reference update file ${updatePath}: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(
+      `Error: Reference update file ${updatePath} contains invalid JSON: ${message}\n`,
+    );
+    return EXIT_ERROR;
+  }
+
+  const validation = validateReferences(parsed);
+  if (!validation.ok) {
+    process.stderr.write(
+      `Error: Proposed references failed validation (${existing.status === "ok" ? "previous references unchanged" : `${REFERENCES_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const err of validation.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  if (existing.status === "ok") {
+    const updateErrors = validateReferencesUpdate(existing.references, validation.value);
+    if (updateErrors.length > 0) {
+      process.stderr.write(
+        "Error: Proposed references update is not allowed (previous references unchanged):\n",
+      );
+      for (const err of updateErrors) {
+        process.stderr.write(`  - ${err}\n`);
+      }
+      return EXIT_ERROR;
+    }
+  }
+
+  const { briefStatus, issues } = checkReferencesBriefLinks(root, validation.value);
+  if (briefStatus === "confirmed" && issues.length > 0) {
+    process.stderr.write(
+      `Error: Proposed references conflict with confirmed ${BRIEF_RELATIVE_PATH} (${existing.status === "ok" ? "previous references unchanged" : `${REFERENCES_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const issue of issues) {
+      process.stderr.write(`  - ${issue.message}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const created = existing.status === "missing";
+  const refsPath = writeReferencesAtomic(root, validation.value);
+  const summary = formatReferencesSummary(
+    validation.value,
+    issues.map((i) => i.code),
+  );
+  printJson({
+    created,
+    updated: !created,
+    path: refsPath,
+    references: validation.value,
+    summary,
+    warnings: issues,
+  });
+  return EXIT_OK;
+}
+
+function parsePositiveLimit(raw: string | undefined, fallback: number, max: number): number {
+  if (raw === undefined) return fallback;
+  if (!/^\d+$/.test(raw)) {
+    throw new UsageError(`Invalid --limit "${raw}". Expected an integer between 1 and ${max}`);
+  }
+  const n = Number(raw);
+  if (n < 1 || n > max) {
+    throw new UsageError(`Invalid --limit "${raw}". Expected an integer between 1 and ${max}`);
+  }
+  return n;
+}
+
+function parseBudget(raw: string | undefined): "low" | "standard" {
+  const val = raw ?? "standard";
+  if (val !== "low" && val !== "standard") {
+    throw new UsageError(`Invalid --budget "${val}". Expected "low" or "standard"`);
+  }
+  return val;
+}
+
+function handleDesignSearch(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--domains", "--limit", "--budget", "--python"]),
+    "design search",
+    args.boolFlags,
+    new Set(["--allow-paid"]),
+  );
+  const query = args.flags.get("--query");
+  if (!query || query.trim().length === 0) {
+    throw new UsageError('"design search" requires --query <text>');
+  }
+
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const inspection = inspectProject(root);
+  const domainsRaw = args.flags.get("--domains");
+  const domains = domainsRaw
+    ? domainsRaw
+        .split(",")
+        .map((d) => d.trim())
+        .filter((d) => d.length > 0)
+    : undefined;
+
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    query: query.trim(),
+    framework: inspection.framework,
+    maxResults: parsePositiveLimit(args.flags.get("--limit"), 3, 20),
+    performanceBudget: parseBudget(args.flags.get("--budget")),
+    allowPaid: args.boolFlags.has("--allow-paid"),
+    ...(domains ? { domains } : {}),
+  };
+
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("search", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function handleDesignRecommend(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--types", "--limit", "--budget", "--python"]),
+    "design recommend",
+    args.boolFlags,
+    new Set(["--allow-paid"]),
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const inspection = inspectProject(root);
+
+  const briefResult = readBrief(root);
+  if (briefResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid brief file at ${briefResult.path}:\n`);
+    for (const err of briefResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const refsResult = readReferences(root);
+  if (refsResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid references file at ${refsResult.path}:\n`);
+    for (const err of refsResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const query = args.flags.get("--query");
+  if ((!query || query.trim().length === 0) && briefResult.status === "missing") {
+    throw new UsageError(
+      '"design recommend" requires --query <text> when .designforge/BRIEF.json does not exist',
+    );
+  }
+
+  const typesRaw = args.flags.get("--types");
+  const projectTypes = typesRaw
+    ? typesRaw
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0)
+    : undefined;
+
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    framework: inspection.framework,
+    existingDesignFiles: inspection.designFiles,
+    installedDependencies: inspection.installedDependencies,
+    maxPerDomain: parsePositiveLimit(args.flags.get("--limit"), 2, 10),
+    performanceBudget: parseBudget(args.flags.get("--budget")),
+    allowPaid: args.boolFlags.has("--allow-paid"),
+    ...(query ? { query: query.trim() } : {}),
+    ...(projectTypes && projectTypes.length > 0 ? { projectTypes } : {}),
+    brief: briefResult.status === "ok" ? briefResult.brief : null,
+    references: refsResult.status === "ok" ? refsResult.references : null,
+  };
+
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("recommend", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function handleDesignProfile(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--types", "--python"]),
+    "design profile",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const briefResult = fs.existsSync(root) ? readBrief(root) : ({ status: "missing", path: "" } as const);
+  if (briefResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid brief file at ${briefResult.path}:\n`);
+    for (const err of briefResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const query = args.flags.get("--query");
+  const typesRaw = args.flags.get("--types");
+  const projectTypes = typesRaw
+    ? typesRaw
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0)
+    : undefined;
+
+  if ((!query || query.trim().length === 0) && !projectTypes?.length && briefResult.status === "missing") {
+    throw new UsageError(
+      '"design profile" requires --query <text> or --types <csv> when .designforge/BRIEF.json does not exist',
+    );
+  }
+
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    ...(query ? { query: query.trim() } : {}),
+    ...(projectTypes && projectTypes.length > 0 ? { projectTypes } : {}),
+    brief: briefResult.status === "ok" ? briefResult.brief : null,
+  };
+
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("profiles", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function handleSystemGet(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "system get");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readDesignSystem(root);
+  if (result.status === "missing") {
+    process.stderr.write(
+      `Error: Design system file not found at ${result.path}. Run "designforge system update --file <path>" to create one.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid design system file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const { issues, missingAssets } = checkDesignSystemLinks(root, result.designSystem);
+  const contrast = checkDesignSystemContrast(result.designSystem);
+  const summary = formatDesignSystemSummary(result.designSystem, issues, contrast);
+  printJson({
+    designSystem: result.designSystem,
+    summary,
+    contrast,
+    missingAssets,
+    warnings: issues,
+  });
+  return EXIT_OK;
+}
+
+function handleSystemUpdate(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--file"]), "system update");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const fileArg = args.flags.get("--file");
+  if (!fileArg) {
+    throw new UsageError('"system update" requires --file <path>');
+  }
+
+  inspectProjectRootExists(root);
+
+  const existing = readDesignSystem(root);
+  if (existing.status === "invalid") {
+    process.stderr.write(
+      `Error: Existing design system file at ${existing.path} is invalid and will not be overwritten:\n`,
+    );
+    for (const err of existing.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const updatePath = path.resolve(process.cwd(), fileArg);
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(updatePath, "utf8");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Unable to read design system update file ${updatePath}: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(
+      `Error: Design system update file ${updatePath} contains invalid JSON: ${message}\n`,
+    );
+    return EXIT_ERROR;
+  }
+
+  const validation = validateDesignSystem(parsed);
+  if (!validation.ok) {
+    process.stderr.write(
+      `Error: Proposed design system failed validation (${existing.status === "ok" ? "previous record unchanged" : `${DESIGN_SYSTEM_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const err of validation.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  if (existing.status === "ok") {
+    const updateErrors = validateDesignSystemUpdate(existing.designSystem, validation.value);
+    if (updateErrors.length > 0) {
+      process.stderr.write(
+        "Error: Proposed design system update is not allowed (previous record unchanged):\n",
+      );
+      for (const err of updateErrors) {
+        process.stderr.write(`  - ${err}\n`);
+      }
+      return EXIT_ERROR;
+    }
+  }
+
+  const { issues, missingAssets } = checkDesignSystemLinks(root, validation.value);
+  const blockingIssues = issues.filter(
+    (issue) => issue.code !== "missing_asset" && issue.code !== "brief_missing",
+  );
+  if (validation.value.status === "confirmed" && blockingIssues.length > 0) {
+    process.stderr.write(
+      `Error: Confirmed design system has cross-file or verification issues (${existing.status === "ok" ? "previous record unchanged" : `${DESIGN_SYSTEM_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const issue of blockingIssues) {
+      process.stderr.write(`  - ${issue.message}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const contrast = checkDesignSystemContrast(validation.value);
+  const created = existing.status === "missing";
+  const filePath = writeDesignSystemAtomic(root, validation.value);
+  const summary = formatDesignSystemSummary(validation.value, issues, contrast);
+  printJson({
+    created,
+    updated: !created,
+    path: filePath,
+    designSystem: validation.value,
+    summary,
+    contrast,
+    missingAssets,
+    warnings: issues,
+  });
+  return EXIT_OK;
+}
+
+function handleSystemCss(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--out"]),
+    "system css",
+    args.boolFlags,
+    new Set(["--force"]),
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readDesignSystem(root);
+  if (result.status === "missing") {
+    process.stderr.write(
+      `Error: Design system file not found at ${result.path}. Run "designforge system update --file <path>" first.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid design system file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const css = generateDesignSystemCss(result.designSystem);
+  const outArg = args.flags.get("--out");
+  if (!outArg) {
+    printJson({ written: false, path: null, css });
+    return EXIT_OK;
+  }
+
+  const outPath = path.resolve(process.cwd(), outArg);
+  const force = args.boolFlags.has("--force");
+  if (fs.existsSync(outPath) && !force) {
+    process.stderr.write(
+      `Error: Output file already exists at ${outPath}. Inspect existing styles first or pass --force to overwrite.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, css, "utf8");
+  printJson({ written: true, path: outPath, css });
+  return EXIT_OK;
+}
+
+function handleReferenceDiscover(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--industry", "--audience", "--style", "--aspects", "--limit", "--python"]),
+    "reference discover",
+  );
+  const industry = args.flags.get("--industry");
+  if (!industry || industry.trim().length === 0) {
+    throw new UsageError('"reference discover" requires --industry <text>');
+  }
+
+  const aspectsRaw = args.flags.get("--aspects");
+  const aspects = aspectsRaw
+    ? aspectsRaw
+        .split(",")
+        .map((a) => a.trim())
+        .filter((a) => a.length > 0)
+    : [];
+
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    industry: industry.trim(),
+    audience: args.flags.get("--audience")?.trim() ?? "",
+    style: args.flags.get("--style")?.trim() ?? "",
+    aspects,
+    maxResults: parsePositiveLimit(args.flags.get("--limit"), 4, 10),
+  };
+
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("discover", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function handleAssetsGet(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "assets get");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const result = readAssets(root);
+  if (result.status === "missing") {
+    process.stderr.write(
+      `Error: Assets file not found at ${result.path}. Run "designforge assets update --file <path>" to create one.\n`,
+    );
+    return EXIT_ERROR;
+  }
+  if (result.status === "invalid") {
+    process.stderr.write(`Error: Invalid assets file at ${result.path}:\n`);
+    for (const err of result.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const warnings = checkAssetsReferenceLinks(root, result.assets);
+  const summary = formatAssetsSummary(result.assets, warnings);
+  printJson({ assets: result.assets, summary, warnings });
+  return EXIT_OK;
+}
+
+function handleAssetsUpdate(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--file"]), "assets update");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const fileArg = args.flags.get("--file");
+  if (!fileArg) {
+    throw new UsageError('"assets update" requires --file <path>');
+  }
+
+  inspectProjectRootExists(root);
+
+  const existing = readAssets(root);
+  if (existing.status === "invalid") {
+    process.stderr.write(
+      `Error: Existing assets file at ${existing.path} is invalid and will not be overwritten:\n`,
+    );
+    for (const err of existing.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const updatePath = path.resolve(process.cwd(), fileArg);
+  let rawText: string;
+  try {
+    rawText = fs.readFileSync(updatePath, "utf8");
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Unable to read assets update file ${updatePath}: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: Assets update file ${updatePath} contains invalid JSON: ${message}\n`);
+    return EXIT_ERROR;
+  }
+
+  const validation = validateAssets(parsed);
+  if (!validation.ok) {
+    process.stderr.write(
+      `Error: Proposed assets failed validation (${existing.status === "ok" ? "previous file unchanged" : `${ASSETS_RELATIVE_PATH} not created`}):\n`,
+    );
+    for (const err of validation.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  if (existing.status === "ok") {
+    const updateErrors = validateAssetsUpdate(existing.assets, validation.value);
+    if (updateErrors.length > 0) {
+      process.stderr.write("Error: Proposed assets update is not allowed (previous file unchanged):\n");
+      for (const err of updateErrors) {
+        process.stderr.write(`  - ${err}\n`);
+      }
+      return EXIT_ERROR;
+    }
+  }
+
+  const warnings = checkAssetsReferenceLinks(root, validation.value);
+  const created = existing.status === "missing";
+  const filePath = writeAssetsAtomic(root, validation.value);
+  const summary = formatAssetsSummary(validation.value, warnings);
+  printJson({
+    created,
+    updated: !created,
+    path: filePath,
+    assets: validation.value,
+    summary,
+    warnings,
+  });
+  return EXIT_OK;
+}
+
+function handleComponentsSelect(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--category", "--limit", "--budget", "--python"]),
+    "components select",
+    args.boolFlags,
+    new Set(["--allow-paid"]),
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const inspection = inspectProject(root);
+
+  const briefResult = readBrief(root);
+  if (briefResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid brief file at ${briefResult.path}:\n`);
+    for (const err of briefResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const refsResult = readReferences(root);
+  if (refsResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid references file at ${refsResult.path}:\n`);
+    for (const err of refsResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const dsResult = readDesignSystem(root);
+  if (dsResult.status === "invalid") {
+    process.stderr.write(`Error: Invalid design system file at ${dsResult.path}:\n`);
+    for (const err of dsResult.errors) {
+      process.stderr.write(`  - ${err}\n`);
+    }
+    return EXIT_ERROR;
+  }
+
+  const query = args.flags.get("--query");
+  if ((!query || query.trim().length === 0) && briefResult.status === "missing") {
+    throw new UsageError(
+      '"components select" requires --query <text> when .designforge/BRIEF.json does not exist',
+    );
+  }
+
+  const category = args.flags.get("--category");
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    framework: inspection.framework,
+    installedDependencies: inspection.installedDependencies,
+    maxResults: parsePositiveLimit(args.flags.get("--limit"), 2, 10),
+    performanceBudget: parseBudget(args.flags.get("--budget")),
+    allowPaid: args.boolFlags.has("--allow-paid"),
+    ...(query ? { query: query.trim() } : {}),
+    ...(category ? { category: category.trim() } : {}),
+    brief: briefResult.status === "ok" ? briefResult.brief : null,
+    references: refsResult.status === "ok" ? refsResult.references : null,
+    designSystem: dsResult.status === "ok" ? dsResult.designSystem : null,
+  };
+
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("components", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function inspectProjectRootExists(root: string): void {
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(root);
+  } catch {
+    throw new Error(`Project root does not exist: ${root}`);
+  }
+  if (!stat.isDirectory()) {
+    throw new Error(`Project root is not a directory: ${root}`);
+  }
+}
+
+function handleReferenceCompare(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--verify-report"]), "reference compare");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const vr = args.flags.get("--verify-report");
+  const report = runReferenceCompare(root, vr ? path.resolve(process.cwd(), vr) : undefined);
+  printJson(report);
+  return EXIT_OK;
+}
+
+function handleReviewCode(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "review code");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const report = runCodeReview(root);
+  printJson(report);
+  return EXIT_OK;
+}
+
+function handleSeoCheck(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--entry", "--site-url"]), "seo check");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const entry = args.flags.get("--entry");
+  const siteUrl = args.flags.get("--site-url");
+  const report = runSeoCheck(root, {
+    ...(entry ? { entry } : {}),
+    ...(siteUrl ? { siteUrl } : {}),
+  });
+  printJson(report);
+  return EXIT_OK;
+}
+
+async function handleVerifyBrowser(args: ParsedArgs): Promise<number> {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--entry", "--out-dir", "--chrome"]),
+    "verify browser",
+    args.boolFlags,
+    new Set(["--skip-browser"]),
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const entry = args.flags.get("--entry");
+  const outDir = args.flags.get("--out-dir");
+  const chromePath = args.flags.get("--chrome");
+  const report = await runBrowserVerify(root, {
+    ...(entry ? { entry } : {}),
+    ...(outDir ? { outDir: path.resolve(process.cwd(), outDir) } : {}),
+    ...(chromePath ? { chromePath } : {}),
+    skipBrowser: args.boolFlags.has("--skip-browser"),
+  });
+  printJson(report);
+  return EXIT_OK;
+}
+
+async function handleVerifyLighthouse(args: ParsedArgs): Promise<number> {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--entry", "--out", "--baseline", "--chrome"]),
+    "verify lighthouse",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const entry = args.flags.get("--entry");
+  const outArg = args.flags.get("--out");
+  const baselineArg = args.flags.get("--baseline");
+  const chromePath = args.flags.get("--chrome");
+  const report = await runLighthouseCheck(root, {
+    ...(entry ? { entry } : {}),
+    ...(outArg ? { outPath: path.resolve(process.cwd(), outArg) } : {}),
+    ...(baselineArg ? { baselinePath: path.resolve(process.cwd(), baselineArg) } : {}),
+    ...(chromePath ? { chromePath } : {}),
+  });
+  printJson(report);
+  return EXIT_OK;
+}
+
+function handleMetricsSummary(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "metrics summary");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  printJson(measureEfficiency(root));
+  return EXIT_OK;
+}
+
+export async function run(argv: string[]): Promise<number> {
+  const args = parseArgs(argv);
+  if (args.help || args.positionals.length === 0) {
+    process.stdout.write(USAGE);
+    return args.help ? EXIT_OK : EXIT_USAGE;
+  }
+
+  const [cmd, sub] = args.positionals;
+
+  if (cmd === "inspect") {
+    if (args.positionals.length !== 1) {
+      throw new UsageError(`Unexpected arguments for "inspect": ${args.positionals.slice(1).join(" ")}`);
+    }
+    return handleInspect(args);
+  }
+
+  if (cmd === "init") {
+    if (args.positionals.length !== 1) {
+      throw new UsageError(`Unexpected arguments for "init": ${args.positionals.slice(1).join(" ")}`);
+    }
+    return handleInit(args);
+  }
+
+  if (cmd === "state") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "state get" or "state update"');
+    }
+    if (sub === "get") return handleStateGet(args);
+    if (sub === "update") return handleStateUpdate(args);
+    throw new UsageError(`Unknown state subcommand: ${sub}`);
+  }
+
+  if (cmd === "brief") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "brief get" or "brief update"');
+    }
+    if (sub === "get") return handleBriefGet(args);
+    if (sub === "update") return handleBriefUpdate(args);
+    throw new UsageError(`Unknown brief subcommand: ${sub}`);
+  }
+
+  if (cmd === "reference") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError(
+        'Expected "reference get", "reference update", "reference discover", or "reference compare"',
+      );
+    }
+    if (sub === "get") return handleReferenceGet(args);
+    if (sub === "update") return handleReferenceUpdate(args);
+    if (sub === "discover") return handleReferenceDiscover(args);
+    if (sub === "compare") return handleReferenceCompare(args);
+    throw new UsageError(`Unknown reference subcommand: ${sub}`);
+  }
+
+  if (cmd === "assets") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "assets get" or "assets update"');
+    }
+    if (sub === "get") return handleAssetsGet(args);
+    if (sub === "update") return handleAssetsUpdate(args);
+    throw new UsageError(`Unknown assets subcommand: ${sub}`);
+  }
+
+  if (cmd === "design") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "design search", "design recommend", or "design profile"');
+    }
+    if (sub === "search") return handleDesignSearch(args);
+    if (sub === "recommend") return handleDesignRecommend(args);
+    if (sub === "profile") return handleDesignProfile(args);
+    throw new UsageError(`Unknown design subcommand: ${sub}`);
+  }
+
+  if (cmd === "system") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "system get", "system update", or "system css"');
+    }
+    if (sub === "get") return handleSystemGet(args);
+    if (sub === "update") return handleSystemUpdate(args);
+    if (sub === "css") return handleSystemCss(args);
+    throw new UsageError(`Unknown system subcommand: ${sub}`);
+  }
+
+  if (cmd === "components") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "components select"');
+    }
+    if (sub === "select") return handleComponentsSelect(args);
+    throw new UsageError(`Unknown components subcommand: ${sub}`);
+  }
+
+  if (cmd === "review") {
+    if (args.positionals.length !== 2 || sub !== "code") {
+      throw new UsageError('Expected "review code"');
+    }
+    return handleReviewCode(args);
+  }
+
+  if (cmd === "seo") {
+    if (args.positionals.length !== 2 || sub !== "check") {
+      throw new UsageError('Expected "seo check"');
+    }
+    return handleSeoCheck(args);
+  }
+
+  if (cmd === "verify") {
+    if (args.positionals.length !== 2) {
+      throw new UsageError('Expected "verify browser" or "verify lighthouse"');
+    }
+    if (sub === "browser") return await handleVerifyBrowser(args);
+    if (sub === "lighthouse") return await handleVerifyLighthouse(args);
+    throw new UsageError(`Unknown verify subcommand: ${sub}`);
+  }
+
+  if (cmd === "metrics") {
+    if (args.positionals.length !== 2 || sub !== "summary") {
+      throw new UsageError('Expected "metrics summary"');
+    }
+    return handleMetricsSummary(args);
+  }
+
+  throw new UsageError(`Unknown command: ${cmd}`);
+}
+
+run(process.argv.slice(2))
+  .then((code) => {
+    process.exitCode = code;
+  })
+  .catch((err) => {
+    const message = err instanceof Error ? err.message : String(err);
+    process.stderr.write(`Error: ${message}\n`);
+    process.exitCode = err instanceof UsageError ? EXIT_USAGE : EXIT_ERROR;
+  });
