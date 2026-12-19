@@ -1,0 +1,156 @@
+# DESIGNFORGE
+
+Local-first skill and CLI framework for planning, briefing, analyzing references, recommending design patterns, and verifying web and frontend work across coding agents.
+
+> **Current status (Milestone 2 discovery & visual assets slice):** Includes seven skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`), the local TypeScript CLI (`inspect`, `init`, `state`, `brief`, `reference`, `assets`, `design`, `system`, `components`), CSS custom-property generation, and the optional stdlib-only Python design/component/discovery catalog (`typography`, `layouts`, `palettes`, `motion`, `components`, `discovery_sources`). Live package installation helpers, copy, review, SEO, and Lighthouse checks remain later milestones (see [plan.md](./plan.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DESIGN-SYSTEM-PLAN.md](./docs/DESIGN-SYSTEM-PLAN.md), [docs/DISCOVERY-AND-ASSETS.md](./docs/DISCOVERY-AND-ASSETS.md), and [docs/ROADMAP.md](./docs/ROADMAP.md)).
+
+## Requirements
+
+- Node.js `>=22.0.0` (verified locally on Node `v24.14.0`)
+- npm
+- Zero runtime npm dependencies (dev dependencies: `typescript`, `@types/node`)
+- **Optional:** Python `3.10+` (standard library only) for `design search` and `design recommend`. Verified locally on `Python 3.15.0a3` (alpha); core `inspect`, `init`, `state`, `brief`, and `reference` commands work without Python.
+
+## Installation & Build
+
+```bash
+npm install
+npm run typecheck
+npm run build
+npm run test          # TypeScript tests only (no Python required)
+npm run test:python   # Python catalog & recommendation tests (requires python3)
+npm run test:all      # Both suites
+```
+
+`npm run build` compiles `src/` to `dist/cli.js`. Keep `dist/`, `data/design/`, and `tools/design_knowledge/` together in this repository — `src/designKnowledge.ts` resolves the Python scripts relative to `dist/cli.js`.
+
+## CLI Usage
+
+All commands accept `--root <project-path>` (default: current directory). Output is JSON on `stdout` and diagnostics on `stderr`. Exit codes: `0` success, `1` runtime/validation/state error, `2` invalid CLI usage.
+
+```bash
+# Inspect framework, scripts, design files, and state/brief/references status
+node dist/cli.js inspect --root /path/to/project
+
+# Phased workflow state (.designforge/STATE.json)
+node dist/cli.js init --root /path/to/project [--mode <direct|compact|phased>]
+node dist/cli.js state get --root /path/to/project
+node dist/cli.js state update --root /path/to/project --file /tmp/next-state.json
+
+# Reference records (.designforge/REFERENCES.json) & discovery links
+node dist/cli.js reference get --root /path/to/project
+node dist/cli.js reference update --root /path/to/project --file /tmp/next-refs.json
+node dist/cli.js reference discover --industry portfolio --audience "creative directors" --style "dark editorial" --aspects "layout,typography,art-direction,motion" [--limit 4] [--python <bin>]
+
+# Visual asset plan (.designforge/ASSETS.json)
+node dist/cli.js assets get --root /path/to/project
+node dist/cli.js assets update --root /path/to/project --file /tmp/next-assets.json
+
+# Vision brief (.designforge/BRIEF.json)
+node dist/cli.js brief get --root /path/to/project
+node dist/cli.js brief update --root /path/to/project --file /tmp/next-brief.json
+
+# Local design catalog search, recommendations & project profiles (optional Python 3.10+)
+node dist/cli.js design search --query "boutique hotel editorial" --root /path/to/project [--domains typography,motion] [--limit 3] [--budget low|standard] [--allow-paid] [--python <bin>]
+node dist/cli.js design recommend --root /path/to/project [--query "text"] [--types <csv>] [--limit 2] [--budget low|standard] [--allow-paid] [--python <bin>]
+node dist/cli.js design profile [--root /path/to/project] [--query "text"] [--types <csv>] [--python <bin>]
+
+# Design system tokens & CSS export (.designforge/DESIGN_SYSTEM.json)
+node dist/cli.js system get --root /path/to/project
+node dist/cli.js system update --root /path/to/project --file /tmp/next-system.json
+node dist/cli.js system css --root /path/to/project [--out /path/to/tokens.css] [--force]
+
+# Component & motion selection (optional Python 3.10+)
+node dist/cli.js components select --root /path/to/project [--query "text"] [--category <cat>] [--limit 2] [--budget low|standard] [--allow-paid] [--python <bin>]
+```
+
+Keep temporary JSON files for `update --file` outside `.designforge/` and delete them after success.
+
+Core record guarantees:
+- **State (`STATE.json`):** New phases start as `pending` or `in_progress`; `completed` phases require ≥1 acceptance criterion, all `PASS` with non-empty `evidence`.
+- **References (`REFERENCES.json`):** 15 whole-experience aspects; `unavailable` sources disallow invented observations and require `inspectionMethod: "none"` + ≥1 reason; screenshots cannot use `video-frames`, videos cannot use `image-read`. `reference discover` always returns `inspected: false`.
+- **Assets (`ASSETS.json`):** Optional structured `artDirection` visual brief fields; `missing` requires `locator: null` + prompt; `ai-generated` requires `locator`, `prompt`, and `depictsRealSubject: false`; `referenceIds` are cross-checked against `REFERENCES.json`.
+- **Profiles & Precedence:** `design profile` covers `portfolio`, `saas`, `ecommerce`, `hospitality`, `agency`, `dashboard`, `editorial`, mixed categories, and `custom` fallback with clarifying questions. `design recommend` applies 5-tier precedence (developer requirements > supplied references > existing conventions > discovered inspiration > catalog/profile defaults).
+- **Brief (`BRIEF.json`) ↔ References:** `draft` briefs allow unresolved IDs / mismatches / pending conflicts with warnings; `confirmed` briefs reject cross-file drift from either side.
+
+## Skills
+
+```text
+.agents/skills/
+├── designforge/                # Main router: inspect -> discover/reference -> brief -> assets -> recommend -> system -> components/motion -> state -> verify
+│   ├── SKILL.md
+│   └── references/
+│       ├── workflow.md
+│       └── verification.md
+├── forge-brief/                # Selective interview, directions, BRIEF.json updates
+│   ├── SKILL.md
+│   └── references/
+│       └── directions.md
+├── forge-reference/            # Curated discovery, 15-aspect screenshot/URL/video analysis, attribution, conflicts, REFERENCES.json
+│   ├── SKILL.md
+│   └── references/
+│       └── extraction.md
+├── forge-assets/               # Image/stock/AI asset planning, prompts, provenance, anti-fabrication, ASSETS.json
+│   ├── SKILL.md
+│   └── references/
+│       └── asset-schema.md
+├── forge-system/               # Semantic design tokens, contrast checks, page overrides, CSS export
+│   └── SKILL.md
+├── forge-components/           # Compatible component selection, licensing, dependency reuse, fallbacks
+│   └── SKILL.md
+└── forge-motion/               # Motion planning, reduced-motion, touch behavior, performance budgets
+    └── SKILL.md
+```
+
+## Using DESIGNFORGE From Another Project
+
+Build the CLI inside this repository first (`npm run build`), keeping `dist/`, `data/design/`, and `tools/design_knowledge/` intact:
+
+1. **Recommended — global `npm link` (works with symlinks or copies):**
+   ```bash
+   cd /path/to/DESIGNFORGE
+   npm link
+   ```
+   This puts `designforge` on `PATH` and keeps Python catalog resolution pointed at this repo. You can then link or copy all seven skill folders (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`) into the target project (or global host skill directory). Refresh copies after updating.
+
+2. **Without `npm link` — symlink all seven skills:**
+   ```bash
+   mkdir -p /path/to/target-project/.agents/skills
+   for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion; do
+     [ -e "/path/to/target-project/.agents/skills/$s" ] || ln -s "/path/to/DESIGNFORGE/.agents/skills/$s" "/path/to/target-project/.agents/skills/$s"
+   done
+   ```
+   Do **not** copy skill folders without `npm link`, or the relative `../../../dist/cli.js` path will not find the CLI.
+
+3. **Explicit CLI path fallback:**
+   Run `node /path/to/DESIGNFORGE/dist/cli.js <command> --root /path/to/target-project`.
+
+## Host Setup & Compatibility
+
+| Host | Skill Path | Setup | Status |
+| --- | --- | --- | --- |
+| **Antigravity** (primary) | `.agents/skills/<name>/` or `~/.gemini/config/skills/` | Native discovery | Workspace catalog & fresh blind subagent tests passed; standalone external chat UI unverified |
+| **OpenAI Codex** | `.agents/skills/<name>/` or `~/.agents/skills/` | Native discovery | `UNVERIFIED` — not tested in Codex |
+| **Claude Code** | `.claude/skills/<name>/` or `~/.claude/skills/` | Non-overwriting symlink (below) | `UNVERIFIED` — not tested in Claude Code |
+
+### Claude Code non-overwriting links
+
+```bash
+mkdir -p .claude/skills
+for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion; do
+  [ -e ".claude/skills/$s" ] || ln -s "../../.agents/skills/$s" ".claude/skills/$s"
+done
+```
+
+On Windows (or if symlinks are disabled), copy all seven folders into `.claude/skills/`, run `npm link` in DESIGNFORGE so `designforge` stays on `PATH`, and re-copy after updates.
+
+## Documentation
+
+- [plan.md](./plan.md) — full product vision
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — current layers, data flow, and boundaries
+- [docs/ROADMAP.md](./docs/ROADMAP.md) — milestone checklist
+- [docs/FOUNDATION.md](./docs/FOUNDATION.md) — CLI and state foundation decisions
+- [docs/REFERENCE-PLAN.md](./docs/REFERENCE-PLAN.md) — vision brief and reference contracts
+- [docs/DESIGN-KNOWLEDGE-PLAN.md](./docs/DESIGN-KNOWLEDGE-PLAN.md) — Python catalog and motion source rules
+- [docs/DISCOVERY-AND-ASSETS.md](./docs/DISCOVERY-AND-ASSETS.md) — reference discovery platform limits and visual asset planning rules
+# DESIGNFORGE
