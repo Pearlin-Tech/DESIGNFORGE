@@ -3,6 +3,70 @@
   "domain": "motion",
   "entries": [
     {
+      "id": "motion-circular-gallery-rotation",
+      "name": "Circular / Orbital Gallery Rotation Choreography",
+      "effectCategory": "scroll",
+      "tags": ["circular", "orbital", "radial", "gallery", "portfolio", "creative", "interactive", "expressive", "rotate", "arc", "carousel"],
+      "contexts": ["portfolio", "creative-studio", "exhibition"],
+      "motionLevel": "expressive",
+      "frameworks": ["html", "react", "nextjs", "vite-react"],
+      "dependencies": [],
+      "performanceCost": "low",
+      "requiresGpu": false,
+      "summary": "Positions project plates around an elliptical/circular arc using CSS transforms; rotates smoothly to center the active project on button click, Arrow keys, or wheel.",
+      "reason": "Delivers a tactile, memorable spatial project browser inspired by creative-developer portfolios with zero heavy WebGL dependency.",
+      "choreography": {
+        "trigger": "Prev/Next button click, card click, ArrowLeft/ArrowRight key, or pointer drag threshold",
+        "targets": "Orbital stage plates (.orbit-card) and central active metadata readout",
+        "sequence": "Update active index -> recompute transform rotate/translate angle per card -> cross-fade central title and index counter",
+        "durationInferred": "520ms (inferred default — verify timing feel interactively)",
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)"
+      },
+      "constraints": ["Animate transform and opacity only", "Always expose accessible Prev/Next buttons and keyboard arrows", "Collapse to vertical stack on narrow mobile screens (<768px)"],
+      "touchAlternative": "Tap Prev/Next buttons or swipe/tap cards directly; vertical list fallback on compact screens",
+      "reducedMotionFallback": "Instant active-card swap with zero rotational travel under prefers-reduced-motion: reduce or manual toggle",
+      "source": {
+        "name": "DESIGNFORGE Original CSS/JS Orbital Pattern",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/transform",
+        "accessTier": "original",
+        "license": "Project-owned (MIT-compatible original guidance)",
+        "attributionNote": "Original CSS/JS transform choreography; zero third-party source code copied"
+      },
+      "provenance": "original-designforge-catalog"
+    },
+    {
+      "id": "motion-pinned-parallax-story",
+      "name": "Pinned Narrative Cross-Fade & Subtle Parallax",
+      "effectCategory": "scroll",
+      "tags": ["pinned", "sticky", "parallax", "scroll", "cinematic", "hospitality", "residential", "architecture", "editorial", "storytelling"],
+      "contexts": ["hospitality", "residential", "architecture", "editorial"],
+      "motionLevel": "standard",
+      "frameworks": ["html", "react", "nextjs", "vite-react"],
+      "dependencies": [],
+      "performanceCost": "low",
+      "requiresGpu": false,
+      "summary": "Subtle scroll-linked vertical parallax (transform translateY) on full-bleed architectural imagery paired with chapter-synced opacity cross-fades inside a sticky frame.",
+      "reason": "Mirrors unhurried movement through physical architectural spaces without jarring bounce or WebGL overhead.",
+      "choreography": {
+        "trigger": "Passive window scroll + IntersectionObserver chapter thresholds",
+        "targets": "Hero background media (.parallax-media) and sticky chapter plates (.chapter-plate)",
+        "sequence": "Map normalized scroll progress to clamped translateY(-6% to +6%) -> swap active chapter plate via opacity transition",
+        "durationInferred": "480ms cross-fade (inferred default — static references do not establish exact timing)",
+        "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+      },
+      "constraints": ["Clamp transform amplitude to avoid exposing container edges", "Never block scrolling or trap chapters at opacity 0", "Use requestAnimationFrame or passive scroll listener"],
+      "touchAlternative": "Smooth native vertical scroll with stacked image-and-story pairs below 900px",
+      "reducedMotionFallback": "Disable parallax offset and show all plates at opacity: 1 immediately",
+      "source": {
+        "name": "DESIGNFORGE Original CSS/JS Narrative Pattern",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API",
+        "accessTier": "original",
+        "license": "Project-owned (MIT-compatible original guidance)",
+        "attributionNote": "Original CSS/JS narrative choreography; zero third-party source code copied"
+      },
+      "provenance": "original-designforge-catalog"
+    },
+    {
       "id": "motion-static-restrained",
       "name": "Static & Instant State Changes",
       "effectCategory": "static",

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "references": [
+    {
+      "id": "ref-josesentis",
+      "sourceType": "url",
+      "locator": "https://josesentis.com/",
+      "governs": [
+        "layout",
+        "typography",
+        "art-direction"
+      ],
+      "accessStatus": "partial",
+      "inspectionMethod": "browser",
+      "attribution": {
+        "title": "Jose Sentis — Creative Developer",
+        "creator": "Jose Sentis",
+        "sourceUrl": "https://josesentis.com/",
+        "usageNote": "Inspired corner-anchored monogram chrome and single-viewport stage discipline. Original darkroom orbital gallery, identity, and imagery used."
+      },
+      "observations": [
+        {
+          "aspect": "layout",
+          "detail": "Single-viewport 900px stage with quiet corner-anchored chrome",
+          "confidence": "high"
+        },
+        {
+          "aspect": "typography",
+          "detail": "Compact condensed monogram paired with understated centered micro-statement",
+          "confidence": "high"
+        },
+        {
+          "aspect": "art-direction",
+          "detail": "Stark uncluttered field giving primary weight to focal identity",
+          "confidence": "high"
+        }
+      ],
+      "assumptions": [
+        "Gallery rotation, easing, and transition timing are inferred defaults because only the initial viewport rendered during capture"
+      ],
+      "unavailable": [
+        "Captured initial scrollHeight=900 intro state only; full project carousel transitions and timing were not observed."
+      ],
+      "recordedAt": "2026-12-20T05:10:00.000Z"
+    },
+    {
+      "id": "ref-tomas-notes",
+      "sourceType": "description",
+      "locator": "user-notes/tomas-vela-orbital",
+      "governs": [
+        "motion",
+        "interaction",
+        "reduced-motion",
+        "photography"
+      ],
+      "accessStatus": "partial",
+      "inspectionMethod": "user-notes",
+      "attribution": {
+        "title": "Tomas Vela orbital gallery notes",
+        "creator": "Project developer",
+        "sourceUrl": null,
+        "usageNote": "User-supplied creative direction for circular orbital plate browsing."
+      },
+      "observations": [
+        {
+          "aspect": "motion",
+          "detail": "Smooth radial plate rotation synced with central readout cross-fade",
+          "confidence": "high"
+        },
+        {
+          "aspect": "interaction",
+          "detail": "Prev/Next buttons, ArrowLeft/ArrowRight keys, wheel throttling, native study dialog",
+          "confidence": "high"
+        },
+        {
+          "aspect": "reduced-motion",
+          "detail": "Instant active-card swap and zero rotation under prefers-reduced-motion or manual toggle",
+          "confidence": "high"
+        },
+        {
+          "aspect": "photography",
+          "detail": "Museum-grade dark optical/architectural sculptures cropped cleanly in circular apertures",
+          "confidence": "high"
+        }
+      ],
+      "assumptions": [
+        "560ms cubic-bezier rotation curve is an inferred default"
+      ],
+      "unavailable": [
+        "No reference video frames supplied"
+      ],
+      "recordedAt": "2026-12-20T05:10:00.000Z"
+    }
+  ],
+  "conflicts": [],
+  "createdAt": "2026-12-20T05:10:00.000Z",
+  "updatedAt": "2026-12-20T05:10:00.000Z"
+}

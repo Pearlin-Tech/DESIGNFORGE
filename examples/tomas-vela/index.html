@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tomas Vela — Interactive Systems &amp; Creative Code</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#work">Skip to selected work</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="corner-left" href="#top" aria-label="Tomas Vela home">
+          <span class="monogram" aria-hidden="true">TV</span>
+          <span class="identity">
+            <span class="name">Tomas Vela</span>
+            <span class="meta">Creative Developer · MAD</span>
+          </span>
+        </a>
+
+        <div class="header-right">
+          <div class="view-switch" role="group" aria-label="Project browser view">
+            <button type="button" class="switch-btn is-active" data-view="index" aria-pressed="true">Index</button>
+            <button type="button" class="switch-btn" data-view="orbit" aria-pressed="false">Orbit</button>
+          </div>
+          <button type="button" id="motion-toggle" class="pill-btn" aria-pressed="false">
+            Reduce motion
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Default Project-Led Editorial Index View with Live Hover Preview -->
+      <section id="work" class="index-view" data-view-panel="index" aria-label="Selected projects">
+        <div class="container">
+          <div class="index-hero">
+            <h1 class="index-headline hero-enter">
+              Spatial interfaces &amp;<br />
+              <em>tactile</em> creative code.
+            </h1>
+            <p class="index-sub">
+              Independent developer partnering with design studios on expressive web experiences, motion systems, and fast accessible frontends.
+            </p>
+          </div>
+
+          <div class="index-layout">
+            <div class="project-list" role="list">
+              <button type="button" class="project-row is-previewed" role="listitem" data-index="0">
+                <span class="row-num">01</span>
+                <span class="row-title">Caustic Lens</span>
+                <span class="row-disc">Optical Study</span>
+                <span class="row-year">2026</span>
+              </button>
+              <button type="button" class="project-row" role="listitem" data-index="1">
+                <span class="row-num">02</span>
+                <span class="row-title">Obsidian Arc</span>
+                <span class="row-disc">Motion System</span>
+                <span class="row-year">2026</span>
+              </button>
+              <button type="button" class="project-row" role="listitem" data-index="2">
+                <span class="row-num">03</span>
+                <span class="row-title">Signal Field</span>
+                <span class="row-disc">Interactive Study</span>
+                <span class="row-year">2025</span>
+              </button>
+              <button type="button" class="project-row" role="listitem" data-index="3">
+                <span class="row-num">04</span>
+                <span class="row-title">Harbor Almanac</span>
+                <span class="row-disc">Editorial Archive</span>
+                <span class="row-year">2025</span>
+              </button>
+            </div>
+
+            <aside class="preview-pane" aria-live="polite">
+              <div class="preview-frame">
+                <img
+                  id="hover-preview-img"
+                  src="assets/plate-lens.jpg"
+                  alt="Frosted cylindrical glass lens casting concentric silver-amber caustic rings on dark charcoal slate"
+                  width="1344"
+                  height="756"
+                />
+              </div>
+              <div class="preview-caption">
+                <div>
+                  <p id="preview-title" class="preview-title">Caustic Lens</p>
+                  <p id="preview-meta" class="preview-meta">Optical Study · 2026</p>
+                </div>
+                <button type="button" class="pill-accent" id="preview-open">Open study</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Optional Circular Orbital Browser View -->
+      <section class="orbital-stage" data-view-panel="orbit" hidden aria-label="Orbital project browser">
+        <svg class="orbit-guide" viewBox="0 0 1000 620" aria-hidden="true">
+          <ellipse cx="500" cy="310" rx="410" ry="205" />
+          <circle cx="500" cy="310" r="145" stroke-dasharray="3 6" />
+        </svg>
+
+        <div class="center-readout" aria-live="polite">
+          <p class="readout-index" id="active-index">01 / 04</p>
+          <h2 class="readout-title" id="active-title">Caustic Lens</h2>
+          <p class="readout-meta" id="active-meta">Optical Study · 2026</p>
+          <button type="button" class="pill-accent" id="open-active">Open study</button>
+        </div>
+
+        <div class="orbit-ring" id="orbit-ring" role="region" aria-label="Circular project gallery">
+          <button type="button" class="orbit-card is-active" data-index="0" aria-label="Select Caustic Lens">
+            <span class="orbit-aperture">
+              <img src="assets/plate-lens.jpg" alt="Frosted cylindrical glass lens casting concentric silver-amber caustic rings on dark charcoal slate" width="1344" height="756" />
+            </span>
+            <span class="orbit-label">01 · Caustic Lens</span>
+          </button>
+          <button type="button" class="orbit-card" data-index="1" aria-label="Select Obsidian Arc">
+            <span class="orbit-aperture">
+              <img src="assets/plate-ribbon.jpg" alt="Smoked frosted glass ribbon intersecting a brushed obsidian aluminum curve" width="1344" height="756" />
+            </span>
+            <span class="orbit-label">02 · Obsidian Arc</span>
+          </button>
+          <button type="button" class="orbit-card" data-index="2" aria-label="Select Signal Field">
+            <span class="orbit-aperture">
+              <img src="assets/plate-signal.jpg" alt="Translucent slate-blue glass contour planes forming subtle waveform ridges" width="1344" height="756" />
+            </span>
+            <span class="orbit-label">03 · Signal Field</span>
+          </button>
+          <button type="button" class="orbit-card" data-index="3" aria-label="Select Harbor Almanac">
+            <span class="orbit-aperture">
+              <img src="assets/plate-almanac.jpg" alt="Stepped dark basalt planes with soft dawn glow along a quiet horizon" width="1344" height="756" />
+            </span>
+            <span class="orbit-label">04 · Harbor Almanac</span>
+          </button>
+        </div>
+
+        <div class="orbit-controls">
+          <button type="button" class="circle-btn" id="prev-btn" aria-label="Previous project">&larr;</button>
+          <span class="hint">Click plate, use arrow keys, or scroll</span>
+          <button type="button" class="circle-btn" id="next-btn" aria-label="Next project">&rarr;</button>
+        </div>
+      </section>
+      <section id="contact" class="contact-band" aria-labelledby="contact-heading">
+        <div class="container contact-grid">
+          <div>
+            <p class="contact-kicker">Commissions &amp; Collaboration</p>
+            <h2 id="contact-heading" class="contact-title">Available for select Q2 studio partnerships.</h2>
+            <p class="contact-copy">
+              I collaborate directly with design directors, founders, and cultural institutions on bespoke websites, motion systems, and interactive product showcases.
+            </p>
+          </div>
+          <form id="contact-form" class="contact-form">
+            <label class="field">
+              <span>Name</span>
+              <input type="text" id="contact-name" name="name" placeholder="Your name or studio" required />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="contact-email" name="email" placeholder="you@studio.com" required />
+            </label>
+            <label class="field">
+              <span>Project brief</span>
+              <textarea id="contact-brief" name="brief" rows="3" placeholder="Scope, target timeline, and references"></textarea>
+            </label>
+            <div class="contact-actions">
+              <button type="submit" class="pill-accent">Send inquiry</button>
+              <span id="contact-status" class="contact-status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Tomas Vela · Madrid</span>
+        <span class="footer-note">Independent creative development · Selected works 2025–2026.</span>
+      </div>
+    </footer>
+
+    <dialog id="study-dialog" class="study-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <div>
+          <p class="dialog-meta" id="dialog-meta"></p>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button type="button" id="dialog-close" class="circle-btn" aria-label="Close project study">&times;</button>
+      </div>
+      <div class="dialog-media">
+        <img id="dialog-img" src="assets/plate-lens.jpg" alt="Selected project plate" width="1344" height="756" />
+      </div>
+      <p id="dialog-summary" class="dialog-summary"></p>
+      <dl class="dialog-specs">
+        <div>
+          <dt>Role</dt>
+          <dd id="dialog-role"></dd>
+        </div>
+        <div>
+          <dt>Discipline</dt>
+          <dd id="dialog-discipline"></dd>
+        </div>
+        <div>
+          <dt>Outcome</dt>
+          <dd id="dialog-outcome"></dd>
+        </div>
+      </dl>
+      <div class="dialog-footer">
+        <a href="#contact" class="pill-accent" id="dialog-inquire">Discuss a similar project</a>
+      </div>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>

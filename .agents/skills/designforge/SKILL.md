@@ -8,7 +8,7 @@ description: >-
   or resuming web UI projects.
 license: MIT
 metadata:
-  version: "0.7.0"
+  version: "0.9.2"
 ---
 
 # DESIGNFORGE
@@ -35,11 +35,14 @@ node <cli> brief update --root <project-path> --file <next-brief.json>
 node <cli> reference get --root <project-path>
 node <cli> reference update --root <project-path> --file <next-refs.json>
 node <cli> reference discover --industry <text> [--audience <text>] [--style <text>] [--aspects <csv>] [--limit <n>]
+node <cli> reference analyze-video --file <video> [--out-dir <dir>] [--max-frames <n>] [--scene-threshold <f>]
 node <cli> assets get --root <project-path>
 node <cli> assets update --root <project-path> --file <next-assets.json>
 node <cli> design search --query <text> [--root <path>] [--domains <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid]
 node <cli> design recommend [--root <path>] [--query <text>] [--types <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid]
 node <cli> design profile [--root <path>] [--query <text>] [--types <csv>]
+node <cli> design audit --root <project-path> [--entry <file>] [--css <file>]
+node <cli> design motion-plan --root <project-path> [--types <csv>] [--budget <low|standard>]
 node <cli> system get --root <project-path>
 node <cli> system update --root <project-path> --file <next-system.json>
 node <cli> system css --root <project-path> [--out <tokens.css>] [--force]
@@ -85,7 +88,7 @@ Apply this order on every design decision and record which tier supports it:
    Activate [forge-assets](../forge-assets/SKILL.md) to track required images, crops, lighting, alt text, usage rights, and generation prompts in `.designforge/ASSETS.json` (`depictsRealSubject: false` mandatory for `ai-generated` assets).
 
 6. **Profile the project & get design recommendations**  
-   Run `design profile --root <project-path>` (supports `portfolio`, `saas`, `ecommerce`, `hospitality`, `agency`, `dashboard`, `editorial`, mixed types, and `custom` fallback with clarifying questions) and `design recommend --root <project-path>` (adding `--budget low` when performance-constrained). Review `projectProfile`, `decisionPrecedence`, brand overrides, `missingAssets`, and `unobservedMotion`. Treat catalog links as discovery pointers — verify compatibility, entitlement, and licenses before installing external packages. If Python is unavailable, note it honestly and continue using the brief and reference records directly.
+   For new sites or redesigns, run `design creative-plan --root <project-path> --compact` once after briefing. It combines composition, image prompts, motion and component candidates. Use `--budget low` when constrained. Request the full plan without `--compact` only when more sequence detail is needed. Review the plan against approved references and adapt it to the actual project. Catalog links are candidates whose compatibility and usage terms need checking. If Python is unavailable, continue using the brief and reference records directly.
 
 7. **Build the design system (new sites & redesigns)**  
    Activate [forge-system](../forge-system/SKILL.md) to save `.designforge/DESIGN_SYSTEM.json` and export `--df-*` CSS custom properties (`system css --out`). Preserve existing brand tokens and link every reference-based decision to `referenceIds[]`.
@@ -93,11 +96,19 @@ Apply this order on every design decision and record which tier supports it:
 8. **Select compatible components & motion**  
    Activate [forge-components](../forge-components/SKILL.md) and/or [forge-motion](../forge-motion/SKILL.md) when building interactive UI or animated sections. Run `components select --root <project-path>` to match `BRIEF.json`, `REFERENCES.json`, `DESIGN_SYSTEM.json`, and existing dependencies while gating paid sources and GPU-heavy effects.
 
-9. **Save phased plan & implement active scope**  
-   For `phased` work, run `init --root <project-path>` only when `state.exists` is `false`. Save ordered phases, scope, acceptance criteria, and key decisions in `.designforge/STATE.json`, then implement only the active phase scope.
+9. **Refine copy (new pages, redesigns, and case studies)**  
+   Activate [forge-copy](../forge-copy/SKILL.md) to write clear headlines, useful section copy, authentic project descriptions, and honest CTAs while stripping internal implementation notes and unsupported claims. Skip on small unrelated edits.
 
-10. **Review, SEO & verify before completion**  
-    Activate [forge-review](../forge-review/SKILL.md) (`review code`), [forge-seo](../forge-seo/SKILL.md) (`seo check`), and [forge-verify](../forge-verify/SKILL.md) (`verify browser`, `reference compare`, `verify lighthouse`, `metrics summary`). Read [references/verification.md](./references/verification.md), record honest `PASS`/`FAIL`/`UNVERIFIED` evidence, and fix defects within a bounded 3-round loop.
+10. **Save phased plan & implement active scope**  
+    For `phased` work, run `init --root <project-path>` only when `state.exists` is `false`. Save ordered phases, scope, acceptance criteria, and key decisions in `.designforge/STATE.json`, then implement only the active phase scope.
+
+11. **Handle iterative developer feedback (when refining)**  
+    For requests like *"make the image full bleed"*, *"slow down the text reveal"*, or *"remove repetitive hover effects"*, read [references/feedback-refinement.md](./references/feedback-refinement.md). Persist changes in the existing `.designforge/` records, preserve approved decisions, and re-verify only the changed states.
+
+10. **Scope-aware verification before completion**  
+    - **Design-only scope** (visual redesign, layout, typography, imagery, motion, reference work): run `design audit`, `design motion-plan`, asset/reference checks, and relevant `verify browser` screenshot/interaction checks. **Skip `seo check` and `verify lighthouse`** unless explicitly requested or required by the active task's acceptance criteria.
+    - **Full-site / launch / SEO / perf scope**: activate [forge-review](../forge-review/SKILL.md) (`review code`), [forge-seo](../forge-seo/SKILL.md) (`seo check`), and [forge-verify](../forge-verify/SKILL.md) (`verify browser`, `reference compare`, `verify lighthouse`, `metrics summary`).
+    - Always preserve any check explicitly required by the user's acceptance criteria. Read [references/verification.md](./references/verification.md), record honest `PASS`/`FAIL`/`UNVERIFIED` evidence, and fix defects within a bounded 3-round loop.
 
 ## Specialist Routing
 

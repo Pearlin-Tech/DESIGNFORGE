@@ -21,6 +21,7 @@ Locate `<cli>` via `designforge` on `PATH` or `node <this-skill>/../../../dist/c
 
 ```bash
 node <cli> design search --domains motion --query <effect> --root <project-path> [--budget <low|standard>] [--allow-paid]
+node <cli> design motion-plan --root <project-path> [--types <csv>] [--budget <low|standard>]
 node <cli> components select --root <project-path> [--category <cat>] [--budget <low|standard>] [--allow-paid]
 ```
 

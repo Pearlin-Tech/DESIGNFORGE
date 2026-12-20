@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atelier Voss — Spatial Monograph</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#scrub-story">Skip to monograph</a>
+
+    <header class="top-bar">
+      <a class="wordmark" href="#top">ATELIER VOSS</a>
+      <nav aria-label="Primary navigation">
+        <a href="#scrub-story">Sequence</a>
+        <a href="#colophon">Studio</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="intro-hero">
+        <div class="hero-plate" data-hero-scrub>
+          <img src="assets/plate-pavilion.jpg" alt="Pale concrete pavilion courtyard and still reflection pool" width="1344" height="756" />
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow">Continuous Scroll Study</p>
+          <h1>Architecture<br /><em>measured by light.</em></h1>
+        </div>
+      </section>
+
+      <!-- Continuous Scroll-Scrubbed Sticky Story -->
+      <section id="scrub-story" class="scrub-band" aria-label="Scroll-linked architectural sequence">
+        <div class="scrub-sticky">
+          <div class="scrub-visuals" aria-hidden="true">
+            <img class="scrub-img" data-scrub-img="0" src="assets/plate-arch.jpg" alt="" width="1344" height="756" />
+            <img class="scrub-img" data-scrub-img="1" src="assets/plate-linen.jpg" alt="" width="1344" height="756" />
+            <img class="scrub-img" data-scrub-img="2" src="assets/plate-pavilion.jpg" alt="" width="1344" height="756" />
+          </div>
+          <div class="scrub-scrim" aria-hidden="true"></div>
+          <div class="scrub-text">
+            <p class="scrub-kicker" id="scrub-chapter-label">Threshold · 01</p>
+            <p class="scrub-line" data-scrub-line="0">Stone defines the boundary between heat and shelter.</p>
+            <p class="scrub-line" data-scrub-line="1">Raw linen and limewash soften every edge of afternoon glare.</p>
+            <p class="scrub-line" data-scrub-line="2">Still water doubles the ceiling until dusk dissolves the line.</p>
+            <div class="scrub-bar" aria-hidden="true"><span id="scrub-fill"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Restrained dot-field canvas colophon -->
+      <section id="colophon" class="colophon-band" aria-label="Studio colophon">
+        <canvas id="dot-field" class="dot-field" aria-hidden="true"></canvas>
+        <div class="colophon-inner">
+          <p class="eyebrow">Colophon</p>
+          <h2>Quiet form, deliberate pace.</h2>
+          <p class="colophon-copy">
+            Atelier Voss produces architectural monographs and spatial studies. All conceptual imagery on this page is clearly labeled as presentation artwork.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

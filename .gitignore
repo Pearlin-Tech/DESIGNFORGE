@@ -4,3 +4,24 @@ dist-test/
 .DS_Store
 __pycache__/
 *.py[cod]
+
+# Local planning documents (already tracked files remain tracked)
+/plan.md
+/DESIGN-KNOWLEDGE-PLAN.md
+/docs/DESIGN-INTELLIGENCE-PLAN.md
+/docs/DESIGN-KNOWLEDGE-PLAN.md
+/docs/DESIGN-SYSTEM-PLAN.md
+/docs/REFERENCE-PLAN.md
+/docs/ROADMAP.md
+
+# Historical research and planning notes
+/docs/FOUNDATION.md
+/docs/RESEARCH.md
+/docs/DISCOVERY-AND-ASSETS.md
+
+# Generated local example and project output
+**/.designforge/cache/
+**/node_modules/
+**/dist/
+**/dist-test/
+*.tgz

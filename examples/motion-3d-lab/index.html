@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Optical Ring Lab — Optional 3D Progressive Fallback</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="lab-shell">
+      <div class="lab-copy">
+        <p class="eyebrow">Optional 3D · Progressive Enhancement</p>
+        <h1>Static poster first, live 3D only when earned.</h1>
+        <p class="lead">
+          The canvas below clamps pixel ratio to 1.5, pauses off-screen, and collapses immediately to the still optical plate when reduced motion is preferred.
+        </p>
+        <div class="controls">
+          <button type="button" id="toggle-3d" class="btn" aria-pressed="false">Static fallback</button>
+        </div>
+      </div>
+
+      <div class="stage" id="scene-stage" data-mode="live">
+        <img
+          id="poster-img"
+          src="assets/poster-lens.jpg"
+          alt="Frosted cylindrical glass lens casting concentric silver-amber caustic rings on dark charcoal slate"
+          width="1344"
+          height="756"
+        />
+        <canvas id="scene-canvas" aria-hidden="true"></canvas>
+      </div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

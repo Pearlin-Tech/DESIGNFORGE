@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "artDirection": {
+    "summary": "Warm bone travertine and dusk slate architectural mood studies with shaded lower-left negative space for cream serif display typography",
+    "mood": "Mediterranean stillness, limestone shadow, salt air at twilight",
+    "avoid": [
+      "fake real-property photos",
+      "oversaturated turquoise filters",
+      "embedded text or logos"
+    ],
+    "providerStrategy": "nano-banana for non-deceptive architectural mood studies; commissioned photography required for actual residences"
+  },
+  "assets": [
+    {
+      "id": "asset-arch-horizon",
+      "slot": "hero-background",
+      "purpose": "Anchor full-bleed 100svh hero with dusk stillness and dark lower-left copy zone",
+      "subject": "Travertine archway framing calm dusk sea water with olive branch shadow",
+      "visualConcept": "Threshold between warm limestone shelter and quiet open horizon",
+      "composition": "Arch slightly right-of-center; shaded bronze-umber lower-left quadrant",
+      "framing": "Edge-to-edge widescreen 16:9",
+      "lighting": "Golden-hour grazing light with long diagonal shadow",
+      "materials": "Bone travertine limestone, calm sea horizon, olive shadow",
+      "colorPalette": [
+        "#e9e0d2",
+        "#3a3128",
+        "#25211c",
+        "#f7f3ec"
+      ],
+      "aspectRatio": "16:9",
+      "crop": "object-fit: cover; object-position: center 42%",
+      "responsiveCrop": "desktop 16:9 full-bleed; mobile vertical crop keeps arch curve centered",
+      "placement": "index.html hero and pinned chapter 01",
+      "altText": "Pale travertine stone archway framing a calm dusk sea horizon with a single diagonal olive branch shadow",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/arch-horizon.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive AI architectural mood study; depicts no real residence",
+      "prompt": "Sculptural pale bone travertine archway opening to dusk slate sea horizon, diagonal olive-branch shadow right, shaded bronze-umber lower-left for cream serif text, 16:9, no text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected at low resolution",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-dwell-au"
+      ]
+    },
+    {
+      "id": "asset-material-linen",
+      "slot": "pinned-chapter-02",
+      "purpose": "Pair tactile interior materiality with Chapter 02 scroll narrative",
+      "subject": "Honed limestone plinth, raw flax linen, frosted sea-glass vessel, olive sprig",
+      "visualConcept": "Quiet material palette translated into morning daylight still life",
+      "composition": "Horizontal 16:9 with calm negative space left",
+      "framing": "Straight-on eye-level still life",
+      "lighting": "Soft coastal morning side light",
+      "materials": "Limestone, raw linen, frosted sea glass",
+      "colorPalette": [
+        "#f3eee6",
+        "#e8e0d3",
+        "#5a5248"
+      ],
+      "aspectRatio": "16:9",
+      "crop": "object-fit: cover; object-position: center",
+      "responsiveCrop": "desktop sticky vertical frame; mobile stacked frame",
+      "placement": "index.html pinned chapter 02",
+      "altText": "Honed limestone plinth with folded raw linen, frosted sea-glass vessel, and dried olive sprig",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/material-linen.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive AI material mood study; depicts no real residence",
+      "prompt": "Pale honed limestone plinth, folded raw linen, frosted sea-sage glass vessel, dried olive sprig, soft morning light, 16:9, no text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected at low resolution",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-dwell-au",
+        "ref-cala-notes"
+      ]
+    }
+  ],
+  "createdAt": "2026-12-20T04:45:00.000Z",
+  "updatedAt": "2026-12-20T04:45:00.000Z"
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "project": {
+    "goal": "Create a distinctive creative-developer portfolio featuring an interactive circular orbital project browser and calm accessible case-study transitions",
+    "audience": "Creative directors, design studios, and product engineering leads",
+    "primaryAction": "Rotate through selected studies and open a project detail sheet",
+    "constraints": [
+      "Zero external WebGL dependencies",
+      "Keyboard, touch, and reduced-motion accessible",
+      "Mobile 2-column circular grid fallback"
+    ],
+    "existingBrand": {
+      "preserveColors": false,
+      "preserveFonts": false,
+      "notes": "Tomas Vela original showcase identity"
+    }
+  },
+  "scope": {
+    "mode": "phased",
+    "pages": [
+      "index.html"
+    ]
+  },
+  "voiceAndTone": [
+    "minimal",
+    "precise",
+    "spatial"
+  ],
+  "motionPreference": "expressive",
+  "densityPreference": "spacious",
+  "directionsOffered": [
+    {
+      "id": "dir-orbital-darkroom",
+      "name": "Orbital Darkroom Stage",
+      "summary": "Single-viewport charcoal slate canvas with 4 circular optical sculpture plates orbiting a central serif readout",
+      "layout": "Corner-anchored monogram chrome + elliptical orbital stage + bottom Prev/Next controls + native dialog study sheet",
+      "typography": "Iowan Old Style / Georgia serif center title paired with crisp monospace coordinates and labels",
+      "palette": "Charcoal slate #0b0d10, raised surface #13171d, warm caustic amber #d9cbb8, cool glass rim #8ab8cf",
+      "motion": "560ms transform rotation synced with subtle central readout settle; instant under reduced motion",
+      "tradeoffs": "Prioritizes memorable spatial interaction over long-form vertical scanning on desktop"
+    }
+  ],
+  "chosenDirection": {
+    "id": "dir-orbital-darkroom",
+    "summary": "Orbital Darkroom Stage",
+    "rationale": "Translates single-viewport studio restraint into a tactile circular project browser",
+    "selectedBy": "user"
+  },
+  "references": [
+    {
+      "id": "ref-josesentis",
+      "governs": [
+        "layout",
+        "typography",
+        "art-direction"
+      ]
+    },
+    {
+      "id": "ref-tomas-notes",
+      "governs": [
+        "motion",
+        "interaction",
+        "reduced-motion",
+        "photography"
+      ]
+    }
+  ],
+  "missingAssets": [],
+  "assumptions": [
+    {
+      "id": "asm-josesentis-motion",
+      "statement": "Only initial viewport of josesentis.com was captured; orbital motion timings are inferred defaults",
+      "revisable": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dec-css-orbit",
+      "question": "Use WebGL or CSS transforms for orbital gallery?",
+      "answer": "Use GPU-composited CSS transforms and native SVG guide rings for zero-dependency reliability and accessibility.",
+      "source": "user",
+      "recordedAt": "2026-12-20T05:10:00.000Z"
+    }
+  ],
+  "createdAt": "2026-12-20T05:10:00.000Z",
+  "updatedAt": "2026-12-20T05:10:00.000Z"
+}

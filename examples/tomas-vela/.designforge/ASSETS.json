@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "artDirection": {
+    "summary": "Darkroom optical sculpture plates on brushed charcoal slate with centered subjects suited for clean circular aperture cropping",
+    "mood": "quiet museum optics, warm silver-amber refraction, cool glass rim",
+    "avoid": [
+      "neon purple/cyan tropes",
+      "embedded text or logos",
+      "fake client screenshots"
+    ],
+    "providerStrategy": "nano-banana for non-deceptive optical sculpture studies"
+  },
+  "assets": [
+    {
+      "id": "asset-plate-lens",
+      "slot": "orbit-01",
+      "purpose": "Primary focal plate for Caustic Lens",
+      "subject": "Frosted cylindrical glass lens casting concentric silver-amber caustic rings",
+      "composition": "Centered sculpture with generous charcoal breathing room",
+      "lighting": "Single warm-silver directional beam",
+      "aspectRatio": "16:9",
+      "crop": "circle (object-fit: cover; object-position: center)",
+      "placement": "orbit-ring plate 01 and study dialog",
+      "altText": "Frosted cylindrical glass lens casting concentric silver-amber caustic rings on dark charcoal slate",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/plate-lens.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive optical artwork study",
+      "prompt": "Frosted cylindrical glass lens upright on dark brushed charcoal slate casting concentric silver-amber caustic rings, 16:9, zero text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-tomas-notes"
+      ]
+    },
+    {
+      "id": "asset-plate-ribbon",
+      "slot": "orbit-02",
+      "purpose": "Plate for Obsidian Arc",
+      "subject": "Smoked frosted glass ribbon intersecting matte obsidian curve",
+      "composition": "Balanced sculpture with cool ice-blue rim light",
+      "lighting": "Soft directional edge light",
+      "aspectRatio": "16:9",
+      "crop": "circle (object-fit: cover; object-position: right center)",
+      "placement": "orbit-ring plate 02 and study dialog",
+      "altText": "Smoked frosted glass ribbon intersecting a brushed obsidian aluminum curve",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/plate-ribbon.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive optical artwork study",
+      "prompt": "Minimalist smoked frosted glass ribbon intersecting brushed obsidian aluminum curve on #0c0f12 ground with ice-blue rim light, 16:9, zero text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-tomas-notes"
+      ]
+    },
+    {
+      "id": "asset-plate-signal",
+      "slot": "orbit-03",
+      "purpose": "Plate for Signal Field",
+      "subject": "Translucent slate-blue glass contour planes",
+      "composition": "Centered isometric wave geometry",
+      "lighting": "Soft low-key studio light",
+      "aspectRatio": "16:9",
+      "crop": "circle (object-fit: cover; object-position: center)",
+      "placement": "orbit-ring plate 03 and study dialog",
+      "altText": "Translucent slate-blue glass contour planes forming subtle waveform ridges",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/plate-signal.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive optical artwork study",
+      "prompt": "Translucent dark slate glass contour planes forming waveform ridges on matte obsidian, 16:9, zero text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-tomas-notes"
+      ]
+    },
+    {
+      "id": "asset-plate-almanac",
+      "slot": "orbit-04",
+      "purpose": "Plate for Harbor Almanac",
+      "subject": "Stepped dark basalt planes with pale horizon glow",
+      "composition": "Calm centered horizon",
+      "lighting": "Raking dawn side light",
+      "aspectRatio": "16:9",
+      "crop": "circle (object-fit: cover; object-position: center)",
+      "placement": "orbit-ring plate 04 and study dialog",
+      "altText": "Stepped dark basalt planes with soft dawn glow along a quiet horizon",
+      "status": "ai-generated",
+      "sourceType": "ai-generated",
+      "locator": "assets/plate-almanac.jpg",
+      "license": "Generated for demo project; verify provider terms before commercial use",
+      "attributionNote": "Non-deceptive optical artwork study",
+      "prompt": "Stepped dark matte basalt slate planes with soft pale dawn glow on horizon, 16:9, zero text",
+      "provenance": "image-generator subagent (Nano Banana), visually inspected",
+      "provider": "nano-banana",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-tomas-notes"
+      ]
+    }
+  ],
+  "createdAt": "2026-12-20T05:10:00.000Z",
+  "updatedAt": "2026-12-20T05:10:00.000Z"
+}

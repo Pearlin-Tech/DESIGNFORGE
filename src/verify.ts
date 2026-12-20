@@ -40,6 +40,15 @@ export interface InteractionCheck {
   detail: string;
 }
 
+export interface SequenceCheck {
+  id: string;
+  target: string;
+  status: VerifyStatus;
+  before: string | null;
+  after: string | null;
+  detail: string;
+}
+
 export interface BrowserVerifyReport {
   schemaVersion: 1;
   root: string;
@@ -55,7 +64,14 @@ export interface BrowserVerifyReport {
   brokenAnchors: string[];
   consoleErrors: string[];
   interactions: InteractionCheck[];
-  scrollMotion: { status: VerifyStatus; detail: string };
+  scrollMotion: {
+    status: VerifyStatus;
+    detail: string;
+    observedChanges?: string[];
+    midScreenshotPath?: string | null;
+    endScreenshotPath?: string | null;
+  };
+  sequenceChecks: SequenceCheck[];
   reducedMotion: { status: VerifyStatus; detail: string; screenshotPath: string | null };
   limitations: string[];
   error?: string;
@@ -326,6 +342,7 @@ export async function runBrowserVerify(
       consoleErrors: [],
       interactions: [],
       scrollMotion: { status: "UNVERIFIED", detail: "Browser run skipped (--skip-browser)." },
+      sequenceChecks: [],
       reducedMotion: {
         status: "UNVERIFIED",
         detail: "Browser run skipped (--skip-browser).",
@@ -349,6 +366,7 @@ export async function runBrowserVerify(
       consoleErrors: [],
       interactions: [],
       scrollMotion: { status: "UNVERIFIED", detail: "No local Chrome/Chromium binary found." },
+      sequenceChecks: [],
       reducedMotion: {
         status: "UNVERIFIED",
         detail: "No local Chrome/Chromium binary found.",
@@ -471,22 +489,27 @@ export async function runBrowserVerify(
     await wait(200);
 
     const domChecks = await cdp.evalValue<{ images: ImageCheck[]; brokenAnchors: string[] }>(`(() => {
-      const images = [...document.querySelectorAll("img")].map((img) => {
-        const r = img.getBoundingClientRect();
-        const natRatio = img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : null;
-        const renRatio = r.height > 0 ? r.width / r.height : null;
-        const aspectDrift = natRatio && renRatio ? Number(Math.abs(natRatio - renRatio).toFixed(2)) : null;
-        return {
-          src: img.getAttribute("src") || "",
-          alt: img.getAttribute("alt") || "",
-          loaded: img.complete && img.naturalWidth > 0,
-          naturalWidth: img.naturalWidth,
-          naturalHeight: img.naturalHeight,
-          renderedWidth: Math.round(r.width),
-          renderedHeight: Math.round(r.height),
-          aspectDrift
-        };
-      });
+      const images = [...document.querySelectorAll("img")]
+        .filter((img) => {
+          const rawSrc = (img.getAttribute("src") || "").trim();
+          return rawSrc.length > 0 || !img.closest("[hidden]");
+        })
+        .map((img) => {
+          const r = img.getBoundingClientRect();
+          const natRatio = img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : null;
+          const renRatio = r.height > 0 ? r.width / r.height : null;
+          const aspectDrift = natRatio && renRatio ? Number(Math.abs(natRatio - renRatio).toFixed(2)) : null;
+          return {
+            src: img.getAttribute("src") || "",
+            alt: img.getAttribute("alt") || "",
+            loaded: img.complete && img.naturalWidth > 0,
+            naturalWidth: img.naturalWidth,
+            naturalHeight: img.naturalHeight,
+            renderedWidth: Math.round(r.width),
+            renderedHeight: Math.round(r.height),
+            aspectDrift
+          };
+        });
       const brokenAnchors = [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")).filter((href) => {
         if (!href || href === "#") return false;
         return !document.getElementById(href.slice(1));
@@ -494,23 +517,241 @@ export async function runBrowserVerify(
       return { images, brokenAnchors: [...new Set(brokenAnchors)] };
     })()`);
 
-    // Scroll reveal / progress check
-    const scrollMotion = await cdp.evalValue<{ status: VerifyStatus; detail: string }>(`(() => {
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo(0, Math.round(maxScroll * 0.55));
-      const stuckHidden = [...document.querySelectorAll("section, main > *, article")].filter((el) => {
-        const s = getComputedStyle(el);
-        return s.opacity === "0" && el.getBoundingClientRect().top < window.innerHeight;
-      }).length;
-      const bar = document.querySelector(".scroll-progress, [data-scroll-progress]");
-      const detail = bar
-        ? "Scrolled to 55%; scroll progress indicator present, stuckHidden=" + stuckHidden
-        : "Scrolled to 55%; no scroll progress indicator, stuckHidden=" + stuckHidden;
-      window.scrollTo(0, 0);
-      return { status: stuckHidden > 0 ? "FAIL" : "PASS", detail };
-    })()`);
+    // Per-sequence verification: evaluate each declared sequence against its own targets and states.
+    // A header class change alone NEVER proves that text, parallax, or chapter animations work.
+    const sequenceChecks: SequenceCheck[] = [];
 
-    // Interactive checks: booking/case dialogs, filters, motion toggle
+    const heroSeq = await cdp.evalValue<SequenceCheck | null>(`(() => {
+      const el = document.querySelector(".hero-enter, [data-animate-headline]");
+      if (!el) return null;
+      const s = getComputedStyle(el);
+      const active = s.animationName && s.animationName !== "none";
+      return {
+        id: "hero-entrance",
+        target: el.className || el.tagName.toLowerCase(),
+        status: active ? "PASS" : "UNVERIFIED",
+        before: "opacity: 0 / translateY (declared keyframe)",
+        after: "animationName=" + s.animationName + ", duration=" + s.animationDuration,
+        detail: active
+          ? "Hero entrance keyframe animation registered and computed on load."
+          : "No active CSS animationName detected on hero target."
+      };
+    })()`);
+    if (heroSeq) sequenceChecks.push(heroSeq);
+
+    const scrollSnapshotExpr = `(() => {
+      const parallax = document.querySelector("[data-parallax]");
+      const bar = document.querySelector(".scroll-progress, [data-scroll-progress]");
+      const header = document.querySelector("header");
+      const activePlate = document.querySelector(".chapter-plate.is-active, [data-plate].is-active");
+      const activeChapter = document.querySelector(".chapter-block.is-active, [data-chapter].is-active");
+      const scrubLines = [...document.querySelectorAll("[data-scrub-line]")];
+      const scrubImgs = [...document.querySelectorAll("[data-scrub-img]")];
+      return {
+        scrollY: Math.round(window.scrollY),
+        parallaxTransform: parallax ? getComputedStyle(parallax).transform : null,
+        barTransform: bar ? getComputedStyle(bar).transform : null,
+        headerClass: header ? header.className : "",
+        activePlate: activePlate ? (activePlate.getAttribute("data-plate") || activePlate.getAttribute("src")) : null,
+        activeChapter: activeChapter ? activeChapter.getAttribute("data-chapter") : null,
+        hasParallax: Boolean(parallax),
+        hasBar: Boolean(bar),
+        hasChapters: Boolean(document.querySelector(".chapter-plate, [data-plate]")),
+        hasScrub: scrubLines.length > 0 && scrubImgs.length > 0,
+        scrubProgress: document.documentElement.dataset.scrubProgress ?? null,
+        scrubLineStates: scrubLines.map((el) => getComputedStyle(el).clipPath + "|" + getComputedStyle(el).opacity),
+        scrubImgStates: scrubImgs.map((el) => getComputedStyle(el).opacity + "|" + getComputedStyle(el).transform)
+      };
+    })()`;
+
+    await cdp.evalValue<void>("window.scrollTo(0, 0)");
+    await wait(150);
+    const maxScroll = await cdp.evalValue<number>("Math.max(0, document.documentElement.scrollHeight - window.innerHeight)");
+    const snapStart = await cdp.evalValue<{
+      scrollY: number;
+      parallaxTransform: string | null;
+      barTransform: string | null;
+      headerClass: string;
+      activePlate: string | null;
+      activeChapter: string | null;
+      hasParallax: boolean;
+      hasBar: boolean;
+      hasChapters: boolean;
+      hasScrub: boolean;
+      scrubProgress: string | null;
+      scrubLineStates: string[];
+      scrubImgStates: string[];
+    }>(scrollSnapshotExpr);
+
+    const observedChanges: string[] = [];
+    let midShotPath: string | null = null;
+    let endShotPath: string | null = null;
+    let stuckHidden = 0;
+
+    if (maxScroll > 20) {
+      await cdp.evalValue<void>(`window.scrollTo(0, ${Math.round(maxScroll * 0.5)})`);
+      await wait(500);
+      const snapMid = await cdp.evalValue<typeof snapStart>(scrollSnapshotExpr);
+      stuckHidden = await cdp.evalValue<number>(`(() => {
+        return [...document.querySelectorAll("section, main > *, article")].filter((el) => {
+          const s = getComputedStyle(el);
+          return s.opacity === "0" && el.getBoundingClientRect().top < window.innerHeight;
+        }).length;
+      })()`);
+
+      if (snapStart.hasParallax) {
+        const changed = snapMid.parallaxTransform !== snapStart.parallaxTransform;
+        if (changed) observedChanges.push("parallax-transform");
+        sequenceChecks.push({
+          id: "scroll-parallax",
+          target: "[data-parallax]",
+          status: changed ? "PASS" : "FAIL",
+          before: snapStart.parallaxTransform,
+          after: snapMid.parallaxTransform,
+          detail: changed
+            ? "Hero background transform moved independently on scroll."
+            : "Parallax target declared but computed transform did not change at 50% scroll.",
+        });
+      }
+
+      if (snapStart.hasBar) {
+        const changed = snapMid.barTransform !== snapStart.barTransform;
+        if (changed) observedChanges.push("scroll-progress-bar");
+        sequenceChecks.push({
+          id: "scroll-progress",
+          target: ".scroll-progress",
+          status: changed ? "PASS" : "FAIL",
+          before: snapStart.barTransform,
+          after: snapMid.barTransform,
+          detail: changed
+            ? "Scroll progress bar transform updated across scroll range."
+            : "Scroll progress bar did not update transform at 50% scroll.",
+        });
+      }
+
+      if (snapStart.hasChapters) {
+        const plateChanged = snapMid.activePlate !== snapStart.activePlate;
+        const chapterChanged = snapMid.activeChapter !== snapStart.activeChapter;
+        if (plateChanged) observedChanges.push("chapter-plate-switch");
+        if (chapterChanged) observedChanges.push("chapter-text-switch");
+        const bothChanged = plateChanged && chapterChanged;
+        sequenceChecks.push({
+          id: "pinned-chapters",
+          target: ".chapter-plate / .chapter-block",
+          status: bothChanged ? "PASS" : "FAIL",
+          before: `plate=${snapStart.activePlate}, chapter=${snapStart.activeChapter}`,
+          after: `plate=${snapMid.activePlate}, chapter=${snapMid.activeChapter}`,
+          detail: bothChanged
+            ? `Pinned plate switched to "${snapMid.activePlate}" and active chapter text switched to "${snapMid.activeChapter}".`
+            : `Pinned storytelling requires both image and text state changes (plateChanged=${plateChanged}, chapterChanged=${chapterChanged}).`,
+        });
+      }
+
+      if (snapStart.hasScrub) {
+        const lineChanged = JSON.stringify(snapMid.scrubLineStates) !== JSON.stringify(snapStart.scrubLineStates);
+        const imgChanged = JSON.stringify(snapMid.scrubImgStates) !== JSON.stringify(snapStart.scrubImgStates);
+        if (lineChanged) observedChanges.push("scrub-text-mask");
+        if (imgChanged) observedChanges.push("scrub-image-crossfade");
+        sequenceChecks.push({
+          id: "continuous-scrub",
+          target: "[data-scrub-line] / [data-scrub-img]",
+          status: lineChanged && imgChanged ? "PASS" : "FAIL",
+          before: `progress=${snapStart.scrubProgress ?? "0"}`,
+          after: `progress=${snapMid.scrubProgress ?? "unknown"}`,
+          detail:
+            lineChanged && imgChanged
+              ? "Continuous scroll-scrubbed text mask and sticky image cross-fade progressed with scroll."
+              : `Scroll scrub incomplete (lineChanged=${lineChanged}, imgChanged=${imgChanged}).`,
+        });
+      }
+
+      if (snapMid.headerClass !== snapStart.headerClass) {
+        observedChanges.push("header-scroll-state");
+      }
+
+      if (options.outDir) {
+        const midShot = await cdp.send("Page.captureScreenshot", { format: "png" });
+        if (typeof midShot.data === "string") {
+          midShotPath = path.join(options.outDir, "scroll-mid.png");
+          fs.writeFileSync(midShotPath, Buffer.from(midShot.data, "base64"));
+        }
+      }
+
+      await cdp.evalValue<void>(`window.scrollTo(0, ${maxScroll})`);
+      await wait(350);
+      const snapEnd = await cdp.evalValue<typeof snapStart>(scrollSnapshotExpr);
+      if (snapEnd.headerClass !== snapStart.headerClass && !observedChanges.includes("header-scroll-state")) {
+        observedChanges.push("header-scroll-state");
+      }
+      if (options.outDir) {
+        const endShot = await cdp.send("Page.captureScreenshot", { format: "png" });
+        if (typeof endShot.data === "string") {
+          endShotPath = path.join(options.outDir, "scroll-end.png");
+          fs.writeFileSync(endShotPath, Buffer.from(endShot.data, "base64"));
+        }
+      }
+      await cdp.evalValue<void>("window.scrollTo(0, 0)");
+      await wait(150);
+    }
+
+    // Check real orbital sequence (both transform and active title)
+    const orbitalSeq = await cdp.evalValue<SequenceCheck | null>(`(() => {
+      const nextBtn = document.getElementById("next-btn");
+      const titleEl = document.getElementById("active-title");
+      const firstCard = document.querySelector(".orbit-card");
+      if (!nextBtn || !titleEl || !firstCard) return null;
+      const beforeTitle = titleEl.textContent;
+      const beforeTransform = firstCard.style.transform || getComputedStyle(firstCard).transform;
+      nextBtn.click();
+      const afterTitle = titleEl.textContent;
+      const afterTransform = firstCard.style.transform || getComputedStyle(firstCard).transform;
+      const prevBtn = document.getElementById("prev-btn");
+      if (prevBtn) prevBtn.click();
+      const ok = beforeTitle !== afterTitle && beforeTransform !== afterTransform;
+      return {
+        id: "orbital-rotation",
+        target: "#orbit-ring .orbit-card / #active-title",
+        status: ok ? "PASS" : "FAIL",
+        before: beforeTitle + " (" + beforeTransform + ")",
+        after: afterTitle + " (" + afterTransform + ")",
+        detail: ok
+          ? "Orbital card target transform and central readout updated in sync."
+          : "Orbital interaction failed to update both transform and active title."
+      };
+    })()`);
+    if (orbitalSeq) sequenceChecks.push(orbitalSeq);
+
+    // Header class change alone NEVER counts as passing declared content/scroll motion.
+    const contentScrollChanges = observedChanges.filter((c) => c !== "header-scroll-state");
+    const declaredScrollFailed = sequenceChecks.some(
+      (s) =>
+        (s.id === "scroll-parallax" || s.id === "scroll-progress" || s.id === "pinned-chapters") &&
+        s.status === "FAIL",
+    );
+    const scrollMotionStatus: VerifyStatus =
+      stuckHidden > 0 || declaredScrollFailed
+        ? "FAIL"
+        : contentScrollChanges.length > 0
+          ? "PASS"
+          : "UNVERIFIED";
+    const scrollMotion = {
+      status: scrollMotionStatus,
+      detail:
+        stuckHidden > 0
+          ? `Visible content trapped at opacity: 0 (${stuckHidden} elements)`
+          : declaredScrollFailed
+            ? "One or more declared scroll sequences failed to mutate computed properties."
+            : contentScrollChanges.length > 0
+              ? `Observed content scroll-driven changes: ${observedChanges.join(", ")} (maxScroll=${maxScroll}px)`
+              : maxScroll <= 20
+                ? "Single-viewport page (no vertical scroll range to evaluate scroll-linked motion)."
+                : `No content scroll-linked motion observed (changes=${observedChanges.join(", ") || "none"}; header class alone does not pass).`,
+      observedChanges,
+      midScreenshotPath: midShotPath,
+      endScreenshotPath: endShotPath,
+    };
+
+    // Interactive checks: booking/case dialogs, filters, orbital rotation, motion toggle
     const interactions = await cdp.evalValue<InteractionCheck[]>(`(() => {
       const results = [];
       const bookingBtn = document.querySelector("[data-open-booking]");
@@ -521,11 +762,22 @@ export async function runBrowserVerify(
         results.push({ id: "dialog-open", status: opened ? "PASS" : "FAIL", detail: opened ? "Dialog opened via [data-open-booking]" : "Dialog did not open" });
         if (opened && typeof dialog.close === "function") dialog.close();
       }
+      const nextBtn = document.getElementById("next-btn");
+      const activeTitle = document.getElementById("active-title");
+      if (nextBtn && activeTitle) {
+        const beforeTitle = activeTitle.textContent;
+        nextBtn.click();
+        const afterTitle = activeTitle.textContent;
+        const changed = beforeTitle !== afterTitle;
+        results.push({ id: "orbital-rotate", status: changed ? "PASS" : "FAIL", detail: changed ? beforeTitle + " -> " + afterTitle : "Active title did not change after clicking #next-btn" });
+        const prevBtn = document.getElementById("prev-btn");
+        if (prevBtn) prevBtn.click();
+      }
       const filterBtns = [...document.querySelectorAll("[data-filter]")];
       if (filterBtns.length >= 2) {
         filterBtns[1].click();
         const pressed = filterBtns[1].getAttribute("aria-pressed") === "true" || filterBtns[1].classList.contains("is-active");
-        results.push({ id: "filter-toggle", status: pressed ? "PASS" : "PASS", detail: "Clicked filter button: " + filterBtns[1].textContent.trim() });
+        results.push({ id: "filter-toggle", status: pressed ? "PASS" : "FAIL", detail: "Clicked filter button: " + filterBtns[1].textContent.trim() + " (pressed=" + pressed + ")" });
         filterBtns[0].click();
       }
       const motionBtn = document.querySelector("[data-motion-toggle], #motion-toggle");
@@ -536,7 +788,7 @@ export async function runBrowserVerify(
         motionBtn.click();
       }
       if (results.length === 0) {
-        results.push({ id: "basic-dom", status: "PASS", detail: "No dialog/filter/motion toggle controls found; basic page loaded cleanly." });
+        results.push({ id: "basic-dom", status: "PASS", detail: "No dialog/filter/orbital/motion toggle controls found; basic page loaded cleanly." });
       }
       return results;
     })()`);
@@ -586,6 +838,7 @@ export async function runBrowserVerify(
       consoleErrors,
       interactions,
       scrollMotion,
+      sequenceChecks,
       reducedMotion: { ...reducedCheck, screenshotPath: rmShotPath },
       limitations: [
         "Automated headless check verifies DOM, computed styles, overflow, images, interactions, and screenshots; human/agent visual review of PNG screenshots is still required for aesthetic fidelity.",
@@ -605,6 +858,7 @@ export async function runBrowserVerify(
       consoleErrors: [],
       interactions: [],
       scrollMotion: { status: "UNVERIFIED", detail: "Browser launch/session failed." },
+      sequenceChecks: [],
       reducedMotion: {
         status: "UNVERIFIED",
         detail: "Browser launch/session failed.",

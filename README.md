@@ -2,7 +2,7 @@
 
 Local-first skill and CLI framework for planning, briefing, analyzing references, recommending design patterns, and verifying web and frontend work across coding agents.
 
-> **Current status (Milestone 2 discovery & visual assets slice):** Includes seven skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`), the local TypeScript CLI (`inspect`, `init`, `state`, `brief`, `reference`, `assets`, `design`, `system`, `components`), CSS custom-property generation, and the optional stdlib-only Python design/component/discovery catalog (`typography`, `layouts`, `palettes`, `motion`, `components`, `discovery_sources`). Live package installation helpers, copy, review, SEO, and Lighthouse checks remain later milestones (see [plan.md](./plan.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DESIGN-SYSTEM-PLAN.md](./docs/DESIGN-SYSTEM-PLAN.md), [docs/DISCOVERY-AND-ASSETS.md](./docs/DISCOVERY-AND-ASSETS.md), and [docs/ROADMAP.md](./docs/ROADMAP.md)).
+> **Current status (Milestone 3 quality, browser verification & SEO slice):** Includes ten skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-review`, `forge-seo`, `forge-verify`), the local zero-runtime-dependency TypeScript CLI (`inspect`, `init`, `state`, `brief`, `reference`, `assets`, `design`, `system`, `components`, `review`, `seo`, `verify`, `metrics`), headless Chrome CDP verification with screenshots, CSS custom-property generation, and the optional stdlib-only Python design/component/discovery/profile catalog. See [plan.md](./plan.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DISCOVERY-AND-ASSETS.md](./docs/DISCOVERY-AND-ASSETS.md), and [docs/ROADMAP.md](./docs/ROADMAP.md).
 
 ## Requirements
 
@@ -62,6 +62,14 @@ node dist/cli.js system css --root /path/to/project [--out /path/to/tokens.css] 
 
 # Component & motion selection (optional Python 3.10+)
 node dist/cli.js components select --root /path/to/project [--query "text"] [--category <cat>] [--limit 2] [--budget low|standard] [--allow-paid] [--python <bin>]
+
+# Quality, SEO, fidelity, browser verification & efficiency
+node dist/cli.js review code --root /path/to/project
+node dist/cli.js seo check --root /path/to/project [--entry index.html] [--site-url https://domain]
+node dist/cli.js reference compare --root /path/to/project [--verify-report report.json]
+node dist/cli.js verify browser --root /path/to/project [--entry index.html] [--out-dir shots] [--chrome <path>] [--skip-browser]
+node dist/cli.js verify lighthouse --root /path/to/project [--entry index.html] [--out lh.json] [--baseline prev.json]
+node dist/cli.js metrics summary --root /path/to/project
 ```
 
 Keep temporary JSON files for `update --file` outside `.designforge/` and delete them after success.
@@ -98,7 +106,13 @@ Core record guarantees:
 │   └── SKILL.md
 ├── forge-components/           # Compatible component selection, licensing, dependency reuse, fallbacks
 │   └── SKILL.md
-└── forge-motion/               # Motion planning, reduced-motion, touch behavior, performance budgets
+├── forge-motion/               # Motion planning, reduced-motion, touch behavior, performance budgets
+│   └── SKILL.md
+├── forge-review/               # Functional code review & bounded 3-round repair loop
+│   └── SKILL.md
+├── forge-seo/                  # Practical SEO, metadata, headings, links, JSON-LD honesty
+│   └── SKILL.md
+└── forge-verify/               # Headless Chrome CDP verification, screenshots, fidelity & Lighthouse
     └── SKILL.md
 ```
 
@@ -116,7 +130,7 @@ Build the CLI inside this repository first (`npm run build`), keeping `dist/`, `
 2. **Without `npm link` — symlink all seven skills:**
    ```bash
    mkdir -p /path/to/target-project/.agents/skills
-   for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion; do
+   for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion forge-review forge-seo forge-verify; do
      [ -e "/path/to/target-project/.agents/skills/$s" ] || ln -s "/path/to/DESIGNFORGE/.agents/skills/$s" "/path/to/target-project/.agents/skills/$s"
    done
    ```
@@ -137,7 +151,7 @@ Build the CLI inside this repository first (`npm run build`), keeping `dist/`, `
 
 ```bash
 mkdir -p .claude/skills
-for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion; do
+for s in designforge forge-brief forge-reference forge-assets forge-system forge-components forge-motion forge-review forge-seo forge-verify; do
   [ -e ".claude/skills/$s" ] || ln -s "../../.agents/skills/$s" ".claude/skills/$s"
 done
 ```

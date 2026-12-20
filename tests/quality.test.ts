@@ -165,6 +165,7 @@ describe("DESIGNFORGE CLI — review, seo, fidelity, verify & metrics", () => {
 
     const br = JSON.parse(runCli(["verify", "browser", "--root", root, "--skip-browser"]).stdout);
     assert.equal(br.status, "UNVERIFIED");
+    assert.deepEqual(br.sequenceChecks, []);
 
     const lh = JSON.parse(
       runCli(["verify", "lighthouse", "--root", root, "--chrome", "/nonexistent/chrome"]).stdout,

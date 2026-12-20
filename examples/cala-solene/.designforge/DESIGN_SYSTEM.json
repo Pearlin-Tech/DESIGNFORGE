@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "catalogIds": {
+    "typography": "type-editorial-serif-sans",
+    "layout": "layout-fullbleed-cinematic-editorial",
+    "palette": "palette-coastal-limestone",
+    "motion": "motion-pinned-parallax-story"
+  },
+  "brandPreservation": {
+    "colorsPreserved": false,
+    "fontsPreserved": false,
+    "existingStyleFiles": [],
+    "notes": "Palette derived directly from arch-horizon.jpg travertine, bronze shadow, and dusk sea-slate horizon."
+  },
+  "colors": {
+    "background": "#f2ede4",
+    "surface": "#e5dccd",
+    "foreground": "#1e1a16",
+    "muted": "#5c5247",
+    "accent": "#435b59",
+    "accentForeground": "#f7f3ec",
+    "border": "#cfc3b0",
+    "focus": "#2f4442"
+  },
+  "typography": {
+    "display": {
+      "family": "'Iowan Old Style', Georgia, 'Times New Roman', serif",
+      "size": "clamp(3rem, 7.6vw, 6.4rem)",
+      "lineHeight": "0.96",
+      "weight": "400",
+      "letterSpacing": "-0.025em"
+    },
+    "heading": {
+      "family": "'Iowan Old Style', Georgia, 'Times New Roman', serif",
+      "size": "clamp(2rem, 3.6vw, 3rem)",
+      "lineHeight": "1.12",
+      "weight": "400",
+      "letterSpacing": "-0.015em"
+    },
+    "body": {
+      "family": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "size": "1rem",
+      "lineHeight": "1.65",
+      "weight": "400",
+      "letterSpacing": "0",
+      "measure": "56ch"
+    },
+    "label": {
+      "family": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "size": "0.74rem",
+      "lineHeight": "1.4",
+      "weight": "600",
+      "letterSpacing": "0.18em"
+    }
+  },
+  "spacing": {
+    "baseUnit": "0.25rem",
+    "scale": {
+      "xs": "0.5rem",
+      "sm": "0.75rem",
+      "md": "1rem",
+      "lg": "1.5rem",
+      "xl": "2.5rem",
+      "2xl": "4.5rem"
+    }
+  },
+  "layout": {
+    "containerMaxWidth": "80rem",
+    "gutter": "clamp(1.25rem, 4vw, 3rem)",
+    "columns": 12,
+    "sectionGap": "clamp(4rem, 7vw, 6.5rem)"
+  },
+  "radii": {
+    "none": "0",
+    "sm": "0.125rem",
+    "md": "0.25rem",
+    "pill": "999px"
+  },
+  "borders": {
+    "hairline": "1px solid #cfc3b0",
+    "width": "1px",
+    "style": "solid"
+  },
+  "shadows": {
+    "none": "none",
+    "subtle": "0 18px 42px rgba(30, 26, 22, 0.14)"
+  },
+  "components": {
+    "button": {
+      "paddingY": "0.68rem",
+      "paddingX": "1.4rem",
+      "radius": "0.125rem",
+      "minHeight": "2.75rem",
+      "fontWeight": "600",
+      "background": "#435b59",
+      "color": "#f7f3ec",
+      "border": "1px solid transparent"
+    },
+    "card": {
+      "padding": "1.5rem",
+      "radius": "0",
+      "background": "#e5dccd",
+      "border": "1px solid #cfc3b0",
+      "shadow": "none"
+    }
+  },
+  "breakpoints": {
+    "mobile": "390px",
+    "tablet": "768px",
+    "desktop": "1024px",
+    "wide": "1280px"
+  },
+  "motion": {
+    "level": "standard",
+    "durationFast": "180ms",
+    "durationBase": "480ms",
+    "durationSlow": "620ms",
+    "easing": "cubic-bezier(0.25, 0.1, 0.25, 1)",
+    "reducedMotion": {
+      "disableMovement": true,
+      "disableTransitions": true,
+      "note": "Disables hero parallax, line entrance, and plate cross-fade under prefers-reduced-motion: reduce"
+    },
+    "touchAlternative": "Native vertical scroll; unpins to stacked image+copy pairs below 960px.",
+    "timingSource": "inferred-default"
+  },
+  "decisions": [
+    {
+      "id": "cs-d1",
+      "tokenGroup": "colors-typography",
+      "summary": "Derive warm bone ground, umber ink, and dusk sea-slate accent directly from arch-horizon.jpg paired with monumental Iowan Old Style serif",
+      "basis": "reference",
+      "rationale": "Echoes dwell.au atmospheric framing while maintaining original coastal identity and >= 4.5:1 contrast",
+      "referenceIds": [
+        "ref-dwell-au"
+      ],
+      "observedTraits": [
+        "Earthy dark framing against luminous golden-hour horizon",
+        "Monumental editorial serif over quiet negative space"
+      ],
+      "inferredChoices": [
+        "Exact hex tokens tuned for WCAG AA contrast",
+        "Localized lower-left scrim preserving sunlit travertine wall"
+      ]
+    },
+    {
+      "id": "cs-d2",
+      "tokenGroup": "motion",
+      "summary": "Coordinated hero line entrance, clamped 6% scroll parallax, and pinned chapter plate cross-fade without decorative counters",
+      "basis": "reference",
+      "rationale": "Supports quiet architectural storytelling from ref-cala-notes",
+      "referenceIds": [
+        "ref-cala-notes"
+      ],
+      "observedTraits": [
+        "Sticky chapter cross-fade and calm inquiry dialog"
+      ],
+      "inferredChoices": [
+        "480-620ms durations and cubic-bezier easing (inferred-default)"
+      ]
+    }
+  ],
+  "pageOverrides": [],
+  "createdAt": "2026-12-20T05:00:00.000Z",
+  "updatedAt": "2026-12-20T05:00:00.000Z"
+}

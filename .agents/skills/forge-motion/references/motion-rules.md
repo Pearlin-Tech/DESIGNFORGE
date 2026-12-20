@@ -13,6 +13,17 @@ Load this file when implementing animations or reviewing motion references.
 | **Cards & galleries** | Hairline accent shift + native `<dialog>` | Filterable grid, swipe carousel (`skiper48`) with prev/next buttons | Single-column tap grid + button controls |
 | **Page / view transition** | Instant or short View Transition crossfade | Motion `AnimatePresence` + `MotionConfig` | Preserve scroll position; short `<=260ms` swap |
 
+## Required Motion Choreography Spec
+
+For every purposeful animation (especially `standard` and `expressive` projects), specify:
+- **Trigger:** exact event (`mount`, `scroll` / `IntersectionObserver`, `click`, `ArrowLeft`/`ArrowRight`, `pointerdrag`).
+- **Targets:** selector or component role affected.
+- **Sequence:** concise order of visual changes (e.g., `rotate orbital ring -> cross-fade active index -> update focus caption`).
+- **Duration (inferred if static/notes):** e.g., `480ms` marked `inferred-default` unless observed in video frames.
+- **Easing:** explicit cubic-bezier curve consistent across the site.
+- **Reduced-motion fallback:** instant state swap with `opacity: 1` and zero rotational/parallax travel.
+- **Touch alternative:** accessible buttons/taps and clean narrow-viewport stacking when hover/wheel/drag is unavailable.
+
 ## Hard Engineering Rules
 
 1. **No `transition: all`** — list explicit properties (`color`, `background-color`, `border-color`, `opacity`, `transform`).

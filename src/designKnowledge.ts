@@ -12,6 +12,10 @@ export const PYTHON_TOOL_SCRIPTS = {
   components: path.join(REPO_ROOT, "tools", "design_knowledge", "components.py"),
   discover: path.join(REPO_ROOT, "tools", "design_knowledge", "discover.py"),
   profiles: path.join(REPO_ROOT, "tools", "design_knowledge", "profiles.py"),
+  visualAudit: path.join(REPO_ROOT, "tools", "design_knowledge", "visual_audit.py"),
+  motionPlan: path.join(REPO_ROOT, "tools", "design_knowledge", "motion_plan.py"),
+  videoAnalyze: path.join(REPO_ROOT, "tools", "design_knowledge", "video_analyze.py"),
+  creativePlan: path.join(REPO_ROOT, "tools", "design_knowledge", "creative_plan.py"),
 } as const;
 
 export type DesignKnowledgeTool = keyof typeof PYTHON_TOOL_SCRIPTS;

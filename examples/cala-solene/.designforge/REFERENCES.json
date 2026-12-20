@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "references": [
+    {
+      "id": "ref-dwell-au",
+      "sourceType": "url",
+      "locator": "https://dwell.au/",
+      "governs": [
+        "photography",
+        "typography",
+        "art-direction",
+        "layout"
+      ],
+      "accessStatus": "partial",
+      "inspectionMethod": "browser",
+      "attribution": {
+        "title": "Dwell — A new way home",
+        "creator": "Dwell (Australia)",
+        "sourceUrl": "https://dwell.au/",
+        "usageNote": "Inspired compositional restraint, monumental serif scale, and warm architectural mood. Original identity, copy, and generated plates used."
+      },
+      "observations": [
+        {
+          "aspect": "photography",
+          "detail": "Full-bleed misty golden-hour landscape framed inside an outer dark olive mat border",
+          "confidence": "high"
+        },
+        {
+          "aspect": "typography",
+          "detail": "Monumental 160px editorial serif display floating over calm sky negative space in muted cool contrast",
+          "confidence": "high"
+        },
+        {
+          "aspect": "art-direction",
+          "detail": "Earthy olive-charcoal ground (rgb(22, 22, 5)) paired with warm ivory framing",
+          "confidence": "high"
+        },
+        {
+          "aspect": "layout",
+          "detail": "Single calm visual focal plane with minimal interface clutter on initial viewport",
+          "confidence": "high"
+        }
+      ],
+      "assumptions": [
+        "Scroll-linked choreography, transition durations, and easing are inferred defaults because only the initial viewport rendered during capture"
+      ],
+      "unavailable": [
+        "Captured initial scrollHeight=900 intro state only; deeper scroll states, hover transitions, and animation timing were not observed."
+      ],
+      "recordedAt": "2026-12-20T04:45:00.000Z"
+    },
+    {
+      "id": "ref-cala-notes",
+      "sourceType": "description",
+      "locator": "user-notes/cala-solene-direction",
+      "governs": [
+        "scroll",
+        "motion",
+        "interaction",
+        "reduced-motion"
+      ],
+      "accessStatus": "partial",
+      "inspectionMethod": "user-notes",
+      "attribution": {
+        "title": "Cala Solène coastal residence interaction notes",
+        "creator": "Project developer",
+        "sourceUrl": null,
+        "usageNote": "User-supplied interaction direction for pinned chapters, subtle hero parallax, and inquiry dialog."
+      },
+      "observations": [
+        {
+          "aspect": "scroll",
+          "detail": "Sticky chapter plate cross-fading between archway and limestone linen study",
+          "confidence": "high"
+        },
+        {
+          "aspect": "motion",
+          "detail": "Calm unhurried parallax capped at 6% translateY; zero jarring bounce",
+          "confidence": "medium"
+        },
+        {
+          "aspect": "interaction",
+          "detail": "Inquiry dialog opens from header or residence rows with Escape and focus return",
+          "confidence": "high"
+        },
+        {
+          "aspect": "reduced-motion",
+          "detail": "Disable parallax and cross-fade motion under prefers-reduced-motion: reduce",
+          "confidence": "high"
+        }
+      ],
+      "assumptions": [
+        "Exact durations (480-520ms cross-fade) and cubic-bezier easing are inferred defaults"
+      ],
+      "unavailable": [
+        "No video frames supplied; exact timing remains inferred-default"
+      ],
+      "recordedAt": "2026-12-20T04:45:00.000Z"
+    }
+  ],
+  "conflicts": [],
+  "createdAt": "2026-12-20T04:45:00.000Z",
+  "updatedAt": "2026-12-20T04:45:00.000Z"
+}

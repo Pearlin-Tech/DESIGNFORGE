@@ -67,6 +67,50 @@
       "reason": "Keeps scope tight and guides first-time visitors linearly toward one clear action",
       "constraints": ["Match visual sections to real available content", "Preserve readable contrast and >=44px tap targets on mobile"],
       "provenance": "original-designforge-catalog"
+    },
+    {
+      "id": "layout-fullbleed-cinematic-editorial",
+      "name": "Full-Bleed Cinematic Editorial",
+      "tags": ["cinematic", "full-bleed", "fullscreen", "hospitality", "residential", "architecture", "hotel", "luxury", "editorial", "immersive", "atmospheric"],
+      "contexts": ["hospitality", "residential", "architecture", "brand-story"],
+      "densityFit": ["spacious"],
+      "structure": "Transparent minimal header over 100vh full-bleed photograph/scrim -> pinned/quiet lower display headline + scroll cue -> overlapping editorial manifesto band -> alternating full-bleed & asymmetric split plates -> hairline residence/suite index -> calm inquiry drawer",
+      "reason": "Evokes physical architectural presence through edge-to-edge imagery, scale contrast, and deliberate pacing rather than boxed card templates",
+      "constraints": ["Match image aspect ratio tightly to viewport crop (use dedicated mobile crop or focal object-position)", "Keep text scrim contrast >=4.5:1", "Never bury the primary reservation/inquiry action"],
+      "provenance": "original-designforge-catalog"
+    },
+    {
+      "id": "layout-circular-orbital-gallery",
+      "name": "Circular Orbital Project Browser",
+      "tags": ["circular", "orbital", "radial", "gallery", "portfolio", "creative", "interactive", "expressive", "showcase", "ring", "carousel", "developer"],
+      "contexts": ["portfolio", "creative-studio", "exhibition", "interactive-showcase"],
+      "densityFit": ["spacious"],
+      "structure": "Minimal corner-anchored chrome (name/location/status) -> full-viewport stage with interactive circular/arc gallery ring of project plates orbiting a central active title & index -> keyboard/wheel/button controls + expandable case-study panel -> clean vertical index fallback on mobile & reduced motion",
+      "reason": "Transforms project browsing into a memorable spatial instrument rather than a flat rectangular card grid",
+      "constraints": ["Always provide click buttons and ArrowLeft/ArrowRight keyboard navigation alongside wheel/drag", "Fallback to a crisp vertical scrollable stack on narrow mobile viewports and when prefers-reduced-motion is active", "Animate compositor-safe transform/opacity only"],
+      "provenance": "original-designforge-catalog"
+    },
+    {
+      "id": "layout-oversized-typographic-poster",
+      "name": "Oversized Typographic Poster",
+      "tags": ["oversized", "poster", "typography", "monumental", "swiss", "editorial", "portfolio", "agency", "bold", "minimal"],
+      "contexts": ["portfolio", "agency", "editorial", "brand-launch"],
+      "densityFit": ["spacious"],
+      "structure": "Single-row hairline header -> viewport-width display typography with deliberate line breaks and tight negative tracking -> asymmetric offset photography plate -> hairline numbered index list -> spacious contact band",
+      "reason": "Lets typography act as primary architecture with unmistakable identity and zero visual clutter",
+      "constraints": ["Test line wrapping carefully at 390px and 768px", "Keep supporting metadata crisp and <=14px", "Pair bold scale shifts with generous unbroken negative space"],
+      "provenance": "original-designforge-catalog"
+    },
+    {
+      "id": "layout-pinned-scroll-narrative",
+      "name": "Pinned Visual Scroll Narrative",
+      "tags": ["pinned", "sticky", "scroll", "narrative", "architecture", "residential", "hospitality", "editorial", "storytelling", "chapters"],
+      "contexts": ["hospitality", "residential", "architecture", "product-story"],
+      "densityFit": ["spacious", "standard"],
+      "structure": "Sticky full-height visual plate on one side paired with scrolling narrative chapters on the opposite side -> smooth chapter-synced image cross-fade -> unpinned wide showcase and inquiry footer",
+      "reason": "Connects rooms, materials, or product stages sequentially while preserving spatial grounding",
+      "constraints": ["Unpin gracefully to stacked image+copy pairs below 900px", "Keep all chapters visible at opacity 1 without JS", "Respect prefers-reduced-motion by disabling scroll-linked transitions"],
+      "provenance": "original-designforge-catalog"
     }
   ]
 }

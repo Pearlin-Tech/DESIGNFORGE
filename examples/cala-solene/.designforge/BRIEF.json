@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "status": "draft",
+  "project": {
+    "goal": "Build a cinematic coastal limestone residence experience pairing full-bleed architectural imagery with pinned editorial storytelling",
+    "audience": "Design-conscious travelers seeking quiet private coastal residences",
+    "primaryAction": "Explore the house story and request stay dates",
+    "constraints": [
+      "Zero external runtime dependencies",
+      "Label AI mood studies honestly; real residence photos forthcoming",
+      "Respect prefers-reduced-motion: reduce"
+    ],
+    "existingBrand": {
+      "preserveColors": false,
+      "preserveFonts": false,
+      "notes": "Cala Solène original coastal residence concept"
+    }
+  },
+  "scope": {
+    "mode": "phased",
+    "pages": [
+      "index.html"
+    ]
+  },
+  "voiceAndTone": [
+    "calm",
+    "architectural",
+    "editorial"
+  ],
+  "motionPreference": "standard",
+  "densityPreference": "spacious",
+  "directionsOffered": [
+    {
+      "id": "dir-cinematic-travertine",
+      "name": "Cinematic Travertine & Dusk",
+      "summary": "Full-bleed 100svh travertine archway hero, cream serif lower-left headline, pinned chapter narrative, hairline residence index",
+      "layout": "Transparent floating header + 100svh parallax hero + sticky chapter cross-fade + Roman-numeral residence ledger + inquiry dialog",
+      "typography": "Iowan Old Style / Georgia serif display with italic accent paired with quiet system sans body",
+      "palette": "Warm bone #f3eee6, travertine surface #e8e0d3, bronze-umber shadow #25211c, ink #1e1b17",
+      "motion": "Gentle clamped 6% hero parallax + 520ms chapter plate cross-fade (inferred-default)",
+      "tradeoffs": "Prioritizes spatial immersion and editorial calm over dense booking widgets"
+    }
+  ],
+  "chosenDirection": {
+    "id": "dir-cinematic-travertine",
+    "summary": "Cinematic Travertine & Dusk",
+    "rationale": "Translates observed dwell.au architectural framing and monumental serif scale into an original coastal residence experience",
+    "selectedBy": "user"
+  },
+  "references": [
+    {
+      "id": "ref-dwell-au",
+      "governs": [
+        "photography",
+        "typography",
+        "art-direction",
+        "layout"
+      ]
+    },
+    {
+      "id": "ref-cala-notes",
+      "governs": [
+        "scroll",
+        "motion",
+        "interaction",
+        "reduced-motion"
+      ]
+    }
+  ],
+  "missingAssets": [
+    {
+      "id": "asset-res-photos",
+      "item": "Commissioned photography of actual residences",
+      "impact": "Mood plates stand in honestly as concept artwork",
+      "blocking": false
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "asm-dwell-timing",
+      "statement": "Dwell capture showed initial viewport only; all animation durations and easings are inferred defaults",
+      "revisable": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "dec-dwell-inspiration",
+      "question": "How does dwell.au influence the hero?",
+      "answer": "Adopt monumental editorial serif over open negative space and calm atmospheric framing without copying branding or imagery.",
+      "source": "user",
+      "recordedAt": "2026-12-20T04:45:00.000Z"
+    }
+  ],
+  "createdAt": "2026-12-20T04:45:00.000Z",
+  "updatedAt": "2026-12-20T04:45:00.000Z"
+}

@@ -76,11 +76,15 @@ Usage:
   designforge reference update --file <path> [--root <project-path>]
   designforge reference discover --industry <text> [--audience <text>] [--style <text>] [--aspects <csv>] [--limit <n>] [--python <bin>]
   designforge reference compare [--root <project-path>] [--verify-report <path>]
+  designforge reference analyze-video --file <video> [--out-dir <dir>] [--max-frames <n>] [--scene-threshold <f>] [--python <bin>]
   designforge assets get [--root <project-path>]
   designforge assets update --file <path> [--root <project-path>]
   designforge design search --query <text> [--root <project-path>] [--domains <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
   designforge design recommend [--root <project-path>] [--query <text>] [--types <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
   designforge design profile [--root <project-path>] [--query <text>] [--types <csv>] [--python <bin>]
+  designforge design audit [--root <project-path>] [--entry <file>] [--css <file>] [--python <bin>]
+  designforge design motion-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--python <bin>]
+  designforge design creative-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--allow-paid] [--compact] [--python <bin>]
   designforge system get [--root <project-path>]
   designforge system update --file <path> [--root <project-path>]
   designforge system css [--root <project-path>] [--out <path>] [--force]
@@ -126,12 +130,15 @@ const VALUE_FLAGS = new Set([
   "--out",
   "--out-dir",
   "--entry",
+  "--css",
   "--site-url",
   "--chrome",
   "--baseline",
   "--verify-report",
+  "--max-frames",
+  "--scene-threshold",
 ]);
-const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser"]);
+const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact"]);
 
 function parseArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
@@ -695,6 +702,73 @@ function handleDesignRecommend(args: ParsedArgs): number {
   return EXIT_OK;
 }
 
+function handleDesignAudit(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--entry", "--css", "--python"]),
+    "design audit",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+
+  const entryFile = args.flags.get("--entry") ?? "index.html";
+  const cssFile = args.flags.get("--css") ?? "styles.css";
+  const htmlPath = path.join(root, entryFile);
+  const cssPath = path.join(root, cssFile);
+  const html = fs.existsSync(htmlPath) ? fs.readFileSync(htmlPath, "utf8") : "";
+  const css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, "utf8") : "";
+
+  const briefResult = readBrief(root);
+  const refsResult = readReferences(root);
+  const request: Record<string, unknown> = {
+    html,
+    css,
+    brief: briefResult.status === "ok" ? briefResult.brief : null,
+    references: refsResult.status === "ok" ? refsResult.references : null,
+  };
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("visualAudit", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
+function handleDesignMotionPlan(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--types", "--budget", "--python"]),
+    "design motion-plan",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const briefResult = fs.existsSync(root) ? readBrief(root) : ({ status: "missing", path: "" } as const);
+  const refsResult = fs.existsSync(root) ? readReferences(root) : ({ status: "missing", path: "" } as const);
+  const dsResult = fs.existsSync(root) ? readDesignSystem(root) : ({ status: "missing", path: "" } as const);
+  const assetsResult = fs.existsSync(root) ? readAssets(root) : ({ status: "missing", path: "" } as const);
+
+  const query = args.flags.get("--query");
+  const typesRaw = args.flags.get("--types");
+  const projectTypes = typesRaw
+    ? typesRaw
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0)
+    : undefined;
+
+  const request: Record<string, unknown> = {
+    schemaVersion: 1,
+    performanceBudget: parseBudget(args.flags.get("--budget")),
+    ...(query ? { query: query.trim() } : {}),
+    ...(projectTypes && projectTypes.length > 0 ? { projectTypes } : {}),
+    brief: briefResult.status === "ok" ? briefResult.brief : null,
+    references: refsResult.status === "ok" ? refsResult.references : null,
+    designSystem: dsResult.status === "ok" ? dsResult.designSystem : null,
+    assets: assetsResult.status === "ok" ? assetsResult.assets : null,
+  };
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("motionPlan", request, pythonBin ? { pythonBin } : {});
+  printJson(output);
+  return EXIT_OK;
+}
+
 function handleDesignProfile(args: ParsedArgs): number {
   rejectDisallowedFlags(
     args.flags,
@@ -1131,6 +1205,75 @@ function inspectProjectRootExists(root: string): void {
   }
 }
 
+function handleReferenceAnalyzeVideo(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--file", "--out-dir", "--max-frames", "--scene-threshold", "--python"]),
+    "reference analyze-video",
+  );
+  const videoPath = args.flags.get("--file");
+  if (!videoPath || videoPath.trim().length === 0) {
+    throw new UsageError('"reference analyze-video" requires --file <video>');
+  }
+  const request: Record<string, unknown> = {
+    videoPath: path.resolve(videoPath),
+  };
+  const outDir = args.flags.get("--out-dir");
+  if (outDir) request.outDir = path.resolve(outDir);
+  const maxFramesRaw = args.flags.get("--max-frames");
+  if (maxFramesRaw !== undefined) {
+    const parsed = Number.parseInt(maxFramesRaw, 10);
+    if (!Number.isFinite(parsed) || parsed < 1 || parsed > 24) {
+      throw new UsageError("--max-frames must be an integer between 1 and 24");
+    }
+    request.maxFrames = parsed;
+  }
+  const thresholdRaw = args.flags.get("--scene-threshold");
+  if (thresholdRaw !== undefined) {
+    const parsed = Number.parseFloat(thresholdRaw);
+    if (!Number.isFinite(parsed) || parsed <= 0 || parsed >= 1) {
+      throw new UsageError("--scene-threshold must be a number between 0 and 1");
+    }
+    request.sceneThreshold = parsed;
+  }
+  const pyBin = args.flags.get("--python");
+  const report = invokeDesignKnowledge("videoAnalyze", request, {
+    timeoutMs: 30_000,
+    ...(pyBin ? { pythonBin: pyBin } : {}),
+  });
+  printJson(report);
+  return EXIT_OK;
+}
+
+function handleDesignCreativePlan(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--query", "--types", "--budget", "--python"]),
+    "design creative-plan",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const briefRes = readBrief(root);
+  const refsRes = readReferences(root);
+  const typesRaw = args.flags.get("--types");
+  const request: Record<string, unknown> = {
+    query: args.flags.get("--query") ?? "",
+    projectTypes: typesRaw ? typesRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
+    budget: args.flags.get("--budget") ?? "standard",
+    allowPaid: args.boolFlags.has("--allow-paid"),
+    compact: args.boolFlags.has("--compact"),
+    brief: briefRes.status === "ok" ? briefRes.brief : null,
+    references: refsRes.status === "ok" ? refsRes.references : null,
+    ...(fs.existsSync(path.join(root, ".designforge"))
+      ? { cacheDir: path.join(root, ".designforge", "cache") }
+      : {}),
+  };
+  const pyBin = args.flags.get("--python");
+  const plan = invokeDesignKnowledge("creativePlan", request, pyBin ? { pythonBin: pyBin } : {});
+  printJson(plan);
+  return EXIT_OK;
+}
+
 function handleReferenceCompare(args: ParsedArgs): number {
   rejectDisallowedFlags(args.flags, new Set(["--root", "--verify-report"]), "reference compare");
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
@@ -1261,13 +1404,14 @@ export async function run(argv: string[]): Promise<number> {
   if (cmd === "reference") {
     if (args.positionals.length !== 2) {
       throw new UsageError(
-        'Expected "reference get", "reference update", "reference discover", or "reference compare"',
+        'Expected "reference get", "reference update", "reference discover", "reference compare", or "reference analyze-video"',
       );
     }
     if (sub === "get") return handleReferenceGet(args);
     if (sub === "update") return handleReferenceUpdate(args);
     if (sub === "discover") return handleReferenceDiscover(args);
     if (sub === "compare") return handleReferenceCompare(args);
+    if (sub === "analyze-video") return handleReferenceAnalyzeVideo(args);
     throw new UsageError(`Unknown reference subcommand: ${sub}`);
   }
 
@@ -1282,11 +1426,16 @@ export async function run(argv: string[]): Promise<number> {
 
   if (cmd === "design") {
     if (args.positionals.length !== 2) {
-      throw new UsageError('Expected "design search", "design recommend", or "design profile"');
+      throw new UsageError(
+        'Expected "design search", "design recommend", "design profile", "design audit", "design motion-plan", or "design creative-plan"',
+      );
     }
     if (sub === "search") return handleDesignSearch(args);
     if (sub === "recommend") return handleDesignRecommend(args);
     if (sub === "profile") return handleDesignProfile(args);
+    if (sub === "audit") return handleDesignAudit(args);
+    if (sub === "motion-plan") return handleDesignMotionPlan(args);
+    if (sub === "creative-plan") return handleDesignCreativePlan(args);
     throw new UsageError(`Unknown design subcommand: ${sub}`);
   }
 

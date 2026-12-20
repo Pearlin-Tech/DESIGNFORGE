@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": null,
+    "framework": "html",
+    "packageManager": null,
+    "summary": "Detected framework: html (medium confidence)"
+  },
+  "mode": "phased",
+  "activePhase": null,
+  "phases": [],
+  "decisions": [],
+  "outstandingChecks": [],
+  "createdAt": "2026-12-20T04:45:38.408Z",
+  "updatedAt": "2026-12-20T04:45:38.408Z"
+}

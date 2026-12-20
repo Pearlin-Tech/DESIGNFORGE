@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kuroda Studio — Concrete Architecture &amp; Quiet Spaces</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#monograph">Skip to selected works</a>
+
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top">KURODA</a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="#ethos">Ethos</a>
+          <a href="#monograph">Works</a>
+          <a href="#studio">Studio</a>
+        </nav>
+        <button type="button" class="inquire-btn" data-open-dialog>Commission</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="Featured courtyard">
+        <div class="hero-media" data-parallax>
+          <img
+            src="assets/hero-pavilion.jpg"
+            alt="Board-formed pale concrete pavilion courtyard with a sliding cedar wood screen and still reflection pool"
+            width="1344"
+            height="756"
+          />
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow">Kyoto · Architecture &amp; Landscape</p>
+          <h1 class="hero-title hero-enter">
+            Poured concrete,<br />
+            <em>quiet daylight.</em>
+          </h1>
+          <div class="hero-foot">
+            <span class="hero-note">Architectural mood study · Original concept studio</span>
+            <a class="hero-link" href="#ethos">Read manifesto</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="ethos" class="ethos-band" aria-labelledby="ethos-heading">
+        <div class="container ethos-grid">
+          <p class="eyebrow">01 · Practice</p>
+          <div class="ethos-copy">
+            <h2 id="ethos-heading" class="scroll-mask" data-scroll-reveal>
+              Walls built to catch morning shadow rather than fill the horizon.
+            </h2>
+            <p class="body-copy">
+              We shape private residences, bathhouses, and cultural pavilions around board-formed
+              concrete, unfinished cedar, and shallow water planes. Every threshold is dimensioned
+              for silence, seasonal rain, and slow natural aging.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="monograph" class="works-band" aria-labelledby="works-heading">
+        <div class="container">
+          <div class="works-head">
+            <p class="eyebrow">02 · Monograph</p>
+            <h2 id="works-heading" class="section-title">Selected works</h2>
+          </div>
+
+          <div class="ledger">
+            <article class="ledger-row">
+              <span class="ledger-year">2026</span>
+              <h3 class="ledger-name">Kamo Reflection House</h3>
+              <span class="ledger-loc">Kyoto</span>
+              <span class="ledger-area">240 m²</span>
+              <button type="button" class="ledger-cta" data-open-dialog data-project="Kamo Reflection House">Inquire</button>
+            </article>
+            <article class="ledger-row">
+              <span class="ledger-year">2025</span>
+              <h3 class="ledger-name">Cedar Screen Pavilion</h3>
+              <span class="ledger-loc">Naoshima</span>
+              <span class="ledger-area">112 m²</span>
+              <button type="button" class="ledger-cta" data-open-dialog data-project="Cedar Screen Pavilion">Inquire</button>
+            </article>
+            <article class="ledger-row">
+              <span class="ledger-year">2025</span>
+              <h3 class="ledger-name">Takayama Stone Bath</h3>
+              <span class="ledger-loc">Gifu</span>
+              <span class="ledger-area">168 m²</span>
+              <button type="button" class="ledger-cta" data-open-dialog data-project="Takayama Stone Bath">Inquire</button>
+            </article>
+            <article class="ledger-row">
+              <span class="ledger-year">2024</span>
+              <h3 class="ledger-name">North Ridge Library</h3>
+              <span class="ledger-loc">Nagano</span>
+              <span class="ledger-area">420 m²</span>
+              <button type="button" class="ledger-cta" data-open-dialog data-project="North Ridge Library">Inquire</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="studio" class="studio-band" aria-label="Studio details">
+        <div class="container studio-grid">
+          <div>
+            <p class="eyebrow">Materials</p>
+            <p class="studio-copy">Architectural concrete poured against cedar formwork, unlacquered hinoki joinery, and hand-raked river gravel.</p>
+          </div>
+          <div>
+            <p class="eyebrow">Commissions</p>
+            <p class="studio-copy">Accepting three residential or cultural commissions annually across Japan, Europe, and coastal North America.</p>
+          </div>
+          <div>
+            <p class="eyebrow">Contact</p>
+            <p class="studio-copy">studio@kuroda-example.jp · Private site consultations scheduled by appointment.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>KURODA STUDIO · KYOTO</span>
+        <span>Concept architecture showcase · Hero plate generated for presentation.</span>
+      </div>
+    </footer>
+
+    <dialog id="inquiry-dialog" class="dialog" aria-labelledby="dialog-title">
+      <form method="dialog" id="inquiry-form" class="dialog-form">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Private Commission</p>
+            <h2 id="dialog-title">Start a conversation</h2>
+          </div>
+          <button type="button" class="dialog-close" data-close-dialog aria-label="Close inquiry dialog">&times;</button>
+        </div>
+        <label class="field">
+          <span>Project reference</span>
+          <input type="text" id="dialog-project" value="New residential commission" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="dialog-email" placeholder="you@domain.com" required />
+        </label>
+        <label class="field">
+          <span>Site &amp; timeline</span>
+          <textarea id="dialog-notes" rows="3" placeholder="Location, approximate area, and target year"></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button type="submit" class="submit-btn">Send brief</button>
+          <span id="dialog-status" class="dialog-status" aria-live="polite"></span>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>

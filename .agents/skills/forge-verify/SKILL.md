@@ -30,7 +30,7 @@ node <cli> metrics summary --root <project-path>
 1. **Run real browser verification**  
    Execute `verify browser --root <project-path> --out-dir <shots-dir>` (or use host browser DevTools tools when available). Read [references/checklist.md](./references/checklist.md) for the viewport matrix and interaction checklist.
    - Check desktop (`1440x900`), tablet (`768x1024`), and mobile (`390x844`).
-   - Open captured PNG screenshots with the host image-reading tool to inspect visual framing, spacing, contrast, and crop fidelity.
+   - Open captured PNG screenshots with the host image-reading tool and run the visual critique pass in [references/visual-critique.md](./references/visual-critique.md) (evaluating distinctiveness, hierarchy, composition, typography/line breaks, image crop drift, and customer-copy purity). Fix top defects and re-capture screenshots.
    - Verify loaded images (`naturalWidth > 0`), aspect drift, overflow, broken anchors, dialogs/filters/motion toggles, scroll-reveal visibility, and `prefers-reduced-motion: reduce`.
    - If Chrome/CDP is unavailable or blocked, mark live visual checks `UNVERIFIED` with the exact reason — never fake `PASS`.
 

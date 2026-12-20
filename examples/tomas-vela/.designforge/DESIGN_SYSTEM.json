@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "catalogIds": {
+    "typography": "type-editorial-serif-sans",
+    "layout": "layout-circular-orbital-gallery",
+    "palette": "palette-dark-studio-obsidian",
+    "motion": "motion-circular-gallery-rotation"
+  },
+  "brandPreservation": {
+    "colorsPreserved": false,
+    "fontsPreserved": false,
+    "existingStyleFiles": [],
+    "notes": "Palette derived directly from plate-lens.jpg charcoal slate ground and silver-amber caustic ring."
+  },
+  "colors": {
+    "background": "#0b0d10",
+    "surface": "#13171d",
+    "foreground": "#eef1f4",
+    "muted": "#9aa6b2",
+    "accent": "#d9cbb8",
+    "accentForeground": "#0b0d10",
+    "border": "#262c34",
+    "focus": "#8ab8cf"
+  },
+  "typography": {
+    "display": {
+      "family": "'Iowan Old Style', Georgia, serif",
+      "size": "clamp(2.1rem, 3.6vw, 3.1rem)",
+      "lineHeight": "1.04",
+      "weight": "400",
+      "letterSpacing": "-0.02em"
+    },
+    "heading": {
+      "family": "'Iowan Old Style', Georgia, serif",
+      "size": "2rem",
+      "lineHeight": "1.1",
+      "weight": "400",
+      "letterSpacing": "-0.015em"
+    },
+    "body": {
+      "family": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+      "size": "1rem",
+      "lineHeight": "1.55",
+      "weight": "400",
+      "letterSpacing": "0",
+      "measure": "56ch"
+    },
+    "label": {
+      "family": "ui-monospace, SFMono-Regular, Menlo, monospace",
+      "size": "0.72rem",
+      "lineHeight": "1.4",
+      "weight": "500",
+      "letterSpacing": "0.08em"
+    }
+  },
+  "spacing": {
+    "baseUnit": "0.25rem",
+    "scale": {
+      "xs": "0.5rem",
+      "sm": "0.75rem",
+      "md": "1rem",
+      "lg": "1.5rem",
+      "xl": "2.5rem",
+      "2xl": "4rem"
+    }
+  },
+  "layout": {
+    "containerMaxWidth": "82rem",
+    "gutter": "1.75rem",
+    "columns": 12,
+    "sectionGap": "4rem"
+  },
+  "radii": {
+    "none": "0",
+    "sm": "0.35rem",
+    "md": "0.6rem",
+    "pill": "999px"
+  },
+  "borders": {
+    "hairline": "1px solid #262c34",
+    "width": "1px",
+    "style": "solid"
+  },
+  "shadows": {
+    "none": "none",
+    "subtle": "0 24px 60px rgba(0, 0, 0, 0.55)"
+  },
+  "components": {
+    "button": {
+      "paddingY": "0.55rem",
+      "paddingX": "1.25rem",
+      "radius": "999px",
+      "minHeight": "2.75rem",
+      "fontWeight": "600",
+      "background": "#d9cbb8",
+      "color": "#0b0d10",
+      "border": "1px solid #d9cbb8"
+    },
+    "card": {
+      "padding": "1.5rem",
+      "radius": "0.6rem",
+      "background": "#13171d",
+      "border": "1px solid #262c34",
+      "shadow": "none"
+    }
+  },
+  "breakpoints": {
+    "mobile": "390px",
+    "tablet": "768px",
+    "desktop": "1024px",
+    "wide": "1280px"
+  },
+  "motion": {
+    "level": "expressive",
+    "durationFast": "180ms",
+    "durationBase": "420ms",
+    "durationSlow": "560ms",
+    "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "reducedMotion": {
+      "disableMovement": true,
+      "disableTransitions": true,
+      "note": "Instant active-card swap with zero orbital rotation under prefers-reduced-motion or manual toggle"
+    },
+    "touchAlternative": "Tap circular plates or Prev/Next buttons; collapses cleanly to 2-column grid <=820px.",
+    "timingSource": "inferred-default"
+  },
+  "decisions": [
+    {
+      "id": "tv-d1",
+      "tokenGroup": "layout-typography-art-direction",
+      "summary": "Project-led editorial index with compact corner-anchored monogram chrome and understated darkroom restraint",
+      "basis": "reference",
+      "rationale": "Borrows Jose Sentis corner-anchored monogram discipline and uncluttered focal weight while defaulting to a scannable project index for client readability",
+      "referenceIds": ["ref-josesentis"],
+      "observedTraits": [
+        "Single-viewport 900px stage with quiet corner-anchored chrome",
+        "Compact monogram paired with understated micro-statement"
+      ],
+      "inferredChoices": [
+        "Default project-led Index view with live hover preview plate and optional Orbit view toggle",
+        "Charcoal slate canvas (#0b0d10) and warm silver-amber accent (#d9cbb8) derived from plate-lens.jpg"
+      ]
+    },
+    {
+      "id": "tv-d2",
+      "tokenGroup": "motion-interaction-photography",
+      "summary": "Radial orbital plate browser (optional toggle), live index hover preview, keyboard/wheel controls, native case-study dialog, and instant reduced-motion swap",
+      "basis": "reference",
+      "rationale": "Carries developer orbital gallery and dark optical art direction forward with accessible controls and honest inferred timing",
+      "referenceIds": ["ref-tomas-notes"],
+      "observedTraits": [
+        "Prev/Next buttons, ArrowLeft/ArrowRight keys, wheel throttling, native study dialog",
+        "Instant active-card swap and zero rotation under prefers-reduced-motion or manual toggle"
+      ],
+      "inferredChoices": [
+        "560ms cubic-bezier(0.22, 1, 0.36, 1) rotation curve (inferred-default)"
+      ]
+    }
+  ],
+  "pageOverrides": [],
+  "createdAt": "2026-12-20T05:00:00.000Z",
+  "updatedAt": "2026-12-20T05:00:00.000Z"
+}
