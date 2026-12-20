@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prism Collective — Interactive Systems &amp; Spatial Direction</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#work">Skip to selected systems</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="#top">PRISM<span class="dot">.</span></a>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="#work">Work</a>
+          <a href="#optical-study">Study</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <button type="button" id="motion-toggle" class="pill-btn" aria-pressed="false">Reduce motion</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- 1. Dark Obsidian Hero -->
+      <section class="hero" aria-label="Prism Collective introduction">
+        <div class="hero-bg" data-parallax>
+          <img
+            src="assets/hero-prism.jpg"
+            alt="Sculptural graphite monoliths and glass prism casting soft chartreuse and silver caustic refractions"
+            width="1344"
+            height="756"
+          />
+        </div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="container hero-content">
+          <p class="eyebrow">Zurich · London</p>
+          <h1 class="hero-title hero-enter">
+            Instruments for<br />
+            <em>kinetic</em> brands.
+          </h1>
+          <p class="hero-sub">
+            Creative direction, interactive flagships, and precision motion systems for design-led engineering teams.
+          </p>
+          <div class="hero-actions">
+            <a class="accent-btn" href="#work">Selected work</a>
+            <a class="ghost-btn" href="#optical-study">Spatial study</a>
+          </div>
+          <p class="concept-note">Conceptual studio imagery generated for presentation.</p>
+        </div>
+      </section>
+
+      <!-- 2. Scroll-Transitioning Selected Work Index (Obsidian -> Slate-Indigo) -->
+      <section id="work" class="work-band" data-surface-band aria-labelledby="work-heading">
+        <div class="container">
+          <div class="band-head">
+            <p class="eyebrow">Selected Systems</p>
+            <h2 id="work-heading" class="section-title">Index &amp; live preview.</h2>
+          </div>
+
+          <div class="work-layout">
+            <div class="work-list" role="list">
+              <button type="button" class="work-row is-active" role="listitem" data-idx="0">
+                <span class="work-num">01</span>
+                <span class="work-title">Refraction OS</span>
+                <span class="work-tag">Motion System</span>
+                <span class="work-year">2026</span>
+              </button>
+              <button type="button" class="work-row" role="listitem" data-idx="1">
+                <span class="work-num">02</span>
+                <span class="work-title">Kinetic Rings</span>
+                <span class="work-tag">Industrial Study</span>
+                <span class="work-year">2026</span>
+              </button>
+              <button type="button" class="work-row" role="listitem" data-idx="2">
+                <span class="work-num">03</span>
+                <span class="work-title">Monolith Index</span>
+                <span class="work-tag">Web Flagship</span>
+                <span class="work-year">2025</span>
+              </button>
+              <button type="button" class="work-row" role="listitem" data-idx="3">
+                <span class="work-num">04</span>
+                <span class="work-title">Basalt Archive</span>
+                <span class="work-tag">Interactive Archive</span>
+                <span class="work-year">2025</span>
+              </button>
+            </div>
+
+            <aside class="preview-pane" aria-live="polite">
+              <div class="preview-frame">
+                <img id="preview-img" src="assets/hero-prism.jpg" alt="Refraction OS preview plate" width="1344" height="756" />
+              </div>
+              <div class="preview-bar">
+                <div>
+                  <p id="preview-title" class="preview-title">Refraction OS</p>
+                  <p id="preview-meta" class="preview-meta">Motion System · 2026</p>
+                </div>
+                <button type="button" id="open-case-btn" class="accent-btn btn-sm">Open case</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Selective Interactive 3D Optical Study with Static Poster Fallback -->
+      <section id="optical-study" class="study-band" aria-labelledby="study-heading">
+        <div class="container study-grid">
+          <div>
+            <p class="eyebrow">Spatial Study</p>
+            <h2 id="study-heading" class="section-title">Interactive meridian rig.</h2>
+            <p class="study-copy">
+              A restrained real-time projection layered above a matching studio plate. Drag or move your pointer to tilt the rings, step with keyboard controls, or switch directly to the static plate.
+            </p>
+            <div class="study-controls">
+              <button type="button" class="pill-btn" id="tilt-left" aria-label="Rotate study left">&larr; Tilt</button>
+              <button type="button" class="pill-btn" id="tilt-right" aria-label="Rotate study right">Tilt &rarr;</button>
+              <button type="button" class="pill-btn" id="static-study-toggle" aria-pressed="false">Static poster</button>
+            </div>
+            <p class="study-status" id="study-status">Interactive projection active</p>
+          </div>
+
+          <div class="study-stage" id="study-stage" data-study-mode="live">
+            <img
+              src="assets/study-rings.jpg"
+              alt="Precision brushed silver aluminum kinetic rings suspended over matte slate basalt"
+              class="study-poster"
+              width="1344"
+              height="756"
+            />
+            <canvas id="prism-canvas" class="study-canvas" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Grounded Contact Strip -->
+      <section id="contact" class="contact-band" aria-labelledby="contact-heading">
+        <div class="container contact-grid">
+          <div>
+            <p class="eyebrow">New Commissions</p>
+            <h2 id="contact-heading" class="section-title">Build something sharp.</h2>
+            <p class="study-copy">Currently booking select product launches, interactive exhibitions, and motion-system engagements for Q3.</p>
+          </div>
+          <form id="contact-form" class="contact-form">
+            <label class="field">
+              <span>Name or studio</span>
+              <input type="text" id="pc-name" placeholder="Your name" required />
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input type="email" id="pc-email" placeholder="you@company.com" required />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="accent-btn">Request slot</button>
+              <span id="contact-status" class="form-status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>PRISM COLLECTIVE · ZURICH / LONDON</span>
+        <span>Conceptual showcase · Generated plates used for presentation.</span>
+      </div>
+    </footer>
+
+    <dialog id="case-dialog" class="case-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="dialog-meta"></p>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button type="button" id="dialog-close" class="close-btn" aria-label="Close case study">&times;</button>
+      </div>
+      <div class="dialog-media">
+        <img id="dialog-img" src="assets/hero-prism.jpg" alt="Case study visual" width="1344" height="756" />
+      </div>
+      <p id="dialog-summary" class="dialog-summary"></p>
+      <dl class="dialog-specs">
+        <div><dt>Role</dt><dd id="dialog-role"></dd></div>
+        <div><dt>Outcome</dt><dd id="dialog-outcome"></dd></div>
+      </dl>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>

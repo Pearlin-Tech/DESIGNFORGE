@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "references": [
+    {
+      "id": "ref-awwwards-portfolio",
+      "sourceType": "url",
+      "locator": "https://www.awwwards.com/websites/portfolio/",
+      "governs": [
+        "layout",
+        "typography",
+        "motion"
+      ],
+      "accessStatus": "unavailable",
+      "inspectionMethod": "none",
+      "attribution": {
+        "title": "Awwwards Portfolio Directory",
+        "creator": "Awwwards",
+        "sourceUrl": "https://www.awwwards.com/websites/portfolio/",
+        "usageNote": "Discovered via designforge reference discover; not scraped or visually browsed. Extract principles only if user supplies screenshots."
+      },
+      "observations": [],
+      "assumptions": [
+        "Directory showcases high-craft editorial and portfolio interaction patterns"
+      ],
+      "unavailable": [
+        "Live browser inspection not performed; automated scraping disallowed by platform terms"
+      ],
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "ref-behance-arch",
+      "sourceType": "url",
+      "locator": "https://www.behance.net/",
+      "governs": [
+        "layout",
+        "color"
+      ],
+      "accessStatus": "unavailable",
+      "inspectionMethod": "none",
+      "attribution": {
+        "title": "Behance Architecture Case Studies",
+        "creator": "Behance",
+        "sourceUrl": "https://www.behance.net/",
+        "usageNote": "Discovered via designforge reference discover; not scraped or visually browsed."
+      },
+      "observations": [],
+      "assumptions": [
+        "Long-form monograph case study rhythm fits architectural work presentation"
+      ],
+      "unavailable": [
+        "API deprecated/restricted under Adobe terms; live visual inspection not performed"
+      ],
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "ref-monograph-notes",
+      "sourceType": "description",
+      "locator": "web-search:editorial-monograph-architecture-limestone",
+      "governs": [
+        "layout",
+        "typography",
+        "color",
+        "spacing",
+        "overall"
+      ],
+      "accessStatus": "partial",
+      "inspectionMethod": "user-notes",
+      "attribution": {
+        "title": "Editorial Monograph Architecture Research Summary",
+        "creator": null,
+        "sourceUrl": "https://www.framer.com/",
+        "usageNote": "Synthesized from web search on editorial monograph architecture portfolios; principles only, no proprietary assets copied."
+      },
+      "observations": [
+        {
+          "aspect": "color",
+          "detail": "Warm limestone ground (#F4F1EA / #EFECE6), travertine/taupe secondary surfaces (#D8D2C5), deep charcoal ink (#1E1E1E / #2A2825), restrained terracotta/bronze accent (#C87D55)",
+          "confidence": "high"
+        },
+        {
+          "aspect": "typography",
+          "detail": "High-contrast editorial serif display titles (e.g., Instrument Serif or Cormorant Garamond) paired with a crisp grotesque sans for body copy and tabular metadata",
+          "confidence": "high"
+        },
+        {
+          "aspect": "layout",
+          "detail": "Asymmetrical print-inspired grid, generous margins framing full-bleed architectural imagery, off-axis margin captions, and index-style colophon metadata",
+          "confidence": "high"
+        },
+        {
+          "aspect": "spacing",
+          "detail": "Airy, deliberate pacing reminiscent of a cloth-bound architectural monograph rather than a dense tech grid",
+          "confidence": "high"
+        }
+      ],
+      "assumptions": [
+        "Exact scroll-linked timing and 3D study interaction are original DesignForge choreography tailored to the user's brief"
+      ],
+      "unavailable": [
+        "No live screenshots of specific third-party architecture studio sites inspected in this session"
+      ],
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    }
+  ],
+  "conflicts": [],
+  "createdAt": "2026-12-20T09:11:00.000Z",
+  "updatedAt": "2026-12-20T09:11:00.000Z"
+}

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "artDirection": {
+    "summary": "Warm editorial monograph architectural photography anchored by limestone, terracotta masonry, natural daylight, and calm water reflections.",
+    "mood": "quiet daylight, honed stone, terracotta warmth, architectural stillness",
+    "avoid": [
+      "neon LED lighting",
+      "embedded text or logos",
+      "busy clutter",
+      "clashing cool blue filters"
+    ],
+    "providerStrategy": "Attempted bespoke generation via image-generator (failed with backend HTTP 500 across 5 attempts); sourced and visually inspected 5 free Unsplash architectural photographs stored locally in assets/ as clearly labeled concept studies."
+  },
+  "assets": [
+    {
+      "id": "asset-hero-terracotta",
+      "slot": "hero-visual",
+      "purpose": "Establish warm terracotta and monolithic architectural gravitas in the opening monograph plate.",
+      "subject": "Curved terracotta and sandstone architectural facade with recessed dark glazing and monumental columns.",
+      "composition": "Dramatic vertical architectural perspective filling the full-bleed hero frame with subtle scroll-linked parallax.",
+      "lighting": "Warm directional late-afternoon light grazing curved masonry surfaces.",
+      "materials": "sandstone, terracotta, patinated bronze glass mullions",
+      "colorPalette": [
+        "#8F4F32",
+        "#1E1C1A",
+        "#F4F1EA"
+      ],
+      "aspectRatio": "16:10",
+      "crop": "object-fit: cover; object-position: center 42%",
+      "responsiveCrop": "desktop full-bleed split/stage; mobile 4:3 centered",
+      "placement": "index.html hero full-bleed architectural plate",
+      "altText": "Curved terracotta and sandstone facade with tall columns and recessed glazing in warm daylight (concept study photograph)",
+      "status": "licensed-stock",
+      "sourceType": "stock",
+      "locator": "assets/project-terracotta.jpg",
+      "license": "Unsplash License (free for commercial and non-commercial use)",
+      "attributionNote": "Downloaded from images.unsplash.com/photo-1776834387940-ee23802146a4; visually inspected. Used as conceptual study photography.",
+      "prompt": "Warm curved terracotta and sandstone facade with recessed dark bronze glazing in golden hour light, medium-format architectural photography",
+      "provenance": "Unsplash stock photograph fetched during session after image-generator returned HTTP 500",
+      "provider": "stock",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-monograph-notes"
+      ]
+    },
+    {
+      "id": "asset-pavilion-glass",
+      "slot": "work-pavilion",
+      "purpose": "Showcase residential/pavilion typology integrating light, glazing, and still water.",
+      "subject": "Single-story cantilevered limestone and glass pavilion overlooking a still reflecting pool.",
+      "composition": "Wide horizontal architectural elevation framed by calm water foreground.",
+      "lighting": "Bright soft afternoon daylight with deep soffit shadow contrast.",
+      "materials": "pale limestone paving, clear glazing, honed plaster soffit",
+      "colorPalette": [
+        "#F4F1EA",
+        "#EAE4D9",
+        "#5B544C"
+      ],
+      "aspectRatio": "16:10",
+      "crop": "object-fit: cover; object-position: center 55%",
+      "placement": "index.html selected works card 01 (Casa Leme Pavilion)",
+      "altText": "Cantilevered limestone and glass pavilion beside a calm reflecting pool (concept study photograph)",
+      "status": "licensed-stock",
+      "sourceType": "stock",
+      "locator": "assets/hero-pavilion.jpg",
+      "license": "Unsplash License (free for commercial and non-commercial use)",
+      "attributionNote": "Downloaded from images.unsplash.com/photo-1582268611958-ebfd161ef9cf; visually inspected. Used as conceptual study photography.",
+      "prompt": "Minimalist cantilevered limestone pavilion with glass walls beside a calm reflecting pool in warm afternoon light",
+      "provenance": "Unsplash stock photograph fetched during session after image-generator returned HTTP 500",
+      "provider": "stock",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-monograph-notes"
+      ]
+    },
+    {
+      "id": "asset-kunsthalle-gallery",
+      "slot": "work-cultural",
+      "purpose": "Showcase cultural/exhibition typology centered on controlled natural skylight.",
+      "subject": "Minimalist white exhibition hall with wide concrete floor and diffused overhead skylight louvers.",
+      "composition": "Quiet low-angle corner perspective emphasizing proportion and overhead light geometry.",
+      "lighting": "Even, museum-grade diffused north skylight.",
+      "materials": "troweled concrete, matte lime plaster, steel skylight louvers",
+      "colorPalette": [
+        "#F4F1EA",
+        "#D6CEC1",
+        "#1E1C1A"
+      ],
+      "aspectRatio": "4:3",
+      "crop": "object-fit: cover; object-position: center",
+      "placement": "index.html selected works card 02 (Nordhavn Kunsthalle)",
+      "altText": "Minimalist exhibition gallery interior with louvered skylight and concrete floor (concept study photograph)",
+      "status": "licensed-stock",
+      "sourceType": "stock",
+      "locator": "assets/project-library.jpg",
+      "license": "Unsplash License (free for commercial and non-commercial use)",
+      "attributionNote": "Downloaded from images.unsplash.com/photo-1774021798977-51bd45aaa039; visually inspected. Used as conceptual study photography.",
+      "prompt": "Contemporary museum gallery hall with overhead linear skylight louvers and honed concrete floor, soft natural daylight",
+      "provenance": "Unsplash stock photograph fetched during session after image-generator returned HTTP 500",
+      "provider": "stock",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-monograph-notes"
+      ]
+    },
+    {
+      "id": "asset-coastal-villa",
+      "slot": "work-villa",
+      "purpose": "Showcase geometric stone massing and terraced coastal residential work.",
+      "subject": "Pale stone modernist villa with stacked volumes, dark framed openings, and courtyard water basin.",
+      "composition": "Three-quarter exterior elevation emphasizing clean rectilinear massing.",
+      "lighting": "Clear crisp daylight revealing subtle stone joint lines.",
+      "materials": "pale stone cladding, dark aluminum glazing, glass balustrade",
+      "colorPalette": [
+        "#F4F1EA",
+        "#EAE4D9",
+        "#1E1C1A"
+      ],
+      "aspectRatio": "4:3",
+      "crop": "object-fit: cover; object-position: center 45%",
+      "placement": "index.html selected works card 03 (Villa Cascais)",
+      "altText": "Modernist pale stone villa with stacked volumes and courtyard water basin (concept study photograph)",
+      "status": "licensed-stock",
+      "sourceType": "stock",
+      "locator": "assets/project-villa.jpg",
+      "license": "Unsplash License (free for commercial and non-commercial use)",
+      "attributionNote": "Downloaded from images.unsplash.com/photo-1600596542815-ffad4c1539a9; visually inspected. Used as conceptual study photography.",
+      "prompt": "Geometric pale stone coastal residence with cantilevered glass terraces and quiet pool courtyard",
+      "provenance": "Unsplash stock photograph fetched during session after image-generator returned HTTP 500",
+      "provider": "stock",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-monograph-notes"
+      ]
+    },
+    {
+      "id": "asset-travertine-material",
+      "slot": "philosophy-material",
+      "purpose": "Anchor the Studio Philosophy & Materiality chapter with authentic mineral texture.",
+      "subject": "Close-up architectural study of honed veined travertine stone ashlar wall panels.",
+      "composition": "Full-bleed orthographic texture plate supporting scroll-linked depth.",
+      "lighting": "Even diffused grazing light showcasing organic sedimentary banding.",
+      "materials": "honed travertine limestone, tight hairline mortar joints",
+      "colorPalette": [
+        "#EAE4D9",
+        "#D6CEC1",
+        "#8F4F32"
+      ],
+      "aspectRatio": "16:9",
+      "crop": "object-fit: cover; object-position: center",
+      "placement": "index.html Studio Philosophy & Materiality full-bleed interlude",
+      "altText": "Honed veined travertine limestone wall with warm ochre and sand striations",
+      "status": "licensed-stock",
+      "sourceType": "stock",
+      "locator": "assets/material-travertine.jpg",
+      "license": "Unsplash License (free for commercial and non-commercial use)",
+      "attributionNote": "Downloaded from images.unsplash.com/photo-1789659529658-4ceaf4777f72; visually inspected. Used as conceptual material study.",
+      "prompt": "Orthographic close-up of warm honed travertine stone wall panels with subtle ochre veining and hairline joints",
+      "provenance": "Unsplash stock photograph fetched during session after image-generator returned HTTP 500",
+      "provider": "stock",
+      "depictsRealSubject": false,
+      "referenceIds": [
+        "ref-monograph-notes"
+      ]
+    }
+  ],
+  "createdAt": "2026-12-20T09:14:00.000Z",
+  "updatedAt": "2026-12-20T09:14:00.000Z"
+}

@@ -43,6 +43,8 @@ import {
 } from "./reference.js";
 import { runReferenceCompare } from "./fidelity.js";
 import { installDesignforge, SUPPORTED_HOSTS, type SupportedHost } from "./install.js";
+import { buildResumeSummary } from "./resume.js";
+import { createInterface } from "node:readline/promises";
 import { runLighthouseCheck } from "./lighthouse.js";
 import { measureEfficiency } from "./metrics.js";
 import { runCodeReview } from "./review.js";
@@ -71,6 +73,7 @@ Usage:
   designforge init [--root <project-path>] [--mode <direct|compact|phased>]
   designforge state get [--root <project-path>]
   designforge state update --file <path> [--root <project-path>]
+  designforge state resume [--root <project-path>]
   designforge brief get [--root <project-path>]
   designforge brief update --file <path> [--root <project-path>]
   designforge reference get [--root <project-path>]
@@ -85,7 +88,7 @@ Usage:
   designforge design profile [--root <project-path>] [--query <text>] [--types <csv>] [--python <bin>]
   designforge design audit [--root <project-path>] [--entry <file>] [--css <file>] [--python <bin>]
   designforge design motion-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--python <bin>]
-  designforge design creative-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--allow-paid] [--compact] [--python <bin>]
+  designforge design creative-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--feedback <text>] [--framework <name>] [--allow-paid] [--compact] [--python <bin>]
   designforge system get [--root <project-path>]
   designforge system update --file <path> [--root <project-path>]
   designforge system css [--root <project-path>] [--out <path>] [--force]
@@ -142,6 +145,8 @@ const VALUE_FLAGS = new Set([
   "--target",
   "--hosts",
   "--runtime-dir",
+  "--feedback",
+  "--framework",
 ]);
 const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run"]);
 
@@ -1253,7 +1258,7 @@ function handleReferenceAnalyzeVideo(args: ParsedArgs): number {
 function handleDesignCreativePlan(args: ParsedArgs): number {
   rejectDisallowedFlags(
     args.flags,
-    new Set(["--root", "--query", "--types", "--budget", "--python"]),
+    new Set(["--root", "--query", "--types", "--budget", "--feedback", "--framework", "--python"]),
     "design creative-plan",
   );
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
@@ -1261,12 +1266,16 @@ function handleDesignCreativePlan(args: ParsedArgs): number {
   const briefRes = readBrief(root);
   const refsRes = readReferences(root);
   const typesRaw = args.flags.get("--types");
+  const feedback = args.flags.get("--feedback");
+  const framework = args.flags.get("--framework");
   const request: Record<string, unknown> = {
     query: args.flags.get("--query") ?? "",
     projectTypes: typesRaw ? typesRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
     budget: args.flags.get("--budget") ?? "standard",
     allowPaid: args.boolFlags.has("--allow-paid"),
     compact: args.boolFlags.has("--compact"),
+    ...(feedback ? { feedback } : {}),
+    ...(framework ? { framework } : {}),
     brief: briefRes.status === "ok" ? briefRes.brief : null,
     references: refsRes.status === "ok" ? refsRes.references : null,
     ...(fs.existsSync(path.join(root, ".designforge"))
@@ -1357,6 +1366,14 @@ async function handleVerifyLighthouse(args: ParsedArgs): Promise<number> {
   return EXIT_OK;
 }
 
+function handleStateResume(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), "state resume");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  printJson(buildResumeSummary(root));
+  return EXIT_OK;
+}
+
 function handleMetricsSummary(args: ParsedArgs): number {
   rejectDisallowedFlags(args.flags, new Set(["--root"]), "metrics summary");
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
@@ -1390,10 +1407,11 @@ export async function run(argv: string[]): Promise<number> {
 
   if (cmd === "state") {
     if (args.positionals.length !== 2) {
-      throw new UsageError('Expected "state get" or "state update"');
+      throw new UsageError('Expected "state get", "state update", or "state resume"');
     }
     if (sub === "get") return handleStateGet(args);
     if (sub === "update") return handleStateUpdate(args);
+    if (sub === "resume") return handleStateResume(args);
     throw new UsageError(`Unknown state subcommand: ${sub}`);
   }
 
@@ -1502,7 +1520,24 @@ export async function run(argv: string[]): Promise<number> {
   throw new UsageError(`Unknown command: ${cmd}`);
 }
 
-function handleInstall(args: ParsedArgs): number {
+async function chooseInstallHost(): Promise<SupportedHost> {
+  if (!process.stdin.isTTY || !process.stderr.isTTY) {
+    throw new UsageError("For non-interactive installs, specify --hosts antigravity, codex, claude, or cursor.");
+  }
+  const prompt = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    process.stderr.write("Choose an agent to install DESIGNFORGE for:\n" +
+      SUPPORTED_HOSTS.map((host, index) => `  ${index + 1}. ${host}\n`).join(""));
+    const answer = (await prompt.question("Agent [1-4]: ")).trim().toLowerCase();
+    const selected = SUPPORTED_HOSTS.find((host, index) => host === answer || String(index + 1) === answer);
+    if (!selected) throw new UsageError("Invalid agent selection. Use 1-4 or specify --hosts.");
+    return selected;
+  } finally {
+    prompt.close();
+  }
+}
+
+async function handleInstall(args: ParsedArgs): Promise<number> {
   rejectDisallowedFlags(
     args.flags,
     new Set(["--target", "--hosts", "--mode", "--runtime-dir"]),
@@ -1527,7 +1562,7 @@ function handleInstall(args: ParsedArgs): number {
           }
           return h as SupportedHost;
         })
-    : [...SUPPORTED_HOSTS];
+    : [await chooseInstallHost()];
   if (hosts.length === 0) {
     throw new UsageError("--hosts must include at least one host");
   }

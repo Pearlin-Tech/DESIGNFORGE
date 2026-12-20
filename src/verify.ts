@@ -49,6 +49,64 @@ export interface SequenceCheck {
   detail: string;
 }
 
+export interface ReverseScrollSnapshot {
+  hasParallax: boolean;
+  hasScrub: boolean;
+  parallaxTransform: string | null;
+  scrubProgress?: string | null;
+  scrubLineStates: string[];
+  scrubImgStates: string[];
+}
+
+export function evaluateReverseScroll(
+  snapStart: ReverseScrollSnapshot,
+  snapMid: ReverseScrollSnapshot,
+  snapBack: ReverseScrollSnapshot,
+): SequenceCheck {
+  const parallaxMoved = snapStart.hasParallax && snapMid.parallaxTransform !== snapStart.parallaxTransform;
+  const scrubLineMoved =
+    snapStart.hasScrub &&
+    JSON.stringify(snapMid.scrubLineStates) !== JSON.stringify(snapStart.scrubLineStates);
+  const scrubImgMoved =
+    snapStart.hasScrub &&
+    JSON.stringify(snapMid.scrubImgStates) !== JSON.stringify(snapStart.scrubImgStates);
+  const scrubMoved = scrubLineMoved || scrubImgMoved;
+  const movedForward = parallaxMoved || scrubMoved;
+
+  const target = snapStart.hasScrub ? "[data-scrub-line] / [data-scrub-img]" : "[data-parallax]";
+  const before = `midProgress=${snapMid.scrubProgress ?? "mid"}`;
+  const after = `backProgress=${snapBack.scrubProgress ?? "0"}`;
+
+  if (!movedForward) {
+    return {
+      id: "reverse-scroll",
+      target,
+      status: "UNVERIFIED",
+      before,
+      after,
+      detail: "No forward movement observed; static content cannot verify reverse scroll.",
+    };
+  }
+
+  const parallaxReverted = !parallaxMoved || snapBack.parallaxTransform === snapStart.parallaxTransform;
+  const scrubReverted =
+    !scrubMoved ||
+    ((!scrubLineMoved || JSON.stringify(snapBack.scrubLineStates) === JSON.stringify(snapStart.scrubLineStates)) &&
+      (!scrubImgMoved || JSON.stringify(snapBack.scrubImgStates) === JSON.stringify(snapStart.scrubImgStates)));
+  const reversedOk = parallaxReverted && scrubReverted;
+
+  return {
+    id: "reverse-scroll",
+    target,
+    status: reversedOk ? "PASS" : "FAIL",
+    before,
+    after,
+    detail: reversedOk
+      ? "Forward movement detected and continuous scroll states reversed cleanly when scrolling back to top."
+      : `Forward movement occurred but reverse scroll did not reset cleanly (parallaxReverted=${parallaxReverted}, scrubReverted=${scrubReverted}).`,
+  };
+}
+
 export interface BrowserVerifyReport {
   schemaVersion: 1;
   root: string;
@@ -589,7 +647,17 @@ export async function runBrowserVerify(
     let stuckHidden = 0;
 
     if (maxScroll > 20) {
-      await cdp.evalValue<void>(`window.scrollTo(0, ${Math.round(maxScroll * 0.5)})`);
+      // Sample the actual scrub section midpoint when present so tall pages do not miss it.
+      const midTargetY = snapStart.hasScrub
+        ? await cdp.evalValue<number>(`(() => {
+            const el = document.querySelector("[data-scrub-line]")?.closest("section");
+            if (!el) return ${Math.round(maxScroll * 0.5)};
+            const top = el.getBoundingClientRect().top + window.scrollY;
+            const span = Math.max(0, el.offsetHeight - window.innerHeight);
+            return Math.max(0, Math.min(${maxScroll}, Math.round(top + span * 0.5)));
+          })()`)
+        : Math.round(maxScroll * 0.5);
+      await cdp.evalValue<void>(`window.scrollTo(0, ${midTargetY})`);
       await wait(500);
       const snapMid = await cdp.evalValue<typeof snapStart>(scrollSnapshotExpr);
       stuckHidden = await cdp.evalValue<number>(`(() => {
@@ -691,7 +759,13 @@ export async function runBrowserVerify(
         }
       }
       await cdp.evalValue<void>("window.scrollTo(0, 0)");
-      await wait(150);
+      await wait(300);
+      if (snapStart.hasScrub || snapStart.hasParallax) {
+        const snapBack = await cdp.evalValue<typeof snapStart>(scrollSnapshotExpr);
+        const revCheck = evaluateReverseScroll(snapStart, snapMid, snapBack);
+        if (revCheck.status === "PASS") observedChanges.push("reverse-scroll-reset");
+        sequenceChecks.push(revCheck);
+      }
     }
 
     // Check real orbital sequence (both transform and active title)

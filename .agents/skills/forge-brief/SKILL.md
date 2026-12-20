@@ -41,6 +41,23 @@ Keep `<tmp-brief.json>` outside `.designforge/` and delete it after the update s
    - Use **native interactive controls** (e.g., host multiple-choice prompt tools) when available; otherwise present concise **numbered options**.
    - High-impact slots: (1) primary visitor action, (2) visual direction / tone, (3) existing assets vs. concept imagery, (4) motion & density preference (`none`/`subtle`/`standard`/`expressive`; `spacious`/`standard`/`dense`), (5) resolving any `pending` reference conflict.
 
+   For a broad premium-site request, make the choices concrete enough to guide
+   implementation. Replace already answered slots with unresolved experience
+   decisions when they materially change the result:
+   - Imagery and backgrounds: full-bleed photography, framed editorial plates,
+     or a restrained generated/abstract backdrop. Ask about available assets
+     and label conceptual imagery.
+   - Scroll and text: gentle entrance reveals, scroll-scrubbed text synchronized
+     with a pinned image, or a mostly static reading experience.
+   - Interaction and spatial detail: subtle pointer/focus feedback, interactive
+     project previews, or a purposeful 3D study with a static alternative.
+   Group compatible choices into one selectable question where useful. Offer
+   custom answers and multi-select only when supported. Describe tradeoffs in
+   plain language and recommend a default. Never require the user to name
+   animation libraries. If the user delegates, choose based on the brief and
+   record the assumption. If references are supplied, ask which traits to
+   borrow and resolve conflicting traits before committing to a direction.
+
    If the developer delegates the choice (*"you pick"* / *"proceed with a draft"*), choose the strongest fit for the brief, record it explicitly in `assumptions[]` (`"revisable": true`, `"source": "assumption"`), and keep `status: "draft"`.
 
 4. **Research references when none are supplied**  

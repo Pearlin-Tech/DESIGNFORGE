@@ -34,12 +34,15 @@ describe("DESIGNFORGE CLI — install", () => {
       fs.mkdirSync(customSkill, { recursive: true });
       fs.writeFileSync(path.join(customSkill, "SKILL.md"), "# User skill\n", "utf8");
 
-      const first = runCli(["install", "--target", tmp, "--mode", "copy"]);
+      const first = runCli(["install", "--target", tmp, "--mode", "copy", "--hosts", "claude"]);
       assert.equal(first.status, 0, first.stderr);
       const report1 = JSON.parse(first.stdout);
       assert.equal(report1.mode, "copy");
       assert.equal(report1.skillsCount, 11);
       assert.equal(report1.runtime.mode, "bundled");
+      assert.deepEqual(Object.keys(report1.hosts), ["claude"]);
+      assert.equal(fs.existsSync(path.join(tmp, ".agents", "skills")), false);
+      assert.equal(fs.existsSync(path.join(tmp, ".cursor", "skills")), false);
       assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "dist", "cli.js")), true);
       assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "data", "design", "layouts.json")), true);
       assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "tools", "design_knowledge", "creative_plan.py")), true);
@@ -47,11 +50,11 @@ describe("DESIGNFORGE CLI — install", () => {
       assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
 
       // Repeat install skips existing skills without overwriting
-      const second = runCli(["install", "--target", tmp, "--mode", "copy"]);
+      const second = runCli(["install", "--target", tmp, "--mode", "copy", "--hosts", "claude"]);
       assert.equal(second.status, 0, second.stderr);
       const report2 = JSON.parse(second.stdout);
-      assert.deepEqual(report2.hosts.antigravity.installed, []);
-      assert.equal(report2.hosts.antigravity.skipped.length, 11);
+      assert.deepEqual(report2.hosts.claude.installed, []);
+      assert.equal(report2.hosts.claude.skipped.length, 11);
       assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
 
       // Standalone bundled CLI works directly from target project
@@ -84,11 +87,14 @@ describe("DESIGNFORGE CLI — install", () => {
   it("supports dry-run and returns exit code 2 for invalid host or mode", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-install-dry-"));
     try {
-      const dry = runCli(["install", "--target", tmp, "--dry-run"]);
+      const dry = runCli(["install", "--target", tmp, "--hosts", "cursor", "--dry-run"]);
       assert.equal(dry.status, 0, dry.stderr);
       const report = JSON.parse(dry.stdout);
       assert.equal(report.dryRun, true);
       assert.equal(fs.existsSync(path.join(tmp, ".designforge")), false);
+      const missingHost = runCli(["install", "--target", tmp]);
+      assert.equal(missingHost.status, 2);
+      assert.match(missingHost.stderr, /specify --hosts/);
 
       const badHost = runCli(["install", "--target", tmp, "--hosts", "unknownhost"]);
       assert.equal(badHost.status, 2);

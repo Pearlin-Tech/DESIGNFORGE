@@ -10,17 +10,33 @@ Once published publicly to npm:
 npx @pearlin/designforge@latest install
 ```
 
+In a terminal, choose Antigravity, Codex, Claude Code, or Cursor when prompted.
+Only the selected agent's skills directory is populated. For scripts or a direct
+install, specify the agent explicitly.
+
+```bash
+npx @pearlin/designforge@latest install --hosts antigravity
+npx @pearlin/designforge@latest install --hosts codex
+npx @pearlin/designforge@latest install --hosts claude
+npx @pearlin/designforge@latest install --hosts cursor
+```
+
+Non-interactive installs require `--hosts`. To intentionally install for several
+agents, pass a comma-separated list. Antigravity and Codex share `.agents/skills/`.
+The standalone runtime lives in `.designforge/runtime/` regardless of agent.
+Each skill needs its own directory under the agent's skills directory for discovery.
+
 From a local checkout or tarball before publishing:
 
 ```bash
-# Install into a target project (default: --mode copy, all 4 hosts)
-node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project
+# Install into a target project for one host
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --hosts antigravity
 
 # Limit hosts or preview without modifying disk
 node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --hosts antigravity,claude,cursor --dry-run
 
 # Upgrade conflicting DESIGNFORGE skill folders (never touches unrelated user skills)
-node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --force
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --hosts antigravity --force
 ```
 
 `--mode copy` (the default) copies the compiled CLI, design catalogs, and Python tools into `<target>/.designforge/runtime/` and records `.designforge/runtime.json`, so installed skills continue working even after the temporary `npx` process exits.
@@ -28,7 +44,7 @@ node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --f
 ## Option 2 — Symlink Install (Local Development)
 
 ```bash
-node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --mode symlink
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --hosts antigravity --mode symlink
 ```
 
 Symlinks (directory junctions on Windows) point directly at the local DESIGNFORGE checkout. When resolving the CLI manually from a symlinked skill path, follow symlinks via `fs.realpathSync`:

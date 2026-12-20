@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "status": "confirmed",
+  "project": {
+    "goal": "Build a premium business portfolio website for a creative architecture studio (Atelier Vermeer / Vermeer & Co. Architecture — fictional concept studio identity until user provides a real name)",
+    "audience": "Cultural institutions, private homeowners, commercial developers, and design-focused clients on desktop and mobile",
+    "primaryAction": "Explore selected works and download the studio monograph/profile",
+    "constraints": [
+      "Warm Editorial Monograph aesthetic with limestone paper ground, charcoal ink, and bronze/terracotta accent",
+      "Full-bleed architectural concept imagery clearly labeled as concept studies",
+      "Coordinated scroll-linked text reveals with subtle image parallax, refined hover states, and one selective interactive 3D spatial study",
+      "Responsive across mobile, tablet, and desktop with strict prefers-reduced-motion fallback",
+      "Do not modify existing unrelated workspace files (Small_Business_ERP_Milestone_Plan_Updated.docx)"
+    ],
+    "existingBrand": {
+      "preserveColors": false,
+      "preserveFonts": false,
+      "notes": "Greenfield studio portfolio with no prior CSS tokens or brand lock"
+    }
+  },
+  "scope": {
+    "mode": "phased",
+    "pages": [
+      "home"
+    ]
+  },
+  "voiceAndTone": [
+    "architectural",
+    "warm",
+    "measured",
+    "editorial",
+    "concise"
+  ],
+  "motionPreference": "expressive",
+  "densityPreference": "spacious",
+  "directionsOffered": [
+    {
+      "id": "dir-warm-monograph",
+      "name": "Warm Editorial Monograph",
+      "summary": "Print-inspired architectural monograph on limestone paper with classical serif display type, crisp grotesque metadata, and restrained terracotta-bronze accents.",
+      "layout": "Sticky minimalist single-row nav, full-bleed atmospheric hero, asymmetrical selected-works plate grid with case-study drawer, sticky philosophy narrative, interactive 3D spatial pavilion study, and services/typologies index.",
+      "typography": "Cormorant Garamond / Instrument Serif display + Inter / Plus Jakarta Sans body & tabular numerals",
+      "palette": "Warm limestone ground (#F4F1EA), travertine panels (#E7E1D6), deep charcoal ink (#1E1C1A), muted umber (#5E5850), terracotta-bronze accent (#A8623E)",
+      "motion": "Scroll-linked reveal choreography coordinated with subtle image parallax, hairline hover underlines, image scale settles, and one pointer-interactive Three.js/Canvas 3D architectural massing study with reduced-motion static fallback.",
+      "tradeoffs": "Relies on high-resolution imagery and careful typography hierarchy; concept studies clearly labeled until replaced with built photography."
+    },
+    {
+      "id": "dir-concrete-brutalism",
+      "name": "Monolithic Concrete Brutalism",
+      "summary": "Raw ash and deep graphite planes with bold grotesque typography and exposed architectural grid rules.",
+      "layout": "Strict 12-column hairline grid, monolithic full-width project indices, minimal negative space.",
+      "typography": "Sharp grotesque display + monospace coordinates",
+      "palette": "Ash gray, deep graphite, stark black ink, oxidized steel accent",
+      "motion": "Crisp mechanical slides and hard-edge reveals",
+      "tradeoffs": "Can feel cold or severe for residential and warm hospitality commissions."
+    },
+    {
+      "id": "dir-gallery-minimal",
+      "name": "Contemporary Gallery Minimal",
+      "summary": "Ultra-quiet gallery white canvas with generous framing and sparse hairline rules.",
+      "layout": "Centered gallery plates with wide margins and minimal chrome.",
+      "typography": "Light humanist sans with restrained serif captions",
+      "palette": "Gallery white, soft stone dividers, charcoal ink",
+      "motion": "Ultra-subtle opacity fades only",
+      "tradeoffs": "Less tactile warmth and lower dramatic contrast than limestone monograph."
+    }
+  ],
+  "chosenDirection": {
+    "id": "dir-warm-monograph",
+    "summary": "Warm Editorial Monograph — stone/limestone paper, charcoal ink, restrained terracotta/bronze accent, classic serif + crisp sans, bespoke concept imagery, expressive editorial motion, and one selective interactive 3D spatial study.",
+    "rationale": "Explicitly selected by the user via interactive brief questions.",
+    "selectedBy": "user"
+  },
+  "references": [
+    {
+      "id": "ref-monograph-notes",
+      "governs": [
+        "layout",
+        "typography",
+        "color",
+        "spacing",
+        "overall"
+      ]
+    }
+  ],
+  "missingAssets": [
+    {
+      "id": "asset-studio-identity",
+      "item": "Final studio name, real studio address, and contact email",
+      "impact": "Using clearly marked concept studio identity (Atelier Vermeer / Kova & Partners -> Atelier Sora) until real brand info is provided",
+      "blocking": false
+    },
+    {
+      "id": "asset-built-photos",
+      "item": "Real built project photography to replace generated concept studies",
+      "impact": "Concept studies are generated and clearly labeled in captions and ASSETS.json",
+      "blocking": false
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "a1",
+      "statement": "Studio identity 'Kova Atelier' (Copenhagen & Lisbon) is an original placeholder brand for the portfolio concept and can be swapped anytime.",
+      "revisable": true
+    },
+    {
+      "id": "a2",
+      "statement": "The studio monograph/profile download serves a clean generated downloadable studio profile HTML/print document so the primary CTA actually works offline.",
+      "revisable": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "d1",
+      "question": "Primary visitor action?",
+      "answer": "Explore selected works & download studio monograph/profile",
+      "source": "user",
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "d2",
+      "question": "Visual direction?",
+      "answer": "Warm Editorial Monograph — stone/limestone paper, charcoal ink, restrained terracotta/bronze accent, classic serif + crisp sans",
+      "source": "user",
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "d3",
+      "question": "Imagery approach?",
+      "answer": "Generate bespoke architectural concept imagery (labeled clearly as concept studies)",
+      "source": "user",
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "d4",
+      "question": "Motion and selective 3D?",
+      "answer": "Expressive editorial — coordinated scroll-linked text reveals, subtle image parallax, refined hover states, and one subtle interactive 3D spatial study",
+      "source": "user",
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    },
+    {
+      "id": "d5",
+      "question": "Priority sections?",
+      "answer": "Selected Works with case-study drawer, Studio Philosophy & Methodology, Services & Project Typologies",
+      "source": "user",
+      "recordedAt": "2026-12-20T09:11:00.000Z"
+    }
+  ],
+  "createdAt": "2026-12-20T09:11:00.000Z",
+  "updatedAt": "2026-12-20T09:11:00.000Z"
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kova Atelier — Studio Monograph &amp; Profile (Vol. IV)</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--df-color-background);
+      color: var(--df-color-foreground);
+      font-family: var(--df-font-body);
+      line-height: 1.65;
+      padding: clamp(2rem, 5vw, 4.5rem);
+      max-width: 62rem;
+      margin: 0 auto;
+    }
+    .mono-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--df-color-border);
+      padding-bottom: 1.25rem;
+      margin-bottom: 3rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .mono-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--df-color-muted);
+    }
+    h1, h2, h3 {
+      font-family: var(--df-font-display);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    h1 { font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1.02; margin-bottom: 1.25rem; }
+    h2 { font-size: 1.9rem; margin: 2.5rem 0 0.75rem; border-bottom: 1px solid var(--df-color-border); padding-bottom: 0.4rem; }
+    p { color: var(--df-color-foreground); max-width: 62ch; margin-bottom: 1rem; }
+    .lead { font-size: 1.15rem; color: var(--df-color-muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      border-top: 1px solid var(--df-color-foreground);
+      padding-top: 0.85rem;
+    }
+    .card h3 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+    .meta-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .meta-table td {
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--df-color-border);
+      font-size: 0.92rem;
+    }
+    .meta-table td:first-child { color: var(--df-color-muted); width: 32%; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.1em; }
+    @media (max-width: 560px) {
+      .meta-table tr, .meta-table td { display: block; width: 100%; }
+      .meta-table td:first-child { width: 100%; border-bottom: none; padding-bottom: 0.2rem; }
+      .meta-table td:last-child { padding-top: 0; }
+      .actions .btn { width: 100%; justify-content: center; }
+    }
+    .actions {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--df-color-border);
+      padding-top: 1.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0.75rem 1.4rem;
+      background: var(--df-color-foreground);
+      color: var(--df-color-background);
+      text-decoration: none;
+      border: 1px solid var(--df-color-foreground);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-ghost { background: transparent; color: var(--df-color-foreground); }
+    .note { margin-top: 2rem; font-size: 0.82rem; color: var(--df-color-muted); }
+    @media print {
+      .actions { display: none; }
+      body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mono-head">
+    <strong>KOVA ATELIER</strong>
+    <span class="mono-label">Studio Monograph &amp; Profile · Vol. IV · Concept Edition</span>
+  </header>
+
+  <main>
+    <h1>Architecture shaped by light, stone, and quiet permanence.</h1>
+    <p class="lead">Kova Atelier is an independent architectural practice operating between Copenhagen and Lisbon. We design residences, cultural spaces, and adaptive commercial buildings grounded in honest materiality and lasting proportion.</p>
+
+    <h2>Selected Concept Studies</h2>
+    <table class="meta-table">
+      <tr><td>01 · Terracotta House</td><td>Commercial &amp; Adaptive Reuse · Lisbon · 1,420 m² · Concept Study</td></tr>
+      <tr><td>02 · Casa Leme Pavilion</td><td>Private Residence · Comporta · 480 m² · Concept Study</td></tr>
+      <tr><td>03 · Nordhavn Kunsthalle</td><td>Cultural &amp; Civic · Copenhagen · 2,650 m² · Concept Study</td></tr>
+      <tr><td>04 · Villa Cascais</td><td>Private Residence · Estoril Coast · 640 m² · Concept Study</td></tr>
+    </table>
+
+    <h2>Practice &amp; Typologies</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Private Residences</h3>
+        <p>Site-responsive homes articulated around daylight, thermal stone mass, courtyard privacy, and quiet longevity.</p>
+      </div>
+      <div class="card">
+        <h3>Cultural &amp; Civic</h3>
+        <p>Galleries, libraries, and public pavilions designed for acoustic stillness, diffused north light, and intuitive circulation.</p>
+      </div>
+      <div class="card">
+        <h3>Commercial &amp; Reuse</h3>
+        <p>Adaptive transformations of historic masonry structures into calm studios, showrooms, and boutique hospitality spaces.</p>
+      </div>
+    </div>
+
+    <h2>Studios (Concept Placeholder)</h2>
+    <table class="meta-table">
+      <tr><td>Copenhagen</td><td>Bredgade 45B, 1260 København K · studio@kova-atelier.example</td></tr>
+      <tr><td>Lisbon</td><td>Rua da Prata 184, 1100-421 Lisboa · lisbon@kova-atelier.example</td></tr>
+    </table>
+
+    <p class="note">Note: This monograph is part of an interactive portfolio concept. Studio identity and project photography are placeholder concept studies and may be replaced with built photography and live contact details.</p>
+
+    <div class="actions">
+      <button class="btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+      <a class="btn btn-ghost" href="index.html">Return to Portfolio</a>
+    </div>
+  </main>
+</body>
+</html>

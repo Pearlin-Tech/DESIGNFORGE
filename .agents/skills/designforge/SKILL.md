@@ -6,9 +6,9 @@ description: >-
   briefing, local design recommendations, persistent project state, and
   evidence-backed completion checks. Use when building, redesigning, modifying,
   or resuming web UI projects.
-license: MIT
+license: Apache-2.0
 metadata:
-  version: "0.9.2"
+  version: "0.10.0"
 ---
 
 # DESIGNFORGE
@@ -31,6 +31,7 @@ node <cli> inspect --root <project-path>
 node <cli> init --root <project-path> [--mode <direct|compact|phased>]
 node <cli> state get --root <project-path>
 node <cli> state update --root <project-path> --file <next-state.json>
+node <cli> state resume --root <project-path>
 node <cli> brief get --root <project-path>
 node <cli> brief update --root <project-path> --file <next-brief.json>
 node <cli> reference get --root <project-path>
@@ -44,6 +45,7 @@ node <cli> design recommend [--root <path>] [--query <text>] [--types <csv>] [--
 node <cli> design profile [--root <path>] [--query <text>] [--types <csv>]
 node <cli> design audit --root <project-path> [--entry <file>] [--css <file>]
 node <cli> design motion-plan --root <project-path> [--types <csv>] [--budget <low|standard>]
+node <cli> design creative-plan --root <project-path> [--query <text>] [--types <csv>] [--budget <low|standard>] [--feedback <text>] [--framework <name>] [--compact]
 node <cli> system get --root <project-path>
 node <cli> system update --root <project-path> --file <next-system.json>
 node <cli> system css --root <project-path> [--out <tokens.css>] [--force]
@@ -94,19 +96,22 @@ Apply this order on every design decision and record which tier supports it:
 7. **Build the design system (new sites & redesigns)**  
    Activate [forge-system](../forge-system/SKILL.md) to save `.designforge/DESIGN_SYSTEM.json` and export `--df-*` CSS custom properties (`system css --out`). Preserve existing brand tokens and link every reference-based decision to `referenceIds[]`.
 
-8. **Select compatible components & motion**  
+8. **Review the whole-page experience before building**  
+   Read [references/experience-pass.md](./references/experience-pass.md) for new sites and major redesigns. Adapt the creative plan's `sectionExperience` to the actual page. Resolve weak transitions between sections, missing imagery and interaction needs before selecting effects. Ask only about consequential open choices.
+
+9. **Select compatible components & motion**  
    Activate [forge-components](../forge-components/SKILL.md) and/or [forge-motion](../forge-motion/SKILL.md) when building interactive UI or animated sections. Run `components select --root <project-path>` to match `BRIEF.json`, `REFERENCES.json`, `DESIGN_SYSTEM.json`, and existing dependencies while gating paid sources and GPU-heavy effects.
 
-9. **Refine copy (new pages, redesigns, and case studies)**  
+10. **Refine copy (new pages, redesigns, and case studies)**  
    Activate [forge-copy](../forge-copy/SKILL.md) to write clear headlines, useful section copy, authentic project descriptions, and honest CTAs while stripping internal implementation notes and unsupported claims. Skip on small unrelated edits.
 
-10. **Save phased plan & implement active scope**  
+11. **Save phased plan & implement active scope**  
     For `phased` work, run `init --root <project-path>` only when `state.exists` is `false`. Save ordered phases, scope, acceptance criteria, and key decisions in `.designforge/STATE.json`, then implement only the active phase scope.
 
-11. **Handle iterative developer feedback (when refining)**  
-    For requests like *"make the image full bleed"*, *"slow down the text reveal"*, or *"remove repetitive hover effects"*, read [references/feedback-refinement.md](./references/feedback-refinement.md). Persist changes in the existing `.designforge/` records, preserve approved decisions, and re-verify only the changed states.
+12. **Handle iterative developer feedback (when refining)**  
+    For requests like *"the hero looks great but later sections feel generic"*, *"make the background change with scrolling"*, or *"the text reveals feel too fast"*, run `design creative-plan --root <project-path> --feedback "<request>" --compact` and read [references/feedback-refinement.md](./references/feedback-refinement.md). Persist changes in existing `.designforge/` records, preserve approved decisions, and re-verify only changed states.
 
-10. **Scope-aware verification before completion**  
+13. **Scope-aware verification before completion**  
     - **Design-only scope** (visual redesign, layout, typography, imagery, motion, reference work): run `design audit`, `design motion-plan`, asset/reference checks, and relevant `verify browser` screenshot/interaction checks. **Skip `seo check` and `verify lighthouse`** unless explicitly requested or required by the active task's acceptance criteria.
     - **Full-site / launch / SEO / perf scope**: activate [forge-review](../forge-review/SKILL.md) (`review code`), [forge-seo](../forge-seo/SKILL.md) (`seo check`), and [forge-verify](../forge-verify/SKILL.md) (`verify browser`, `reference compare`, `verify lighthouse`, `metrics summary`).
     - Always preserve any check explicitly required by the user's acceptance criteria. Read [references/verification.md](./references/verification.md), record honest `PASS`/`FAIL`/`UNVERIFIED` evidence, and fix defects within a bounded 3-round loop.
@@ -125,7 +130,7 @@ Apply this order on every design decision and record which tier supports it:
 | Functional code review (`review code`) | [forge-review](../forge-review/SKILL.md) (available) |
 | Practical SEO & structured data (`seo check`) | [forge-seo](../forge-seo/SKILL.md) (available) |
 | Browser verify, fidelity & Lighthouse (`verify`, `reference compare`) | [forge-verify](../forge-verify/SKILL.md) (available) |
-| Copywriting (`forge-copy`) | Later milestone — proceed directly when absent |
+| Copywriting (`forge-copy`) | [forge-copy](../forge-copy/SKILL.md) (available) |
 
 Do not search for or invent uninstalled `forge-*` skills.
 
@@ -134,4 +139,7 @@ Do not search for or invent uninstalled `forge-*` skills.
 - Open `references/` files and specialist skills only when their step applies.
 - Use `inspect` once instead of broad recursive scans.
 - On resumption, read existing `.designforge/*.json` records and only files in the active phase's `scope`.
+- A bare “continue” after a reset starts with `node <cli> state resume --root <project-path>`
+  to inspect saved decisions, changed files, stale cached plans, and the next unresolved phase
+  without restarting the interview or regenerating large plans.
 - Never run interviews, recommendations, or phased planning for `direct` edits.
