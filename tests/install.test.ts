@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+const CLI = path.resolve(process.cwd(), "dist", "cli.js");
+
+function runCli(args: string[], cwd?: string): { status: number; stdout: string; stderr: string } {
+  try {
+    const stdout = execFileSync(process.execPath, [CLI, ...args], {
+      cwd: cwd ?? process.cwd(),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { status: 0, stdout, stderr: "" };
+  } catch (err) {
+    const e = err as { status?: number; stdout?: string; stderr?: string };
+    return {
+      status: e.status ?? 1,
+      stdout: e.stdout ?? "",
+      stderr: e.stderr ?? "",
+    };
+  }
+}
+
+describe("DESIGNFORGE CLI — install", () => {
+  it("bundles standalone runtime in copy mode, preserves user skills, and skips on repeat run", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-install-test-"));
+    try {
+      // Seed an existing custom user skill in Claude dir
+      const customSkill = path.join(tmp, ".claude", "skills", "my-custom-skill");
+      fs.mkdirSync(customSkill, { recursive: true });
+      fs.writeFileSync(path.join(customSkill, "SKILL.md"), "# User skill\n", "utf8");
+
+      const first = runCli(["install", "--target", tmp, "--mode", "copy"]);
+      assert.equal(first.status, 0, first.stderr);
+      const report1 = JSON.parse(first.stdout);
+      assert.equal(report1.mode, "copy");
+      assert.equal(report1.skillsCount, 11);
+      assert.equal(report1.runtime.mode, "bundled");
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "dist", "cli.js")), true);
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "data", "design", "layouts.json")), true);
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime", "tools", "design_knowledge", "creative_plan.py")), true);
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge", "runtime.json")), true);
+      assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
+
+      // Repeat install skips existing skills without overwriting
+      const second = runCli(["install", "--target", tmp, "--mode", "copy"]);
+      assert.equal(second.status, 0, second.stderr);
+      const report2 = JSON.parse(second.stdout);
+      assert.deepEqual(report2.hosts.antigravity.installed, []);
+      assert.equal(report2.hosts.antigravity.skipped.length, 11);
+      assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
+
+      // Standalone bundled CLI works directly from target project
+      const bundledCli = path.join(tmp, ".designforge", "runtime", "dist", "cli.js");
+      const inspectOut = execFileSync(process.execPath, [bundledCli, "inspect", "--root", tmp], {
+        cwd: tmp,
+        encoding: "utf8",
+      });
+      const inspectJson = JSON.parse(inspectOut);
+      assert.equal(typeof inspectJson.framework, "string");
+      assert.equal(inspectJson.state.exists, false);
+
+      // Missing Python fails gracefully with clear diagnostic while core commands still work
+      let pyErr = "";
+      try {
+        execFileSync(
+          process.execPath,
+          [bundledCli, "design", "search", "--query", "hotel", "--python", "/nonexistent/python3"],
+          { cwd: tmp, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+        );
+      } catch (err) {
+        pyErr = String((err as { stderr?: string }).stderr ?? "");
+      }
+      assert.match(pyErr, /Python runtime/i);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("supports dry-run and returns exit code 2 for invalid host or mode", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-install-dry-"));
+    try {
+      const dry = runCli(["install", "--target", tmp, "--dry-run"]);
+      assert.equal(dry.status, 0, dry.stderr);
+      const report = JSON.parse(dry.stdout);
+      assert.equal(report.dryRun, true);
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge")), false);
+
+      const badHost = runCli(["install", "--target", tmp, "--hosts", "unknownhost"]);
+      assert.equal(badHost.status, 2);
+
+      const badMode = runCli(["install", "--target", tmp, "--mode", "invalid"]);
+      assert.equal(badMode.status, 2);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

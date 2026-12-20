@@ -1,28 +1,43 @@
 # DESIGNFORGE
 
-Local-first skill and CLI framework for planning, briefing, analyzing references, recommending design patterns, and verifying web and frontend work across coding agents.
+Local-first skill and CLI framework for planning, briefing, analyzing references, recommending design patterns, and verifying web and frontend work across coding agents (Antigravity, Codex, Claude Code, and Cursor).
 
-> **Current status (Milestone 3 quality, browser verification & SEO slice):** Includes ten skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-review`, `forge-seo`, `forge-verify`), the local zero-runtime-dependency TypeScript CLI (`inspect`, `init`, `state`, `brief`, `reference`, `assets`, `design`, `system`, `components`, `review`, `seo`, `verify`, `metrics`), headless Chrome CDP verification with screenshots, CSS custom-property generation, and the optional stdlib-only Python design/component/discovery/profile catalog. See [plan.md](./plan.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/DISCOVERY-AND-ASSETS.md](./docs/DISCOVERY-AND-ASSETS.md), and [docs/ROADMAP.md](./docs/ROADMAP.md).
+> **Current status:** Pre-release public distribution (`0.1.0`, Apache License 2.0, **not yet published to npm**). Includes 11 canonical skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`), a zero-runtime-dependency TypeScript CLI (including standalone `install`), headless Chrome CDP verification with screenshots, CSS custom-property generation, and optional stdlib-only Python tooling (catalog search, recommendations, profiles, visual audit, motion planning, compact creative planning with SHA-256 caching, and FFmpeg/ffprobe video analysis). See [LICENSE](./LICENSE), [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), [PRIVACY.md](./PRIVACY.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), [docs/INSTALLATION.md](./docs/INSTALLATION.md), and [docs/RELEASE-HANDOFF.md](./docs/RELEASE-HANDOFF.md).
 
 ## Requirements
 
 - Node.js `>=22.0.0` (verified locally on Node `v24.14.0`)
 - npm
 - Zero runtime npm dependencies (dev dependencies: `typescript`, `@types/node`)
-- **Optional:** Python `3.10+` (standard library only) for `design search` and `design recommend`. Verified locally on `Python 3.15.0a3` (alpha); core `inspect`, `init`, `state`, `brief`, and `reference` commands work without Python.
+- **Optional:** Python `3.10+` (standard library only) for `design search`, `design recommend`, `design profile`, `design audit`, `design motion-plan`, `design creative-plan`, `components select`, `reference discover`, and `reference analyze-video`. Verified locally on `Python 3.15.0a3` (alpha); core `inspect`, `init`, `state`, `brief`, `reference get/update/compare`, `assets`, `system`, `review`, `seo`, and `verify` commands work without Python.
+- **Optional:** Local Google Chrome/Chromium for `verify browser`, `lighthouse` CLI for `verify lighthouse`, and `ffmpeg`/`ffprobe` for `reference analyze-video`.
 
 ## Installation & Build
+
+Once published publicly to npm:
+
+```bash
+npx @pearlin/designforge@latest install
+```
+
+From this repository (local checkout):
 
 ```bash
 npm install
 npm run typecheck
 npm run build
 npm run test          # TypeScript tests only (no Python required)
-npm run test:python   # Python catalog & recommendation tests (requires python3)
+npm run test:python   # Python catalog & tooling tests (requires python3)
 npm run test:all      # Both suites
 ```
 
-`npm run build` compiles `src/` to `dist/cli.js`. Keep `dist/`, `data/design/`, and `tools/design_knowledge/` together in this repository — `src/designKnowledge.ts` resolves the Python scripts relative to `dist/cli.js`.
+Install into a separate user project (default `--mode copy` bundles `dist/`, `data/design/`, and `tools/design_knowledge/` into `<target>/.designforge/runtime/` so installed skills keep working after `npx` exits):
+
+```bash
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project
+```
+
+See [docs/INSTALLATION.md](./docs/INSTALLATION.md) for `--hosts`, `--mode symlink`, `--dry-run`, `--force`, and host directory paths.
 
 ## CLI Usage
 

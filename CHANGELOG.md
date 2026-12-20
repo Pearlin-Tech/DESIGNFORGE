@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to DESIGNFORGE are recorded here.
+
+## Unreleased (`0.1.0` — Pre-Release Public Distribution Prep)
+
+### Added
+- **Zero-runtime-dependency TypeScript CLI** (`inspect`, `init`, `state`, `brief`, `reference`, `assets`, `design`, `system`, `components`, `review`, `seo`, `verify`, `metrics`, and standalone `install`).
+- **11 canonical skills** under `.agents/skills/`: `designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`.
+- **Optional stdlib-only Python tooling** (`tools/design_knowledge/`): catalog search, design recommendation with 5-tier precedence, project profiles (7 types + custom), curated reference discovery (Awwwards, Godly, Land-book, Dribbble, Behance, Mobbin), contextual visual audit, motion choreography planner, compact deterministic creative planner with persistent SHA-256 cache (`creative_plan.py`), and optional FFmpeg/ffprobe video analysis (`video_analyze.py`).
+- **Standalone npm `install` command** bundling compiled CLI, canonical skills, Python tools, and design catalogs into target projects for Antigravity, Codex, Claude Code, and Cursor while preserving existing user skills.
+- **Verification & fidelity tooling**: zero-dependency headless Chrome CDP verifier (`verify browser` with `pinned-chapters`, `continuous-scrub`, overflow, images, interactions, reduced motion) and separated `traceability` / `functionalVerification` / `visualReview` reference comparison.
+- **Durable examples** under `examples/`: `cala-solene`, `tomas-vela`, `kuro-architecture`, `nocturne-foundry`, `scrub-atelier`, `motion-3d-lab`, and isolated React 19 + R3F WebGL 2 `studio-lab`.
+- **Public project documentation**: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `PRIVACY.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE` (MIT template pending owner approval), `docs/INSTALLATION.md`, and `docs/RELEASE-HANDOFF.md`.
+
+### Known Limitations
+- Live host discovery & interactive popup tests in fresh **Codex**, **Claude Code**, and **Cursor** sessions remain `UNVERIFIED` pending external testing.
+- Production **Lighthouse** CLI scores and paired with/without token-efficiency telemetry remain pending.

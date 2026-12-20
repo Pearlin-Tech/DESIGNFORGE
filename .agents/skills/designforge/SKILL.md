@@ -17,11 +17,12 @@ Orchestrate web and frontend work with minimal context, grounded references, dur
 
 ## Locating and Running the CLI
 
-The CLI compiles to `<designforge-repo>/dist/cli.js` (relative to this skill: `../../../dist/cli.js`).
+Check in this order so both standalone (`npx` bundled copy) and symlinked installs work from any project directory:
 
-1. If `designforge` is on `PATH`, run `designforge <command>`.
-2. Otherwise resolve this skill's directory and run `node <skill-dir>/../../../dist/cli.js <command>`.
-3. If `dist/cli.js` is missing, inform the user (or run `npm run build` in `<designforge-repo>` when authorized). If unavailable, inspect manually and note that CLI validation did not run.
+1. If `<project>/.designforge/runtime/dist/cli.js` exists (bundled standalone install), run `node <project>/.designforge/runtime/dist/cli.js <command>`.
+2. Else if `designforge` is on `PATH`, run `designforge <command>`.
+3. Else resolve this skill directory's canonical realpath and run `node <realpath>/../../../dist/cli.js <command>`.
+4. If `dist/cli.js` is missing, inform the user (or run `npm run build` in `<designforge-repo>` when authorized). If unavailable, inspect manually and note that CLI validation did not run.
 
 Available commands (all accept `--root <project-path>`, defaulting to cwd; JSON on stdout, diagnostics on stderr, exit `1` on errors and `2` on invalid usage):
 

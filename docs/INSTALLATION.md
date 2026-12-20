@@ -1,35 +1,54 @@
-# Cross-Agent Installation Guide
+# Installation Guide
 
-`.agents/skills/` is DESIGNFORGE's **canonical source** for all 11 skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`).
+`.agents/skills/` is DESIGNFORGE's canonical source for all 11 skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`).
 
-## Install into a Separate Target Project
+## Option 1 — Standalone Install (Recommended for User Projects)
+
+Once published publicly to npm:
 
 ```bash
-# Default: symlink skills (keeps CLI, catalogs, and Python tools resolvable via ../../../dist/cli.js)
-node /path/to/DESIGNFORGE/scripts/install-skills.mjs --target /path/to/your-project
-
-# Limit to specific hosts or preview changes first
-node /path/to/DESIGNFORGE/scripts/install-skills.mjs --target /path/to/your-project --hosts antigravity,claude,cursor --dry-run
+npx @pearlin/designforge@latest install
 ```
 
-Existing user skills in any target folder are **never overwritten** (they are reported under `skipped[]`).
+From a local checkout or tarball before publishing:
 
-## Host Paths & Discovery Matrix
+```bash
+# Install into a target project (default: --mode copy, all 4 hosts)
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project
 
-| Host | Project Skill Directory | Mechanism | Status |
-| --- | --- | --- | --- |
-| **Antigravity** | `.agents/skills/` | Native canonical discovery | Verified locally via subagent & symlink test |
-| **Codex** | `.agents/skills/` | Shared canonical directory | `UNVERIFIED` (requires live Codex host session) |
-| **Claude Code** | `.claude/skills/` | Symlinks to `.agents/skills/` | `UNVERIFIED` (requires live Claude Code host session) |
-| **Cursor** | `.cursor/skills/` | Symlinks to `.agents/skills/` | `UNVERIFIED` (requires live Cursor host session) |
+# Limit hosts or preview without modifying disk
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --hosts antigravity,claude,cursor --dry-run
 
-## Locating the CLI, Catalogs, and Python Tools
+# Upgrade conflicting DESIGNFORGE skill folders (never touches unrelated user skills)
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --force
+```
 
-When installed via symlink (`--mode symlink`), resolve the skill's **canonical realpath** before walking `../../../dist/cli.js` (some shells and Node's CLI path resolver keep the logical symlink path instead of following symlinks):
+`--mode copy` (the default) copies the compiled CLI, design catalogs, and Python tools into `<target>/.designforge/runtime/` and records `.designforge/runtime.json`, so installed skills continue working even after the temporary `npx` process exits.
+
+## Option 2 — Symlink Install (Local Development)
+
+```bash
+node /path/to/DESIGNFORGE/dist/cli.js install --target /path/to/your-project --mode symlink
+```
+
+Symlinks (directory junctions on Windows) point directly at the local DESIGNFORGE checkout. When resolving the CLI manually from a symlinked skill path, follow symlinks via `fs.realpathSync`:
 
 ```bash
 CLI="$(node -e "const fs=require('fs'),p=require('path'); console.log(p.resolve(fs.realpathSync('.agents/skills/designforge'), '../../../dist/cli.js'))")"
 node "$CLI" inspect --root .
 ```
 
-The CLI resolves `<repo>/data/design/` and `<repo>/tools/design_knowledge/` relative to its own real file location (`dist/cli.js`). For `--mode copy`, add the built CLI to `PATH` or invoke `node /path/to/DESIGNFORGE/dist/cli.js` explicitly.
+## Supported Host Directories
+
+| Host | Project Skill Directory | Mechanism | Live Host Status |
+| --- | --- | --- | --- |
+| **Antigravity** | `.agents/skills/` | Native canonical discovery | Verified locally (`ask_question` + skill execution) |
+| **Codex** | `.agents/skills/` | Shared canonical directory | `UNVERIFIED` (requires live Codex session) |
+| **Claude Code** | `.claude/skills/` | Copy or symlink | `UNVERIFIED` (requires live Claude Code session) |
+| **Cursor** | `.cursor/skills/` | Copy or symlink | `UNVERIFIED` (requires live Cursor session) |
+
+## Repeat Installs & Existing Skills
+
+- Existing unrelated user skills are **never** modified or removed.
+- Existing skill folders with matching names are **skipped** unless `--force` is passed.
+- In `--mode copy`, re-running `install` refreshes `.designforge/runtime/` cleanly.

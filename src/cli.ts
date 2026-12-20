@@ -42,6 +42,7 @@ import {
   writeReferencesAtomic,
 } from "./reference.js";
 import { runReferenceCompare } from "./fidelity.js";
+import { installDesignforge, SUPPORTED_HOSTS, type SupportedHost } from "./install.js";
 import { runLighthouseCheck } from "./lighthouse.js";
 import { measureEfficiency } from "./metrics.js";
 import { runCodeReview } from "./review.js";
@@ -94,6 +95,7 @@ Usage:
   designforge verify browser [--root <project-path>] [--entry <file>] [--out-dir <dir>] [--chrome <path>] [--skip-browser]
   designforge verify lighthouse [--root <project-path>] [--entry <file>] [--out <path>] [--baseline <path>] [--chrome <path>]
   designforge metrics summary [--root <project-path>]
+  designforge install [--target <project-path>] [--hosts <antigravity,codex,claude,cursor>] [--mode <copy|symlink>] [--runtime-dir <dir>] [--force] [--dry-run]
 
 All commands emit JSON on stdout and diagnostics on stderr.
 `;
@@ -137,8 +139,11 @@ const VALUE_FLAGS = new Set([
   "--verify-report",
   "--max-frames",
   "--scene-threshold",
+  "--target",
+  "--hosts",
+  "--runtime-dir",
 ]);
-const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact"]);
+const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run"]);
 
 function parseArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
@@ -1487,7 +1492,56 @@ export async function run(argv: string[]): Promise<number> {
     return handleMetricsSummary(args);
   }
 
+  if (cmd === "install") {
+    if (args.positionals.length !== 1) {
+      throw new UsageError('Unexpected arguments after "install"');
+    }
+    return handleInstall(args);
+  }
+
   throw new UsageError(`Unknown command: ${cmd}`);
+}
+
+function handleInstall(args: ParsedArgs): number {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--target", "--hosts", "--mode", "--runtime-dir"]),
+    "install",
+  );
+  const target = path.resolve(args.flags.get("--target") ?? process.cwd());
+  const modeRaw = (args.flags.get("--mode") ?? "copy").toLowerCase();
+  if (modeRaw !== "copy" && modeRaw !== "symlink") {
+    throw new UsageError(`Invalid --mode "${modeRaw}". Expected "copy" or "symlink".`);
+  }
+  const hostsRaw = args.flags.get("--hosts");
+  const hosts: SupportedHost[] = hostsRaw
+    ? hostsRaw
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+        .map((h) => {
+          if (!(SUPPORTED_HOSTS as readonly string[]).includes(h)) {
+            throw new UsageError(
+              `Unknown host "${h}". Supported hosts: ${SUPPORTED_HOSTS.join(", ")}`,
+            );
+          }
+          return h as SupportedHost;
+        })
+    : [...SUPPORTED_HOSTS];
+  if (hosts.length === 0) {
+    throw new UsageError("--hosts must include at least one host");
+  }
+  const runtimeDir = args.flags.get("--runtime-dir");
+  const report = installDesignforge({
+    target,
+    hosts,
+    mode: modeRaw,
+    ...(runtimeDir ? { runtimeDir: path.resolve(runtimeDir) } : {}),
+    force: args.boolFlags.has("--force"),
+    dryRun: args.boolFlags.has("--dry-run"),
+  });
+  printJson(report);
+  return EXIT_OK;
 }
 
 run(process.argv.slice(2))
