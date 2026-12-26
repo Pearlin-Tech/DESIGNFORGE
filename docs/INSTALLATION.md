@@ -68,3 +68,13 @@ node "$CLI" inspect --root .
 - Existing unrelated user skills are **never** modified or removed.
 - Existing skill folders with matching names are **skipped** unless `--force` is passed.
 - In `--mode copy`, re-running `install` refreshes `.designforge/runtime/` cleanly.
+
+## Enforced question gate (Claude Code)
+
+```bash
+node dist/cli.js install --target /path/to/project --hosts claude --hooks
+```
+
+This merges hooks into the project's `.claude/settings.json` and leaves existing entries in place. It needs Python 3.10+. Remove the entries that run `design_knowledge/hook.py` to uninstall, or run `gate off` to pause.
+
+Re-running `install` keeps existing skill folders. The report lists differing ones under `outdated`; use `--force` to update them.

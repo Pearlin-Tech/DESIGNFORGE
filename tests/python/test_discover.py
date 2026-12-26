@@ -18,7 +18,7 @@ class TestReferenceDiscovery(unittest.TestCase):
         platforms = {s["platform"] for s in sources}
         self.assertEqual(
             platforms,
-            {"Awwwards", "Godly", "Land-book", "Dribbble", "Behance", "Mobbin"},
+            {"Awwwards", "Recent (formerly Godly)", "Land-book", "Dribbble", "Behance", "Mobbin"},
         )
         for s in sources:
             self.assertTrue(s["url"].startswith("https://"))

@@ -1,8 +1,8 @@
 <h1 align="center">DESIGNFORGE</h1>
 
 <p align="center">
-  <b>A local-first creative website development framework for AI coding agents.</b><br>
-  Turn short requests, references, screenshots, videos and feedback into coherent, professional websites.
+  <b>Claude Code design skills for building websites with 3D, hover effects and scroll animation.</b><br>
+  Also works with Codex, Cursor and Antigravity. Asks before it builds, and flags generic AI-looking design.
 </p>
 
 <p align="center">
@@ -41,6 +41,34 @@ npx @pearlin/designforge@latest install
 
 > [!NOTE]
 > **Publication status.** The package name `@pearlin/designforge` and version `0.1.0` are configured in `package.json`. The command above is the **intended** public command. Until the package is confirmed as published on npm, use [local development installation](#local-development-installation).
+
+## Install as a Claude Code plugin
+
+```bash
+claude plugin marketplace add Pearlin-Tech/DESIGNFORGE
+```
+
+```bash
+claude plugin install designforge@designforge
+```
+
+This installs the 11 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
+
+## 3D, hover and scroll effects
+
+Plain JavaScript and CSS your agent can drop into a page. Each respects reduced motion.
+
+| Effect | What it does |
+|---|---|
+| `hero-3d` | Lit Three.js object, or your own `.glb` product model |
+| `tilt` | 3D card tilt with moving light |
+| `orbit` | Rotating 3D project gallery |
+| `depth` | Scroll parallax that reverses |
+| `magnetic` | Button that leans toward the pointer |
+
+```bash
+node dist/cli.js effects add --id hero-3d,tilt --root /path/to/project
+```
 
 ---
 
@@ -598,6 +626,11 @@ designforge verify browser --root .
 | `designforge design profile` | Profile project type and design priorities |
 | `designforge design creative-plan` | Build the creative blueprint (`--compact` for smaller output) |
 | `designforge components select` | Select compatible component candidates |
+| `designforge gate start\|status\|check\|off` | Question gate: what is still unanswered before UI code (Python) |
+| `designforge research plan\|add\|status` | Study live reference sites per aspect before building (Python) |
+| `designforge effects list\|add` | Copy ready-made 3D and hover effects into a project (Python) |
+| `designforge design slop` | Flag generic AI-made patterns and claims the user never supplied (Python) |
+| `designforge install --hooks` | Also add Claude Code hooks that enforce the gate |
 | `designforge system css` | Export design tokens as CSS |
 | `designforge review code` | Functional code review |
 | `designforge seo check` | Page-level SEO checks |

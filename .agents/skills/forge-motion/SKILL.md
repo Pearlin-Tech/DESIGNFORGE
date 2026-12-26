@@ -25,6 +25,10 @@ node <cli> design motion-plan --root <project-path> [--types <csv>] [--budget <l
 node <cli> components select --root <project-path> [--category <cat>] [--budget <low|standard>] [--allow-paid]
 ```
 
+## Ready-made 3D and hover effects
+
+For new sites whose brief allows motion, start from [references/effects.md](./references/effects.md) instead of writing 3D from scratch.
+
 ## Workflow
 
 1. **Check motion authority first**  

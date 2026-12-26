@@ -22,6 +22,7 @@ export interface InstallOptions {
   runtimeDir?: string;
   force: boolean;
   dryRun: boolean;
+  hooks?: boolean;
 }
 
 export interface HostInstallResult {
@@ -30,6 +31,8 @@ export interface HostInstallResult {
   installed: string[];
   upgraded: string[];
   skipped: string[];
+  /** Skipped skills whose installed text differs from this package version. */
+  outdated: string[];
   detail?: string;
 }
 
@@ -50,6 +53,7 @@ export interface InstallReport {
   skillsCount: number;
   hosts: Record<string, HostInstallResult>;
   nextSteps: string[];
+  hooks?: { settingsPath: string; added: string[] };
 }
 
 function copyFilteredDir(src: string, dest: string): void {
@@ -65,6 +69,64 @@ function copyFilteredDir(src: string, dest: string): void {
     } else if (entry.isFile()) {
       fs.copyFileSync(srcPath, destPath);
     }
+  }
+}
+
+const HOOK_EVENTS: ReadonlyArray<readonly [string, string | null]> = [
+  ["SessionStart", null],
+  ["UserPromptSubmit", null],
+  ["PreToolUse", "Write|Edit|MultiEdit"],
+  ["PostToolUse", "Write|Edit|MultiEdit|AskUserQuestion"],
+  ["Stop", null],
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Merge gate hooks into the project's Claude Code settings without touching other entries. */
+function planClaudeHooks(target: string, runtimeRoot: string): { settingsPath: string; added: string[]; next: string } {
+  const settingsPath = path.join(target, ".claude", "settings.json");
+  let settings: unknown = {};
+  if (fs.existsSync(settingsPath)) {
+    try {
+      settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+    } catch {
+      throw new Error(`${settingsPath} is not valid JSON; fix it before installing hooks.`);
+    }
+  }
+  if (!isRecord(settings) || (settings.hooks !== undefined && !isRecord(settings.hooks))) {
+    throw new Error(`${settingsPath} has an unexpected shape; hooks were not installed.`);
+  }
+  const hooks = (settings.hooks ?? {}) as Record<string, unknown>;
+  const relative = path.relative(target, runtimeRoot);
+  const inside = !relative.startsWith("..") && !path.isAbsolute(relative);
+  const base = inside ? `$CLAUDE_PROJECT_DIR/${relative.split(path.sep).join("/")}` : runtimeRoot;
+  const python = process.platform === "win32" ? "python" : "python3";
+  const command = `${python} "${base}/tools/design_knowledge/hook.py"`;
+  const added: string[] = [];
+  for (const [event, matcher] of HOOK_EVENTS) {
+    const groups = hooks[event] ?? [];
+    if (!Array.isArray(groups)) {
+      throw new Error(`${settingsPath}: hooks.${event} is not an array; hooks were not installed.`);
+    }
+    if (JSON.stringify(groups).includes("design_knowledge/hook.py")) continue;
+    hooks[event] = [...groups, { ...(matcher ? { matcher } : {}), hooks: [{ type: "command", command }] }];
+    added.push(event);
+  }
+  return { settingsPath, added, next: `${JSON.stringify({ ...settings, hooks }, null, 2)}\n` };
+}
+
+function isSameSkill(src: string, dest: string): boolean {
+  try {
+    return fs.readdirSync(src, { withFileTypes: true }).every((entry) => {
+      if (entry.name === "__pycache__" || entry.name === ".DS_Store") return true;
+      const a = path.join(src, entry.name);
+      const b = path.join(dest, entry.name);
+      return entry.isDirectory() ? isSameSkill(a, b) : fs.readFileSync(a).equals(fs.readFileSync(b));
+    });
+  } catch {
+    return false;
   }
 }
 
@@ -103,11 +165,21 @@ export function installDesignforge(options: InstallOptions): InstallReport {
       ? path.join(bundledRuntimeDir, "dist", "cli.js")
       : path.join(PACKAGE_ROOT, "dist", "cli.js");
 
+  if (options.hooks && !options.hosts.includes("claude")) {
+    throw new Error("--hooks currently supports Claude Code only; add claude to --hosts.");
+  }
+  // Planned before anything is written, so a bad settings file aborts the whole install.
+  const hookPlan = options.hooks
+    ? planClaudeHooks(target, options.mode === "copy" ? bundledRuntimeDir : PACKAGE_ROOT)
+    : null;
+
   let runtimeUpdated = false;
   if (options.mode === "copy") {
     const runtimeAssets = [
       { src: path.join(PACKAGE_ROOT, "dist"), dest: path.join(bundledRuntimeDir, "dist") },
       { src: path.join(PACKAGE_ROOT, "data", "design"), dest: path.join(bundledRuntimeDir, "data", "design") },
+      { src: path.join(PACKAGE_ROOT, "data", "research"), dest: path.join(bundledRuntimeDir, "data", "research") },
+      { src: path.join(PACKAGE_ROOT, "data", "effects"), dest: path.join(bundledRuntimeDir, "data", "effects") },
       {
         src: path.join(PACKAGE_ROOT, "tools", "design_knowledge"),
         dest: path.join(bundledRuntimeDir, "tools", "design_knowledge"),
@@ -161,6 +233,7 @@ export function installDesignforge(options: InstallOptions): InstallReport {
         installed: [],
         upgraded: [],
         skipped: [],
+        outdated: [],
         detail: "Shares canonical .agents/skills directory",
       };
       continue;
@@ -174,6 +247,7 @@ export function installDesignforge(options: InstallOptions): InstallReport {
     const installed: string[] = [];
     const upgraded: string[] = [];
     const skipped: string[] = [];
+    const outdated: string[] = [];
 
     for (const skill of skillNames) {
       const src = path.join(sourceSkillsDir, skill);
@@ -182,6 +256,7 @@ export function installDesignforge(options: InstallOptions): InstallReport {
 
       if (exists && !options.force) {
         skipped.push(skill);
+        if (!isSameSkill(src, dest)) outdated.push(skill);
         continue;
       }
 
@@ -211,8 +286,15 @@ export function installDesignforge(options: InstallOptions): InstallReport {
       installed,
       upgraded,
       skipped,
+      outdated,
     };
   }
+
+  if (hookPlan && !options.dryRun && hookPlan.added.length > 0) {
+    fs.mkdirSync(path.dirname(hookPlan.settingsPath), { recursive: true });
+    fs.writeFileSync(hookPlan.settingsPath, hookPlan.next, "utf8");
+  }
+  const stale = [...new Set(Object.values(hosts).flatMap((h) => h.outdated))];
 
   const cliDisplay =
     options.mode === "copy"
@@ -235,7 +317,11 @@ export function installDesignforge(options: InstallOptions): InstallReport {
     },
     skillsCount: skillNames.length,
     hosts,
+    ...(hookPlan ? { hooks: { settingsPath: hookPlan.settingsPath, added: hookPlan.added } } : {}),
     nextSteps: [
+      ...(stale.length > 0
+        ? [`OUTDATED skills were kept: ${stale.join(", ")}. Agents still follow the old text; re-run with --force to update.`]
+        : []),
       `Run \`node ${cliDisplay} inspect --root .\` to verify standalone CLI resolution.`,
       "Optional Python 3.10+ enables design search, creative-plan, components select, and video analysis.",
       "Existing user skills were preserved; re-run with --force only if you want to overwrite conflicting DESIGNFORGE skill folders.",

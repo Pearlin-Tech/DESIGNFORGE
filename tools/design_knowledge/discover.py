@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any
 
 if __package__ in (None, ""):
@@ -119,6 +120,11 @@ def discover_references(
             "score": score,
             "reason": "; ".join(reasons) if reasons else "General curated design gallery fallback",
         }
+        template = entry.get("searchUrl")
+        terms = " ".join(part for part in (industry, style) if part.strip()).strip()
+        if isinstance(template, str) and terms:
+            item["searchUrl"] = template.replace("{query}", quote(f"{terms} website"))
+
         scored.append((score, str(entry["id"]), item))
 
     scored.sort(key=lambda pair: (-pair[0], pair[1]))

@@ -1,0 +1,11 @@
+{
+  "name": "designforge",
+  "version": "0.1.0",
+  "description": "Claude Code design skills for websites: asks before building, adds 3D and hover effects, and flags generic AI-looking design.",
+  "author": { "name": "Pearlin-Tech" },
+  "homepage": "https://github.com/Pearlin-Tech/DESIGNFORGE",
+  "repository": "https://github.com/Pearlin-Tech/DESIGNFORGE",
+  "license": "Apache-2.0",
+  "keywords": ["claude-code", "claude-skills", "web-design", "ui-design", "frontend", "threejs", "3d-website", "animation"],
+  "skills": ["./.agents/skills"]
+}

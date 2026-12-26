@@ -35,3 +35,23 @@ The agent interprets the developer's vision and actual reference material. The C
 - Every component entry distinguishes `verified_component` (documented install command/URL) from `source_pointer` (verify item URL, dependencies, and license before use). Paid packs are deferred unless entitlement is established.
 - References carry observations and uncertainty. Screenshots cannot establish animation timing; `timingSource: "observed-video"` requires a `video` reference inspected via `video-frames`.
 - Host-specific discovery and installation need real smoke tests in Claude Code and Codex (currently `UNVERIFIED`).
+
+## Question gate and hooks
+
+`tools/design_knowledge/pipeline.py` derives the open questions from `.designforge/BRIEF.json`. `hook.py` applies them to Claude Code events, installed by `install --hooks`:
+
+| Event | Effect |
+|---|---|
+| `UserPromptSubmit` | Turns the gate on for a new-site request, records the user's words, adds the current status |
+| `SessionStart` | Restores the status after startup, resume or compaction |
+| `PreToolUse` (`Write`, `Edit`, `MultiEdit`) | Denies UI file writes while questions are open or a checkpoint is due |
+| `PostToolUse` | Counts UI edits; records `AskUserQuestion` answers |
+| `Stop` | Blocks once if edited files contain unsupported claims or placeholder content |
+
+Limits: files written through shell commands are not intercepted. The check on `source: "user"` is a word-overlap test, and any numeric option reply or delegation phrase satisfies it, so it catches invented answers but is not proof. Codex, Cursor and Antigravity get the skill instructions only. `design slop` is a source heuristic and does not replace looking at the rendered page.
+
+Ready-made effects live in `data/effects/` and are copied by `effects add` (`tools/design_knowledge/effects.py`).
+
+## Live reference research
+
+After the questions, the gate holds UI writes until `.designforge/RESEARCH.json` has two live sites per planned aspect, or the user says to skip research. The agent does the browsing with its own tools; `research.py` plans sources, rejects gallery pages and findings without a `data/research/probe.js` result from the same host. The probe result is supplied by the agent, so this deters shortcuts and is not proof of a visit.

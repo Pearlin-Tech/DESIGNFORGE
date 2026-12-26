@@ -8,7 +8,7 @@ description: >-
   or resuming web UI projects.
 license: Apache-2.0
 metadata:
-  version: "0.10.0"
+  version: "0.11.0"
 ---
 
 # DESIGNFORGE
@@ -60,6 +60,10 @@ node <cli> metrics summary --root <project-path>
 
 Keep temporary JSON files for `update --file` outside `.designforge/` (e.g. a temp dir) and delete them after success. `design search` and `design recommend` invoke the optional local Python 3.10+ catalog bridge; `inspect`, `init`, `state`, `brief`, and `reference` work without Python.
 
+## Question Gate (run first for any new site or redesign)
+Run `node <cli> gate start --root <project-path>`, ask its `askNow` questions (AskUserQuestion, else numbered options), and stop for the reply. Record replies in `BRIEF.json` `decisions[]` by question id (`source: "user"`; `"assumption"` only if the user told you to decide).
+No UI code while `gate check` exits nonzero; rerun it after each section and ask when a checkpoint is due. After UI changes run `design slop` and fix every `error`; never invent numbers, quotes, clients or contacts.
+`install --hooks` enforces this in Claude Code; other hosts must follow it. `gate off` disables it when the user asks.
 ## Decision Precedence
 
 Apply this order on every design decision and record which tier supports it:
@@ -82,7 +86,7 @@ Apply this order on every design decision and record which tier supports it:
    For `compact`/`phased` planning, state updates, or resuming a saved session, read [references/workflow.md](./references/workflow.md).
 
 3. **Discover & analyze references (when supplied or exploring)**  
-   Whenever the developer needs inspiration links, run `reference discover` (honest uninspected links with platform terms). Whenever screenshots, URLs, videos, or descriptions are supplied, activate [forge-reference](../forge-reference/SKILL.md) to save `.designforge/REFERENCES.json` **before** confirming a brief. Never invent visual details from inaccessible sources or animation timing from static screenshots.
+   For new sites, study live sites per [live research](../forge-reference/references/research.md). Whenever the developer needs inspiration links, run `reference discover` (honest uninspected links with platform terms). Whenever screenshots, URLs, videos, or descriptions are supplied, activate [forge-reference](../forge-reference/SKILL.md) to save `.designforge/REFERENCES.json` **before** confirming a brief. Never invent visual details from inaccessible sources or animation timing from static screenshots.
 
 4. **Capture the vision brief (new or open work)**  
    When starting a new site, redesign, or ambiguous task (or updating project vision), activate [forge-brief](../forge-brief/SKILL.md) to save `.designforge/BRIEF.json` linked to any `REFERENCES.json` IDs. Keep existing brand rules locked and assumptions explicit.
@@ -100,7 +104,7 @@ Apply this order on every design decision and record which tier supports it:
    Read [references/experience-pass.md](./references/experience-pass.md) for new sites and major redesigns. Adapt the creative plan's `sectionExperience` to the actual page. Resolve weak transitions between sections, missing imagery and interaction needs before selecting effects. Ask only about consequential open choices.
 
 9. **Select compatible components & motion**  
-   Activate [forge-components](../forge-components/SKILL.md) and/or [forge-motion](../forge-motion/SKILL.md) when building interactive UI or animated sections. Run `components select --root <project-path>` to match `BRIEF.json`, `REFERENCES.json`, `DESIGN_SYSTEM.json`, and existing dependencies while gating paid sources and GPU-heavy effects.
+   Activate [forge-components](../forge-components/SKILL.md) and/or [forge-motion](../forge-motion/SKILL.md) when building interactive UI or animated sections; unless motion is `none`, add a 3D or hover effect yourself with [ready-made effects](../forge-motion/references/effects.md). Run `components select --root <project-path>` to match `BRIEF.json`, `REFERENCES.json`, `DESIGN_SYSTEM.json`, and existing dependencies while gating paid sources and GPU-heavy effects.
 
 10. **Refine copy (new pages, redesigns, and case studies)**  
    Activate [forge-copy](../forge-copy/SKILL.md) to write clear headlines, useful section copy, authentic project descriptions, and honest CTAs while stripping internal implementation notes and unsupported claims. Skip on small unrelated edits.

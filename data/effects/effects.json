@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "hero-3d",
+      "files": [
+        "hero-3d.js",
+        "effects.css"
+      ],
+      "summary": "Lit, reflective 3D object for a hero (or your own .glb product model). Drag, pointer and scroll aware.",
+      "bestFor": [
+        "portfolio",
+        "product",
+        "saas",
+        "studio",
+        "launch"
+      ],
+      "dependency": "Three.js 0.188.0 from jsDelivr, no build step",
+      "html": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js\",\"three/addons/\":\"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/\"}}</script>\n<div data-df-hero3d data-shape=\"knot\" role=\"img\" tabindex=\"0\" aria-label=\"Describe the object\">\n  <img src=\"poster.jpg\" alt=\"\">\n</div>\n<script type=\"module\" src=\"designforge-effects/hero-3d.js\"></script>",
+      "options": "data-shape=knot|sculpt|rings, data-model=path.glb, colour from --df-accent"
+    },
+    {
+      "id": "tilt",
+      "files": [
+        "tilt.js",
+        "effects.css"
+      ],
+      "summary": "3D card tilt with moving light and raised inner layers.",
+      "bestFor": [
+        "portfolio",
+        "product",
+        "ecommerce",
+        "agency"
+      ],
+      "dependency": "none",
+      "html": "<a class=\"df-tilt\" data-df-tilt href=\"#\">\n  <img src=\"work.jpg\" alt=\"Project name\">\n  <span class=\"df-raise\">Project name</span>\n</a>\n<script type=\"module\" src=\"designforge-effects/tilt.js\"></script>",
+      "options": "data-df-tilt=max degrees (default 8)"
+    },
+    {
+      "id": "orbit",
+      "files": [
+        "orbit.js",
+        "effects.css"
+      ],
+      "summary": "Rotating 3D ring of projects with buttons, arrow keys and drag.",
+      "bestFor": [
+        "portfolio",
+        "gallery",
+        "exhibition",
+        "catalog"
+      ],
+      "dependency": "none",
+      "html": "<section class=\"df-orbit\" data-df-orbit aria-label=\"Selected work\">\n  <ul>\n    <li><img src=\"a.jpg\" alt=\"Project A\"></li>\n    <li><img src=\"b.jpg\" alt=\"Project B\"></li>\n    <li><img src=\"c.jpg\" alt=\"Project C\"></li>\n    <li><img src=\"d.jpg\" alt=\"Project D\"></li>\n    <li><img src=\"e.jpg\" alt=\"Project E\"></li>\n    <li><img src=\"f.jpg\" alt=\"Project F\"></li>\n  </ul>\n</section>\n<script type=\"module\" src=\"designforge-effects/orbit.js\"></script>",
+      "options": "5 to 12 items; fewer do not read as a ring"
+    },
+    {
+      "id": "depth",
+      "files": [
+        "depth.js",
+        "effects.css"
+      ],
+      "summary": "Layered parallax tied to scroll position, reversing when scrolling up.",
+      "bestFor": [
+        "hospitality",
+        "architecture",
+        "editorial",
+        "story"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-depth>\n  <img data-speed=\"-0.25\" src=\"back.jpg\" alt=\"\">\n  <h2 data-speed=\"0.15\">Headline</h2>\n</section>\n<script type=\"module\" src=\"designforge-effects/depth.js\"></script>",
+      "options": "data-speed from -0.5 to 0.5"
+    },
+    {
+      "id": "magnetic",
+      "files": [
+        "magnetic.js"
+      ],
+      "summary": "Button leans toward a nearby pointer.",
+      "bestFor": [
+        "portfolio",
+        "agency",
+        "launch"
+      ],
+      "dependency": "none",
+      "html": "<button type=\"button\" data-df-magnetic>Start a project</button>\n<script type=\"module\" src=\"designforge-effects/magnetic.js\"></script>",
+      "options": "data-df-magnetic=strength 0.1 to 0.5 (default 0.25)"
+    }
+  ]
+}

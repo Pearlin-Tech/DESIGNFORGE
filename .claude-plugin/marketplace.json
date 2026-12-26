@@ -1,0 +1,12 @@
+{
+  "name": "designforge",
+  "description": "Website design skills for Claude Code.",
+  "owner": { "name": "Pearlin-Tech" },
+  "plugins": [
+    {
+      "name": "designforge",
+      "source": "./",
+      "description": "Claude Code design skills: question gate, 3D and hover effects, design checks."
+    }
+  ]
+}

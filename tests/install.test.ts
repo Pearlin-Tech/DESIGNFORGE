@@ -106,3 +106,44 @@ describe("DESIGNFORGE CLI — install", () => {
     }
   });
 });
+
+describe("DESIGNFORGE CLI — install --hooks", () => {
+  it("merges gate hooks once, keeps user hooks, and reports outdated skills", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-hooks-test-"));
+    try {
+      const settingsPath = path.join(tmp, ".claude", "settings.json");
+      fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+      const userHook = { hooks: [{ type: "command", command: "echo mine" }] };
+      fs.writeFileSync(settingsPath, JSON.stringify({ model: "x", hooks: { Stop: [userHook] } }), "utf8");
+
+      const args = ["install", "--target", tmp, "--hosts", "claude", "--hooks"];
+      const first = runCli(args);
+      assert.equal(first.status, 0, first.stderr);
+      const settings = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+      assert.equal(settings.model, "x");
+      assert.deepEqual(settings.hooks.Stop[0], userHook);
+      assert.equal(settings.hooks.Stop.length, 2);
+
+      fs.appendFileSync(path.join(tmp, ".claude", "skills", "forge-brief", "SKILL.md"), "old\n", "utf8");
+      const second = JSON.parse(runCli(args).stdout);
+      assert.deepEqual(second.hooks.added, []);
+      assert.deepEqual(second.hosts.claude.outdated, ["forge-brief"]);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("writes nothing when the settings file is not valid JSON", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-hooks-bad-"));
+    try {
+      fs.mkdirSync(path.join(tmp, ".claude"), { recursive: true });
+      fs.writeFileSync(path.join(tmp, ".claude", "settings.json"), "{ nope", "utf8");
+      const result = runCli(["install", "--target", tmp, "--hosts", "claude", "--hooks"]);
+      assert.equal(result.status, 1);
+      assert.equal(fs.existsSync(path.join(tmp, ".claude", "skills")), false);
+      assert.equal(fs.existsSync(path.join(tmp, ".designforge")), false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

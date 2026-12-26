@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "aspects": {
+    "layout": "Section order, grid, navigation, what fills the first screen",
+    "typography": "Display and body faces, sizes, tracking, line breaks",
+    "color": "Ground, ink and accent; where the accent appears",
+    "animation": "Entrance and text animation, timing and easing",
+    "scroll": "Pinned, scrubbed or parallax sections; sample several scroll positions",
+    "hover": "Hover, focus and cursor feedback on links, cards and buttons",
+    "3d": "What the 3D object is, how it lights, how it reacts, what loads without it"
+  },
+  "galleries": [
+    {"url": "https://www.awwwards.com/websites/{industry}/", "aspects": ["layout", "animation", "scroll", "3d"], "follow": "Open an entry, then its 'Visit Site' link"},
+    {"url": "https://recent.design/", "aspects": ["animation", "scroll", "typography", "hover"], "follow": "Open an entry, then the live site"},
+    {"url": "https://land-book.com/", "aspects": ["layout", "color"], "follow": "Open an entry, then its live site"},
+    {"url": "https://dribbble.com/search/{query}", "aspects": ["color", "typography"], "follow": "Shots are concepts: borrow palette only, then find a live site"},
+    {"url": "https://www.behance.net/search/projects?search={query}", "aspects": ["color", "typography"], "follow": "Follow the project's live link if it has one"}
+  ],
+  "showcases": [
+    {"url": "https://vandanar.design/", "aspects": ["animation", "typography", "color"], "note": "Changing text and transitions"},
+    {"url": "https://miscstudio.nl/", "aspects": ["hover"], "note": "Distinct cursor"},
+    {"url": "https://www.slsh.studio/", "aspects": ["hover", "animation", "layout"], "note": "Tactile motion and whitespace"},
+    {"url": "https://www.askane.agency/", "aspects": ["layout", "typography"], "note": "Clear communication"},
+    {"url": "https://dwell.au/", "aspects": ["scroll", "layout", "color"], "note": "Immersive presentation"},
+    {"url": "https://josesentis.com/", "aspects": ["animation", "scroll"], "note": "Portfolio interaction"},
+    {"url": "https://linear.app/", "aspects": ["layout", "color"], "note": "Compact product layout"}
+  ],
+  "libraries": [
+    {"url": "https://threejs.org/examples/", "aspects": ["3d"], "note": "Real 3D techniques"},
+    {"url": "https://r3f.docs.pmnd.rs/", "aspects": ["3d"], "note": "3D in React"},
+    {"url": "https://codepen.io/", "aspects": ["3d", "hover", "animation"], "note": "Check each pen's licence"},
+    {"url": "https://reactbits.dev/llms.txt", "aspects": ["animation", "hover"], "note": "Component index; Pro needs the user's licence"},
+    {"url": "https://skiper-ui.com/docs/quick-start", "aspects": ["animation", "hover"], "note": "Some components are paid"},
+    {"url": "https://www.vengenceui.com/components", "aspects": ["animation", "hover"], "note": "Animated interactions"},
+    {"url": "https://gsap.com/docs/v3/Plugins/ScrollTrigger/", "aspects": ["scroll"], "note": "Scroll-linked timelines"},
+    {"url": "https://lenis.dev/", "aspects": ["scroll"], "note": "Smooth scrolling"},
+    {"url": "https://motion.dev/docs/react-use-scroll", "aspects": ["scroll", "animation"], "note": "React scroll animation"}
+  ]
+}

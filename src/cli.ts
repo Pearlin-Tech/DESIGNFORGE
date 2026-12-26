@@ -86,6 +86,13 @@ Usage:
   designforge design search --query <text> [--root <project-path>] [--domains <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
   designforge design recommend [--root <project-path>] [--query <text>] [--types <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
   designforge design profile [--root <project-path>] [--query <text>] [--types <csv>] [--python <bin>]
+  designforge design slop [--root <project-path>] [--entry <file>] [--python <bin>]
+  designforge gate <start|status|check|off> [--root <project-path>] [--every <n>] [--python <bin>]
+  designforge effects list [--python <bin>]
+  designforge effects add --id <csv> [--root <project-path>] [--force] [--python <bin>]
+  designforge research plan --industry <text> [--aspects <csv>] [--root <project-path>] [--python <bin>]
+  designforge research add --file <finding.json> [--root <project-path>] [--python <bin>]
+  designforge research status [--root <project-path>] [--python <bin>]
   designforge design audit [--root <project-path>] [--entry <file>] [--css <file>] [--python <bin>]
   designforge design motion-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--python <bin>]
   designforge design creative-plan [--root <project-path>] [--query <text>] [--types <csv>] [--budget <low|standard>] [--feedback <text>] [--framework <name>] [--allow-paid] [--compact] [--python <bin>]
@@ -98,7 +105,7 @@ Usage:
   designforge verify browser [--root <project-path>] [--entry <file>] [--out-dir <dir>] [--chrome <path>] [--skip-browser]
   designforge verify lighthouse [--root <project-path>] [--entry <file>] [--out <path>] [--baseline <path>] [--chrome <path>]
   designforge metrics summary [--root <project-path>]
-  designforge install [--target <project-path>] [--hosts <antigravity,codex,claude,cursor>] [--mode <copy|symlink>] [--runtime-dir <dir>] [--force] [--dry-run]
+  designforge install [--target <project-path>] [--hosts <antigravity,codex,claude,cursor>] [--mode <copy|symlink>] [--runtime-dir <dir>] [--force] [--dry-run] [--hooks]
 
 All commands emit JSON on stdout and diagnostics on stderr.
 `;
@@ -147,8 +154,10 @@ const VALUE_FLAGS = new Set([
   "--runtime-dir",
   "--feedback",
   "--framework",
+  "--every",
+  "--id",
 ]);
-const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run"]);
+const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run", "--hooks"]);
 
 function parseArgs(argv: string[]): ParsedArgs {
   const positionals: string[] = [];
@@ -1203,6 +1212,92 @@ function handleComponentsSelect(args: ParsedArgs): number {
   return EXIT_OK;
 }
 
+function handleGate(args: ParsedArgs, action: string): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--every", "--python"]), `gate ${action}`);
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const every = args.flags.get("--every");
+  if (every !== undefined && !/^[1-9]\d{0,2}$/.test(every)) {
+    throw new UsageError("--every must be a whole number from 1 to 999");
+  }
+  const pythonBin = args.flags.get("--python");
+  const request = {
+    root,
+    action: action === "check" ? "status" : action === "off" ? "stop" : action,
+    ...(every ? { checkpointEvery: Number(every) } : {}),
+  };
+  const output = invokeDesignKnowledge("pipeline", request, pythonBin ? { pythonBin } : {}) as {
+    uiWritesAllowed?: boolean;
+    checkpointDue?: boolean;
+  };
+  printJson(output);
+  return action === "check" && (!output.uiWritesAllowed || output.checkpointDue) ? EXIT_ERROR : EXIT_OK;
+}
+
+function handleDesignSlop(args: ParsedArgs): number {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--entry", "--python"]), "design slop");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const entry = args.flags.get("--entry");
+  const pythonBin = args.flags.get("--python");
+  const report = invokeDesignKnowledge(
+    "slop",
+    { root, ...(entry ? { entry } : {}) },
+    pythonBin ? { pythonBin } : {},
+  ) as { errors?: number };
+  printJson(report);
+  return report.errors ? EXIT_ERROR : EXIT_OK;
+}
+
+function handleEffects(args: ParsedArgs, action: "list" | "add"): number {
+  const adding = action === "add";
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(adding ? ["--root", "--id", "--python"] : ["--python"]),
+    `effects ${action}`,
+    args.boolFlags,
+    new Set(adding ? ["--force"] : []),
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  const ids = (args.flags.get("--id") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (adding) {
+    inspectProjectRootExists(root);
+    if (ids.length === 0) throw new UsageError('"effects add" requires --id <csv>');
+  }
+  const pythonBin = args.flags.get("--python");
+  printJson(
+    invokeDesignKnowledge(
+      "effects",
+      adding ? { action, root, ids, force: args.boolFlags.has("--force") } : { action },
+      pythonBin ? { pythonBin } : {},
+    ),
+  );
+  return EXIT_OK;
+}
+
+function handleResearch(args: ParsedArgs, action: "plan" | "add" | "status"): number {
+  const extra = action === "plan" ? ["--industry", "--aspects"] : action === "add" ? ["--file"] : [];
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--python", ...extra]), `research ${action}`);
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const request: Record<string, unknown> = { root, action };
+  if (action === "plan") {
+    request.industry = args.flags.get("--industry") ?? "";
+    request.aspects = (args.flags.get("--aspects") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  }
+  if (action === "add") {
+    const file = args.flags.get("--file");
+    if (!file) throw new UsageError('"research add" requires --file <path>');
+    request.finding = JSON.parse(fs.readFileSync(path.resolve(file), "utf8"));
+  }
+  const pythonBin = args.flags.get("--python");
+  const output = invokeDesignKnowledge("research", request, pythonBin ? { pythonBin } : {}) as {
+    complete?: boolean;
+  };
+  printJson(output);
+  return action === "status" && !output.complete ? EXIT_ERROR : EXIT_OK;
+}
+
 function inspectProjectRootExists(root: string): void {
   let stat: fs.Stats;
   try {
@@ -1450,13 +1545,14 @@ export async function run(argv: string[]): Promise<number> {
   if (cmd === "design") {
     if (args.positionals.length !== 2) {
       throw new UsageError(
-        'Expected "design search", "design recommend", "design profile", "design audit", "design motion-plan", or "design creative-plan"',
+        'Expected "design search", "design recommend", "design profile", "design audit", "design slop", "design motion-plan", or "design creative-plan"',
       );
     }
     if (sub === "search") return handleDesignSearch(args);
     if (sub === "recommend") return handleDesignRecommend(args);
     if (sub === "profile") return handleDesignProfile(args);
     if (sub === "audit") return handleDesignAudit(args);
+    if (sub === "slop") return handleDesignSlop(args);
     if (sub === "motion-plan") return handleDesignMotionPlan(args);
     if (sub === "creative-plan") return handleDesignCreativePlan(args);
     throw new UsageError(`Unknown design subcommand: ${sub}`);
@@ -1470,6 +1566,27 @@ export async function run(argv: string[]): Promise<number> {
     if (sub === "update") return handleSystemUpdate(args);
     if (sub === "css") return handleSystemCss(args);
     throw new UsageError(`Unknown system subcommand: ${sub}`);
+  }
+
+  if (cmd === "gate") {
+    if (args.positionals.length !== 2 || !["start", "status", "check", "off"].includes(sub!)) {
+      throw new UsageError('Expected "gate start", "gate status", "gate check", or "gate off"');
+    }
+    return handleGate(args, sub!);
+  }
+
+  if (cmd === "effects") {
+    if (args.positionals.length !== 2 || (sub !== "list" && sub !== "add")) {
+      throw new UsageError('Expected "effects list" or "effects add"');
+    }
+    return handleEffects(args, sub);
+  }
+
+  if (cmd === "research") {
+    if (args.positionals.length !== 2 || (sub !== "plan" && sub !== "add" && sub !== "status")) {
+      throw new UsageError('Expected "research plan", "research add", or "research status"');
+    }
+    return handleResearch(args, sub);
   }
 
   if (cmd === "components") {
@@ -1574,6 +1691,7 @@ async function handleInstall(args: ParsedArgs): Promise<number> {
     ...(runtimeDir ? { runtimeDir: path.resolve(runtimeDir) } : {}),
     force: args.boolFlags.has("--force"),
     dryRun: args.boolFlags.has("--dry-run"),
+    hooks: args.boolFlags.has("--hooks"),
   });
   printJson(report);
   return EXIT_OK;

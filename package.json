@@ -6,7 +6,9 @@
   "publishConfig": {
     "access": "public"
   },
-  "description": "Local-first design and planning skill framework CLI for coding agents.",
+  "description": "Claude Code design skills and CLI for websites with 3D, hover effects and scroll animation.",
+  "keywords": ["claude-code", "claude-skills", "agent-skills", "web-design", "ui-design", "frontend", "threejs", "3d-website", "animation", "codex", "cursor"],
+  "repository": { "type": "git", "url": "git+https://github.com/Pearlin-Tech/DESIGNFORGE.git" },
   "type": "module",
   "bin": {
     "designforge": "./dist/cli.js"
@@ -15,6 +17,8 @@
     "dist",
     ".agents/skills",
     "data/design",
+    "data/effects",
+    "data/research",
     "tools/design_knowledge",
     "scripts/install-skills.mjs",
     "README.md",

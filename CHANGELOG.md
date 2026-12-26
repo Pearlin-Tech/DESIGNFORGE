@@ -2,6 +2,15 @@
 
 All notable changes to DESIGNFORGE are recorded here.
 
+## Unreleased
+
+- Added the question gate (`gate`) and optional Claude Code hooks (`install --hooks`).
+- Added `design slop`, a detector for generic patterns and unsupplied claims.
+- `install` now reports outdated skills it kept.
+- Added live reference research (`research plan|add|status`) with a page probe; the gate now requires it.
+- Added copy-in 3D, hover and scroll effects (`effects list|add`) and Claude Code plugin manifests.
+- Reference discovery returns search links for Dribbble and Behance; Godly now points to Recent.
+
 ## Unreleased (`0.1.0` — Pre-Release Public Distribution Prep)
 
 ### Added
