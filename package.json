@@ -16,6 +16,7 @@
   "files": [
     "dist",
     ".agents/skills",
+    "agents",
     "data/design",
     "data/effects",
     "data/media",

@@ -8,7 +8,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.2.0-blue?style=for-the-badge" alt="Version 0.2.0">
   <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="License: Apache 2.0">
-  <img src="https://img.shields.io/badge/agent_skills-15-purple?style=for-the-badge" alt="15 agent skills">
+  <img src="https://img.shields.io/badge/agent_skills-16-purple?style=for-the-badge" alt="16 agent skills">
   <img src="https://img.shields.io/badge/supported_hosts-4-orange?style=for-the-badge" alt="4 supported coding agent hosts">
 </p>
 
@@ -52,7 +52,7 @@ claude plugin marketplace add Pearlin-Tech/DESIGNFORGE
 claude plugin install designforge@designforge
 ```
 
-This installs the 15 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
+This installs the 16 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
 
 ## One plain prompt, a finished moving site
 
@@ -482,7 +482,7 @@ Different projects need different levels of motion. A calm architecture portfoli
 
 ## Skills catalog
 
-DESIGNFORGE ships **15 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
+DESIGNFORGE ships **16 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
 
 | Skill | Responsibility |
 |---|---|
@@ -500,6 +500,7 @@ DESIGNFORGE ships **15 skills**. The main `designforge` skill is the entry point
 | `forge-3d` | 3D objects and scenes that fit the subject |
 | `forge-scout` | Learns from shared links, reactions and fresh gallery entries |
 | `forge-color` | Colour themes with guaranteed contrast |
+| `forge-plan` | Section-by-section plan; reference, director, builder and critic roles |
 | `forge-remix` | One trait each from several sites, rebuilt as a new design |
 
 ### Routing model
@@ -570,7 +571,7 @@ flowchart TB
         I["Requests, business requirements, screenshots, reference URLs, videos, feedback"]
     end
     subgraph L2["Layer 2 - Agent skills (instructions)"]
-        SK["15 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify, 3d, scout, color, remix"]
+        SK["16 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify, 3d, scout, color, remix, plan"]
     end
     subgraph L3["Layer 3 - TypeScript CLI (local tools)"]
         CLI["inspect, init, brief, reference, design, components, system, review, seo, verify, install"]
@@ -664,6 +665,7 @@ designforge verify browser --root .
 | `designforge gate start\|status\|check\|off` | Question gate: what is still unanswered before UI code (Python) |
 | `designforge direct` | Turn a request into a design direction (Python) |
 | `designforge scaffold` | Write a composed, animated first version (Python) |
+| `designforge plan new\|check\|show` | The section-by-section creative plan (Python) |
 | `designforge palette` | Colour themes from a brand colour or mood (Python) |
 | `designforge render` | Turn a scene drawn in code into an image file (Chrome) |
 | `designforge proof` | Check the page in Chrome and return one overview image (Python, Chrome) |
@@ -716,7 +718,7 @@ DESIGNFORGE/
 
 | Path | Purpose |
 |---|---|
-| `.agents/skills/` | The 15 DESIGNFORGE skills (instructions for coding agents) |
+| `.agents/skills/` | The 16 DESIGNFORGE skills (instructions for coding agents) |
 | `src/` | TypeScript CLI source |
 | `tools/design_knowledge/` | Python modules (profiles, search, recommend, discover, components, motion plan, creative plan, video analysis, visual audit) |
 | `data/design/` | Local design catalogs used by the Python layer |

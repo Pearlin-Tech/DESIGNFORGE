@@ -73,6 +73,7 @@ const USAGE = `DESIGNFORGE CLI (v${installedVersion()})
 
 Usage:
   designforge direct --query <request> [--look <name>] [--technique <name>] [--root <project-path>] [--python <bin>]
+  designforge plan <new|check|show> [--query <request>] [--root <project-path>] [--python <bin>]
   designforge palette [--seed <#hex>] [--mood <name>] [--scheme <name>] [--mode <light|dark|flood>]
   designforge scaffold --query <request> [--showpiece prism] [--seed <#hex>] [--look <name>] [--pages <"Menu, Story"|1>] [--root <project-path>] [--python <bin>]
   designforge proof [--root <project-path>] [--entry <file>] [--url <http-url>] [--level <showcase|quiet>] [--out <sheet.jpg>] [--chrome <path>] [--python <bin>]
@@ -1851,6 +1852,19 @@ export async function run(argv: string[]): Promise<number> {
       throw new UsageError('Expected "update check" or "update refresh"');
     }
     return await handleUpdate(args, sub);
+  }
+
+  if (cmd === "plan") {
+    if (args.positionals.length !== 2 || !["new", "check", "show"].includes(sub!)) {
+      throw new UsageError('Expected "plan new", "plan check", or "plan show"');
+    }
+    rejectDisallowedFlags(args.flags, new Set(["--root", "--query", "--python"]), `plan ${sub}`);
+    const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+    inspectProjectRootExists(root);
+    const request = { root, action: sub, prompt: args.flags.get("--query") ?? "" };
+    const output = invokeDesignKnowledge("plan", request, pythonOptions(args)) as { ready?: boolean };
+    printJson(output);
+    return sub === "check" && !output.ready ? EXIT_ERROR : EXIT_OK;
   }
 
   if (cmd === "palette") {

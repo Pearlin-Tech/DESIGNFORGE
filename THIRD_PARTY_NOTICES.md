@@ -25,6 +25,7 @@ DESIGNFORGE catalogs link to external sources as discovery pointers only. No thi
 - **Vengeance UI** (`https://www.vengenceui.com/`): Verify license and dependencies per item before use.
 - **Animate UI, UIverse, Forge UI, UI Lora, GetLayers, MotionSites**: linked as places to look. Check plan and licence per item.
 - **Google Fonts**: `scaffold` links fonts from Google's servers. Self-host them if visitors' privacy rules require it.
+- **Component libraries** (`data/director/libraries.json`: React Bits, Magic UI, UIverse, Vengeance UI, Codrops, Three.js, Lenis, Animate UI, GSAP): linked, not bundled. Each project that copies a component must follow that licence.
 - **Animmaster Lib** (`https://animmasterlib.dev/`): Commercial one-time paid pack. Never install or copy without established developer entitlement.
 - **GSAP / ScrollTrigger** (`https://gsap.com/`): Not bundled or installed. Review GSAP commercial licensing terms before adding to a target project.
 - **FFmpeg / ffprobe** (`https://ffmpeg.org/`): Optional external system binaries invoked only when present for `reference analyze-video`. Not bundled in DESIGNFORGE or its npm package.

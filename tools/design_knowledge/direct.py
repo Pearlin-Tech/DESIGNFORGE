@@ -97,6 +97,7 @@ def direct(prompt: str, project_text: str = "", look: str | None = None, root: P
         "build": [
             "Ask askFirst (all of it; skip only what the user already said or delegated with 'you decide').",
             "Build the home page first and show it; ask if the direction is right before the other pages, unless delegated.",
+            "Plan first: `plan new`, decide every section, `plan check`, `plan show` the user.",
             "For a showcase site start from `scaffold --showpiece prism`; pick colours with `palette --seed <brand colour>`.",
             "research visit two or three benchmark.sites; build every benchmark.pattern that fits, then beat them on art direction. Sign-in walls: use the patterns listed.",
             "research visit the takeFrom urls and the best fresh one; it follows gallery entries to the live site.",

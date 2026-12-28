@@ -137,6 +137,7 @@ function agentRules(existing: string, skillDir: string, cli: string): string {
     `1. Start with \`node ${cli} direct --query "<the user's words>"\`.`,
     "   If any command returns `update`, tell the user first and offer to run its command.",
     "2. Ask its questions in one message, then work to the end without stopping.",
+    "   For a new site or redesign, follow the forge-plan skill: references, then a section plan that passes `plan check`, then building, then a harsh review.",
     "   Other installed design skills may help, but DESIGNFORGE leads: its direction, gate and proof decide.",
     `3. Do not say the site is done until \`node ${cli} proof --root .\` passes and you have looked at the sheet image it writes.`,
     RULES_END,
@@ -350,6 +351,17 @@ export function installDesignforge(options: InstallOptions): InstallReport {
   if (ruleHost && rulesPath && !options.dryRun) {
     const existing = fs.existsSync(rulesPath) ? fs.readFileSync(rulesPath, "utf8") : "";
     fs.writeFileSync(rulesPath, agentRules(existing, HOST_SKILL_DIRS[ruleHost].join("/"), cliDisplay), "utf8");
+  }
+  // Claude Code can run each role as its own agent; the user's own agent files are never overwritten.
+  if (options.hosts.includes("claude") && !options.dryRun) {
+    const from = path.join(PACKAGE_ROOT, "agents");
+    const to = path.join(target, ".claude", "agents");
+    fs.mkdirSync(to, { recursive: true });
+    for (const file of fs.readdirSync(from)) {
+      if (file.endsWith(".md") && (options.force || !fs.existsSync(path.join(to, file)))) {
+        fs.copyFileSync(path.join(from, file), path.join(to, file));
+      }
+    }
   }
   const stale = [...new Set(Object.values(hosts).flatMap((h) => h.outdated))];
 

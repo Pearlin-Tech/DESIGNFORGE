@@ -27,6 +27,7 @@ Turn one plain request into a finished, moving, checked website. The user should
 1. **Direct.** `<cli> direct --query "<the user's words>"`. Its `benchmark` is the bar: a movie site must be at least as good to browse as Netflix or Prime Video, and every type has its equivalent. The user never has to name references. It returns the subject, idea, look, effects, which site to take what from, past lessons to avoid, and `askFirst`.
 2. **Ask.** If `update` appears in any command output, deal with that first. Run `<cli> gate start --query "<request>" --root <project>` and ask EVERY open question (usually 5-8), in your own words with choices that fit this project; two rounds if your picker takes four. Add: "or just say *you decide*". Save replies in `BRIEF.json` `decisions[]` by question id.
    Ask again later, up to three at a time, whenever a missing fact would change a page or two readings lead to different sites. Never fill such a gap by inventing. Stop asking once the user delegates.
+**Plan before code** ([forge-plan](../forge-plan/SKILL.md)): references, then every section decided in `PLAN.json` until `plan check` passes, then build, then a harsh review.
 3. **Study.** `<cli> research plan --industry <type> --root <project>`, then `<cli> research visit --url <site>` for the `takeFrom` sites and one or two you find for this exact subject. Open each returned sheet image. Save what you will borrow with `research add`; one finding can cover several aspects. See [live research](../forge-reference/references/research.md).
 4. **Scaffold.** For a showcase site add `--showpiece prism` (a finished 3D home page to reshape) and `--seed <brand colour>`; combine references with [forge-remix](../forge-remix/SKILL.md). Real photos, video and models beat anything drawn in code.
     `<cli> scaffold --query "<request>" --pages "<their pages>" --root <project>` (omit `--pages` to take the suggested set; `1` for one page) writes a composed, animated site: separate linked pages for a website, one page for a landing page. Give every page the same care. In a framework project, run it in an empty temp folder and port it into components. Existing page: use `effects add` instead.
@@ -60,6 +61,7 @@ Read this file and command output; open other files only when a step names them.
 | Multi-page, multi-session, existing brand, resume | [references/full-workflow.md](./references/full-workflow.md) |
 | Refining after feedback | [references/feedback-refinement.md](./references/feedback-refinement.md) |
 | 3D object or scene | [forge-3d](../forge-3d/SKILL.md) |
+| Section-by-section creative plan and agent roles | [forge-plan](../forge-plan/SKILL.md) |
 | Colour themes and combinations | [forge-color](../forge-color/SKILL.md) |
 | Ideas from several sites into one new design | [forge-remix](../forge-remix/SKILL.md) |
 | A shared link or reel, new trends, the user's taste | [forge-scout](../forge-scout/SKILL.md) |
