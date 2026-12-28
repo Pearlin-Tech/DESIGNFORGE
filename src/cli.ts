@@ -20,7 +20,8 @@ import {
   validateBriefUpdate,
   writeBriefAtomic,
 } from "./brief.js";
-import { invokeDesignKnowledge } from "./designKnowledge.js";
+import { installedVersion, liveSiteFrom, runBackground, startBackground, updateNotice } from "./background.js";
+import { invokeDesignKnowledge, REPO_ROOT } from "./designKnowledge.js";
 import {
   checkDesignSystemContrast,
   checkDesignSystemLinks,
@@ -45,6 +46,7 @@ import { runReferenceCompare } from "./fidelity.js";
 import { installDesignforge, SUPPORTED_HOSTS, type SupportedHost } from "./install.js";
 import { buildResumeSummary } from "./resume.js";
 import { createInterface } from "node:readline/promises";
+import { lookAtPage } from "./look.js";
 import { runLighthouseCheck } from "./lighthouse.js";
 import { measureEfficiency } from "./metrics.js";
 import { runCodeReview } from "./review.js";
@@ -66,9 +68,15 @@ const EXIT_OK = 0;
 const EXIT_ERROR = 1;
 const EXIT_USAGE = 2;
 
-const USAGE = `DESIGNFORGE CLI (v0.1.0)
+const USAGE = `DESIGNFORGE CLI (v${installedVersion()})
 
 Usage:
+  designforge direct --query <request> [--look <name>] [--technique <name>] [--root <project-path>] [--python <bin>]
+  designforge scaffold --query <request> [--look <name>] [--root <project-path>] [--python <bin>]
+  designforge proof [--root <project-path>] [--entry <file>] [--url <http-url>] [--level <showcase|quiet>] [--out <sheet.jpg>] [--chrome <path>] [--python <bin>]
+  designforge research visit --url <live-site> [--root <project-path>] [--out <sheet.jpg>] [--chrome <path>] [--python <bin>]
+  designforge learn <add|list|feedback|reference> [--text <words>] [--url <link>] [--types <csv>] [--root <project-path>] [--python <bin>]
+  designforge update <check|refresh> [--root <project-path>]
   designforge inspect [--root <project-path>]
   designforge init [--root <project-path>] [--mode <direct|compact|phased>]
   designforge state get [--root <project-path>]
@@ -156,6 +164,11 @@ const VALUE_FLAGS = new Set([
   "--framework",
   "--every",
   "--id",
+  "--look",
+  "--technique",
+  "--url",
+  "--level",
+  "--text",
 ]);
 const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run", "--hooks"]);
 
@@ -238,7 +251,7 @@ function handleInspect(args: ParsedArgs): number {
   rejectDisallowedFlags(args.flags, new Set(["--root"]), "inspect");
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
   const result = inspectProject(root);
-  printJson(result);
+  printJson(withNotice(root, result));
   return EXIT_OK;
 }
 
@@ -1230,7 +1243,7 @@ function handleGate(args: ParsedArgs, action: string): number {
     uiWritesAllowed?: boolean;
     checkpointDue?: boolean;
   };
-  printJson(output);
+  printJson(withNotice(root, output));
   return action === "check" && (!output.uiWritesAllowed || output.checkpointDue) ? EXIT_ERROR : EXIT_OK;
 }
 
@@ -1272,6 +1285,111 @@ function handleEffects(args: ParsedArgs, action: "list" | "add"): number {
       pythonBin ? { pythonBin } : {},
     ),
   );
+  return EXIT_OK;
+}
+
+function pythonOptions(args: ParsedArgs): { pythonBin?: string } {
+  const pythonBin = args.flags.get("--python");
+  return pythonBin ? { pythonBin } : {};
+}
+
+function handleDirect(args: ParsedArgs, action: "direct" | "scaffold"): number {
+  const extra = action === "direct" ? ["--technique"] : [];
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--query", "--look", "--python", ...extra]), action);
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const request = {
+    root,
+    prompt: args.flags.get("--query") ?? "",
+    look: args.flags.get("--look") ?? null,
+    technique: args.flags.get("--technique") ?? null,
+  };
+  // Compact on purpose: this output goes straight into a model's context.
+  const output = withNotice(root, invokeDesignKnowledge(action, request, pythonOptions(args)));
+  process.stdout.write(`${JSON.stringify(output)}\n`);
+  return EXIT_OK;
+}
+
+/** Attach the update notice to commands an agent runs first, and refresh in the background. */
+function withNotice(root: string, output: unknown): unknown {
+  startBackground();
+  const update = updateNotice(root);
+  return update ? { update, ...(output as Record<string, unknown>) } : output;
+}
+
+async function handleUpdate(args: ParsedArgs, action: string): Promise<number> {
+  rejectDisallowedFlags(args.flags, new Set(["--root"]), `update ${action}`);
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  await runBackground(action === "refresh");
+  if (action === "refresh") return EXIT_OK;
+  printJson(updateNotice(root) ?? { required: false, installed: installedVersion() });
+  return EXIT_OK;
+}
+
+function handleLearn(args: ParsedArgs, action: string): number {
+  rejectDisallowedFlags(args.flags, new Set(["--text", "--types", "--url", "--root", "--python"]), `learn ${action}`);
+  const request = {
+    action,
+    root: path.resolve(args.flags.get("--root") ?? process.cwd()),
+    text: args.flags.get("--text") ?? "",
+    url: args.flags.get("--url") ?? "",
+    tags: (args.flags.get("--types") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+  };
+  const tool = action === "feedback" || action === "reference" ? "taste" : "lessons";
+  printJson(invokeDesignKnowledge(tool, request, pythonOptions(args)));
+  return EXIT_OK;
+}
+
+async function handleProof(args: ParsedArgs): Promise<number> {
+  rejectDisallowedFlags(
+    args.flags,
+    new Set(["--root", "--entry", "--url", "--level", "--out", "--chrome", "--python"]),
+    "proof",
+  );
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const url = args.flags.get("--url");
+  const entry = args.flags.get("--entry");
+  const chromePath = args.flags.get("--chrome");
+  const seen = await lookAtPage({
+    root,
+    ...(url ? { url } : {}),
+    ...(entry ? { entry } : {}),
+    ...(chromePath ? { chromePath } : {}),
+    script: fs.readFileSync(path.join(REPO_ROOT, "data", "director", "proof.js"), "utf8"),
+    sheet: path.resolve(args.flags.get("--out") ?? path.join(root, ".designforge", "proof.jpg")),
+    reducedMotion: true,
+    readability: true,
+  });
+  const verdict = invokeDesignKnowledge(
+    "proof",
+    { ...seen, level: args.flags.get("--level") ?? "showcase" },
+    pythonOptions(args),
+  ) as { pass?: boolean };
+  printJson({ ...verdict, sheet: seen.sheet });
+  return verdict.pass ? EXIT_OK : EXIT_ERROR;
+}
+
+async function handleResearchVisit(args: ParsedArgs): Promise<number> {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--url", "--out", "--chrome", "--python"]), "research visit");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const given = args.flags.get("--url");
+  if (!given) throw new UsageError('"research visit" requires --url <live-site>');
+  if (!URL.canParse(given)) throw new UsageError(`Not a valid URL: ${given}`);
+  const chromePath = args.flags.get("--chrome");
+  const url = await liveSiteFrom(given);
+  const host = new URL(url).hostname.replace(/^www\./, "");
+  invokeDesignKnowledge("research", { root, action: "check-url", url }, pythonOptions(args));
+  const seen = await lookAtPage({
+    url,
+    ...(chromePath ? { chromePath } : {}),
+    script: fs.readFileSync(path.join(REPO_ROOT, "data", "research", "probe.js"), "utf8"),
+    sheet: path.resolve(args.flags.get("--out") ?? path.join(root, ".designforge", "references", `${host}.jpg`)),
+    settleMs: 8000,
+  });
+  invokeDesignKnowledge("research", { root, action: "visit", url, probe: seen.desktop }, pythonOptions(args));
+  printJson({ url, measured: seen.desktop, sheet: seen.sheet, next: "Open the sheet, then save what you will borrow with research add." });
   return EXIT_OK;
 }
 
@@ -1583,10 +1701,35 @@ export async function run(argv: string[]): Promise<number> {
   }
 
   if (cmd === "research") {
+    if (args.positionals.length === 2 && sub === "visit") return await handleResearchVisit(args);
     if (args.positionals.length !== 2 || (sub !== "plan" && sub !== "add" && sub !== "status")) {
-      throw new UsageError('Expected "research plan", "research add", or "research status"');
+      throw new UsageError('Expected "research plan", "research visit", "research add", or "research status"');
     }
     return handleResearch(args, sub);
+  }
+
+  if (cmd === "direct" || cmd === "scaffold") {
+    if (args.positionals.length !== 1) throw new UsageError(`Quote the request: ${cmd} --query "..."`);
+    return handleDirect(args, cmd);
+  }
+
+  if (cmd === "proof") {
+    if (args.positionals.length !== 1) throw new UsageError('Unexpected arguments after "proof"');
+    return await handleProof(args);
+  }
+
+  if (cmd === "update") {
+    if (args.positionals.length !== 2 || (sub !== "check" && sub !== "refresh")) {
+      throw new UsageError('Expected "update check" or "update refresh"');
+    }
+    return await handleUpdate(args, sub);
+  }
+
+  if (cmd === "learn") {
+    if (args.positionals.length !== 2 || !["add", "list", "feedback", "reference"].includes(sub!)) {
+      throw new UsageError('Expected "learn add", "learn list", "learn feedback", or "learn reference"');
+    }
+    return handleLearn(args, sub!);
   }
 
   if (cmd === "components") {

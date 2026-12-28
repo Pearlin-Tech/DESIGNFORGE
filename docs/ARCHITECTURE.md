@@ -55,3 +55,26 @@ Ready-made effects live in `data/effects/` and are copied by `effects add` (`too
 ## Live reference research
 
 After the questions, the gate holds UI writes until `.designforge/RESEARCH.json` has two live sites per planned aspect, or the user says to skip research. The agent does the browsing with its own tools; `research.py` plans sources, rejects gallery pages and findings without a `data/research/probe.js` result from the same host. The probe result is supplied by the agent, so this deters shortcuts and is not proof of a visit.
+
+## Build loop
+
+| Command | Code | Role |
+|---|---|---|
+| `direct` | `direct.py`, `data/director/director.json` | Subject, look, effects, references, questions, lessons in about 1k tokens |
+| `scaffold` | `scaffold.py` | Composes a page from effect blocks. Unfilled `data-df-slot` text and missing images make `proof` fail |
+| `proof` | `src/look.ts`, `proof.js`, `proof.py` | Desktop, phone and reduced-motion views run in parallel in one Chrome; scroll positions land on one image |
+| `research visit` | `src/look.ts`, `probe.js` | The same runner on a live reference site; measurements come from the CLI, not the agent |
+| `learn` | `lessons.py` | `~/.designforge/lessons.json` (or `DESIGNFORGE_HOME`), most repeated first |
+
+`install` for Antigravity, Codex or Cursor adds a marked block to the project's `AGENTS.md` that starts the skill for any website request. Those hosts are instructed, not forced: only Claude Code has enforcing hooks.
+
+## Learning and upkeep
+
+| Part | Code | Notes |
+|---|---|---|
+| Background scout and update check | `src/background.ts` | Detached process, no model. Stores only addresses, tags and a version number |
+| Taste | `taste.py` | Outcomes on passing `proof`, wish counts from feedback, saved references; `direct` reads all three |
+| Partner skills | `partners.py` | Sorts other installed skills into fixed supporting jobs; DesignForge's rules win |
+| Pixel checks | `src/readability.ts` | Text contrast over the real background, and empty screens |
+
+Nothing here edits DesignForge's own code or skills. "Self-improving" means the next project reads what earlier ones recorded.

@@ -1,11 +1,15 @@
 import sys
 import tempfile
 import unittest
+import os
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "design_knowledge"))
 import effects  # noqa: E402
 import pipeline  # noqa: E402
+
+
+os.environ["DESIGNFORGE_HOME"] = tempfile.mkdtemp(prefix="df-test-home-")
 
 
 class EffectsTests(unittest.TestCase):

@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import os
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parents[2] / "tools" / "design_knowledge"
@@ -16,6 +17,9 @@ def answer_all(root: Path, source: str = "user") -> None:
     decisions = [{"id": q["id"], "answer": q["options"][0], "source": source} for q in pipeline.QUESTIONS]
     (root / ".designforge").mkdir(exist_ok=True)
     (root / ".designforge" / "BRIEF.json").write_text(json.dumps({"decisions": decisions}), encoding="utf-8")
+
+
+os.environ["DESIGNFORGE_HOME"] = tempfile.mkdtemp(prefix="df-test-home-")
 
 
 class GateTests(unittest.TestCase):
@@ -39,7 +43,7 @@ class GateTests(unittest.TestCase):
 
     def test_build_request_blocks_ui_until_user_answers(self):
         out = self.event("UserPromptSubmit", prompt="Build a website for my bakery")
-        self.assertIn("q-audience", out["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("q-primary-action", out["hookSpecificOutput"]["additionalContext"])
         self.assertEqual(self.write()["hookSpecificOutput"]["permissionDecision"], "deny")
         self.assertIsNone(self.write("notes.md"))
 

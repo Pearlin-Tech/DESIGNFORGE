@@ -2,8 +2,19 @@
 
 All notable changes to DESIGNFORGE are recorded here.
 
-## Unreleased
+## 0.2.0 (not yet published)
 
+- Update notice for agents and Claude Code sessions when npm has a newer version.
+- Background scout for new gallery sites; taste learned from outcomes, feedback and shared links.
+- `proof` now catches unreadable text and empty screens.
+- New `forge-3d` and `forge-scout` skills; `curved-text` and `logo-menu` effects.
+- Works alongside other installed design skills.
+
+- Added `direct`, `scaffold`, `proof`, `research visit` and `learn`, and a much shorter main skill built around them.
+- Added 14 effects (19 in total) and 12 build recipes.
+- `install` for Antigravity, Codex and Cursor now adds a marked block to `AGENTS.md`.
+- Fixed film and other sites being classified as hospitality because of the word "room".
+- The question gate asks four questions in one message.
 - Added the question gate (`gate`) and optional Claude Code hooks (`install --hooks`).
 - Added `design slop`, a detector for generic patterns and unsupplied claims.
 - `install` now reports outdated skills it kept.

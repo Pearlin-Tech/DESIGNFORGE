@@ -9,9 +9,17 @@ const REPO_ROOT = path.resolve(TEST_DIR, "..", "..");
 const SKILLS_ROOT = path.join(REPO_ROOT, ".agents", "skills");
 
 const SKILL_SPECS = [
+  { name: "forge-3d", references: [] },
+  { name: "forge-scout", references: [] },
   {
     name: "designforge",
-    references: ["references/workflow.md", "references/verification.md"],
+    references: [
+      "references/workflow.md",
+      "references/verification.md",
+      "references/commands.md",
+      "references/full-workflow.md",
+      "references/lean-build.md",
+    ],
   },
   {
     name: "forge-brief",
@@ -166,7 +174,10 @@ describe("DESIGNFORGE skills", () => {
 
   it("wires designforge router to forge-brief, forge-reference, and real CLI commands", () => {
     const dfDir = path.join(SKILLS_ROOT, "designforge");
-    const dfSkill = fs.readFileSync(path.join(dfDir, "SKILL.md"), "utf8");
+    // Commands and the long workflow live in references/ so activating the skill stays cheap.
+    const dfSkill = ["SKILL.md", "references/commands.md", "references/full-workflow.md"]
+      .map((file) => fs.readFileSync(path.join(dfDir, file), "utf8"))
+      .join("\n");
     const workflow = fs.readFileSync(path.join(dfDir, "references", "workflow.md"), "utf8");
     const verification = fs.readFileSync(path.join(dfDir, "references", "verification.md"), "utf8");
     const briefSkill = fs.readFileSync(path.join(SKILLS_ROOT, "forge-brief", "SKILL.md"), "utf8");

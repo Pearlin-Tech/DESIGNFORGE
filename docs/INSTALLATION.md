@@ -1,6 +1,6 @@
 # Installation Guide
 
-`.agents/skills/` is DESIGNFORGE's canonical source for all 11 skills (`designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`).
+`.agents/skills/` is DESIGNFORGE's canonical source for all 13 skills (`forge-3d`, `forge-scout`, `designforge`, `forge-brief`, `forge-reference`, `forge-assets`, `forge-system`, `forge-components`, `forge-motion`, `forge-copy`, `forge-review`, `forge-seo`, `forge-verify`).
 
 ## Option 1 — Standalone Install (Recommended for User Projects)
 

@@ -38,7 +38,7 @@ describe("DESIGNFORGE CLI — install", () => {
       assert.equal(first.status, 0, first.stderr);
       const report1 = JSON.parse(first.stdout);
       assert.equal(report1.mode, "copy");
-      assert.equal(report1.skillsCount, 11);
+      assert.equal(report1.skillsCount, 13);
       assert.equal(report1.runtime.mode, "bundled");
       assert.deepEqual(Object.keys(report1.hosts), ["claude"]);
       assert.equal(fs.existsSync(path.join(tmp, ".agents", "skills")), false);
@@ -54,7 +54,7 @@ describe("DESIGNFORGE CLI — install", () => {
       assert.equal(second.status, 0, second.stderr);
       const report2 = JSON.parse(second.stdout);
       assert.deepEqual(report2.hosts.claude.installed, []);
-      assert.equal(report2.hosts.claude.skipped.length, 11);
+      assert.equal(report2.hosts.claude.skipped.length, 13);
       assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
 
       // Standalone bundled CLI works directly from target project
@@ -142,6 +142,42 @@ describe("DESIGNFORGE CLI — install --hooks", () => {
       assert.equal(result.status, 1);
       assert.equal(fs.existsSync(path.join(tmp, ".claude", "skills")), false);
       assert.equal(fs.existsSync(path.join(tmp, ".designforge")), false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("DESIGNFORGE CLI — AGENTS.md rules", () => {
+  it("adds one marked block for hosts without hooks and keeps the user's text", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-rules-"));
+    try {
+      const rules = path.join(tmp, "AGENTS.md");
+      fs.writeFileSync(rules, "# Mine\n", "utf8");
+      const args = ["install", "--target", tmp, "--hosts", "antigravity"];
+      assert.equal(runCli(args).status, 0);
+      const once = fs.readFileSync(rules, "utf8");
+      assert.match(once, /^# Mine\n/);
+      assert.match(once, /\.agents\/skills\/designforge\/SKILL\.md/);
+      assert.equal(runCli(args).status, 0);
+      assert.equal(fs.readFileSync(rules, "utf8"), once);
+
+      // The bundled copy must be able to start a site on its own.
+      const cli = path.join(tmp, ".designforge", "runtime", "dist", "cli.js");
+      const plan = JSON.parse(
+        execFileSync(process.execPath, [cli, "direct", "--query", "make a movie site"], { cwd: tmp, encoding: "utf8" }),
+      );
+      assert.equal(plan.subject, "film");
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves AGENTS.md alone for a Claude-only install", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "df-rules-claude-"));
+    try {
+      assert.equal(runCli(["install", "--target", tmp, "--hosts", "claude"]).status, 0);
+      assert.equal(fs.existsSync(path.join(tmp, "AGENTS.md")), false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

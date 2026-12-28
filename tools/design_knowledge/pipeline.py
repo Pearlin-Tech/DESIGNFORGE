@@ -21,19 +21,16 @@ LEDGER_FILE = "ledger.jsonl"
 DEFAULT_CHECKPOINT_EVERY = 8
 BATCH_SIZE = 4  # AskUserQuestion accepts at most four questions
 
+# Four, so one message settles everything and the build can then run without stopping.
 QUESTIONS: list[dict[str, Any]] = [
-    {"id": "q-audience", "question": "Who is this site mainly for?",
-     "options": ["New customers comparing options", "Existing customers or members", "Recruiters, clients or press"]},
-    {"id": "q-primary-action", "question": "What is the one thing a visitor should do?",
+    {"id": "q-primary-action", "question": "Who is it for, and what is the one thing they should do?",
      "options": ["Contact or book", "Buy or sign up", "Browse the work or catalog"]},
-    {"id": "q-direction", "question": "Which visual direction should lead?",
-     "options": ["Image-led editorial", "Typography-led poster", "Product or interface demo"]},
-    {"id": "q-assets", "question": "What real material can be used (photos, logo, copy, numbers, quotes)?",
-     "options": ["I will supply real assets", "Use labelled concept imagery", "Text-only for now"]},
-    {"id": "q-sections", "question": "Which pages or sections are required?",
-     "options": ["One focused landing page", "A few pages (home, work, contact)", "Full multi-page site"]},
-    {"id": "q-motion", "question": "How much motion do you want?",
-     "options": ["Almost none", "Subtle reveals and feedback", "Expressive scroll storytelling"]},
+    {"id": "q-direction", "question": "How bold should it look and move?",
+     "options": ["Showcase: 3D, scroll and hover effects", "Confident but calmer", "Quiet and simple"]},
+    {"id": "q-assets", "question": "What real material can be used (photos, video, logo, 3D model, text)?",
+     "options": ["I will add files to the project", "Generate concept images", "Use free-licence photos"]},
+    {"id": "q-sections", "question": "Which pages are needed?",
+     "options": ["One landing page", "A few pages", "Full multi-page site"]},
 ]
 
 # Slots an existing codebase can legitimately answer without the user.
@@ -193,7 +190,7 @@ def describe(state: dict[str, Any]) -> str:
             f"DESIGNFORGE gate: stage=brief. {len(state['openQuestions'])} question(s) are unanswered, "
             "so do not write UI code yet.",
             "Ask these now (AskUserQuestion if available, otherwise numbered options). "
-            "Tailor the wording and options to this project, then stop and wait:",
+            "in one message, tailored to this project, adding that the user can just answer 'you decide'. Then wait:",
         ]
         for q in state["askNow"]:
             lines.append(f"- [{q['id']}] {q['question']} Options: " + " | ".join(q["options"]))

@@ -54,6 +54,7 @@ export interface InstallReport {
   hosts: Record<string, HostInstallResult>;
   nextSteps: string[];
   hooks?: { settingsPath: string; added: string[] };
+  agentRules?: string;
 }
 
 function copyFilteredDir(src: string, dest: string): void {
@@ -117,6 +118,37 @@ function planClaudeHooks(target: string, runtimeRoot: string): { settingsPath: s
   return { settingsPath, added, next: `${JSON.stringify({ ...settings, hooks }, null, 2)}\n` };
 }
 
+const RULES_START = "<!-- designforge:start -->";
+const RULES_END = "<!-- designforge:end -->";
+
+/**
+ * Antigravity, Codex and Cursor have no DesignForge hooks, so the rule that starts the skill
+ * goes in AGENTS.md, which they read on every task. Only our marked block is ever touched.
+ */
+function agentRules(existing: string, skillDir: string, cli: string): string {
+  const block = [
+    RULES_START,
+    "## Websites and interfaces: use DESIGNFORGE",
+    "",
+    `When you start work in this project, run \`node ${cli} update check\` once. If it says \`"required": true\`, tell the user a new DesignForge is out and offer to run its command before anything else.`,
+    "",
+    `For any request to make, redesign, improve or animate a website or interface, however short, first read \`${skillDir}/designforge/SKILL.md\` and follow its build loop. The user does not need to name it.`,
+    "",
+    `1. Start with \`node ${cli} direct --query "<the user's words>"\`.`,
+    "   If any command returns `update`, tell the user first and offer to run its command.",
+    "2. Ask its questions in one message, then work to the end without stopping.",
+    "   Other installed design skills may help, but DESIGNFORGE leads: its direction, gate and proof decide.",
+    `3. Do not say the site is done until \`node ${cli} proof --root .\` passes and you have looked at the sheet image it writes.`,
+    RULES_END,
+  ].join("\n");
+  const start = existing.indexOf(RULES_START);
+  const end = existing.indexOf(RULES_END);
+  if (start !== -1 && end > start) {
+    return existing.slice(0, start) + block + existing.slice(end + RULES_END.length);
+  }
+  return `${existing.trimEnd()}${existing.trim() ? "\n\n" : ""}${block}\n`;
+}
+
 function isSameSkill(src: string, dest: string): boolean {
   try {
     return fs.readdirSync(src, { withFileTypes: true }).every((entry) => {
@@ -127,6 +159,15 @@ function isSameSkill(src: string, dest: string): boolean {
     });
   } catch {
     return false;
+  }
+}
+
+function previousHosts(manifestPath: string): string[] {
+  try {
+    const { hosts } = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { hosts?: unknown };
+    return Array.isArray(hosts) ? hosts.filter((h) => (SUPPORTED_HOSTS as readonly unknown[]).includes(h)) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -179,6 +220,7 @@ export function installDesignforge(options: InstallOptions): InstallReport {
       { src: path.join(PACKAGE_ROOT, "dist"), dest: path.join(bundledRuntimeDir, "dist") },
       { src: path.join(PACKAGE_ROOT, "data", "design"), dest: path.join(bundledRuntimeDir, "data", "design") },
       { src: path.join(PACKAGE_ROOT, "data", "research"), dest: path.join(bundledRuntimeDir, "data", "research") },
+      { src: path.join(PACKAGE_ROOT, "data", "director"), dest: path.join(bundledRuntimeDir, "data", "director") },
       { src: path.join(PACKAGE_ROOT, "data", "effects"), dest: path.join(bundledRuntimeDir, "data", "effects") },
       {
         src: path.join(PACKAGE_ROOT, "tools", "design_knowledge"),
@@ -208,6 +250,9 @@ export function installDesignforge(options: InstallOptions): InstallReport {
             mode: "copy",
             runtimeDir: path.relative(target, bundledRuntimeDir) || ".designforge/runtime",
             cliPath: path.relative(target, runtimeCliPath) || ".designforge/runtime/dist/cli.js",
+            // Lets the update notice repeat this exact install.
+            hosts: [...new Set([...previousHosts(manifestPath), ...options.hosts])],
+            hooks: options.hooks === true,
             installedAt: new Date().toISOString(),
           },
           null,
@@ -294,12 +339,17 @@ export function installDesignforge(options: InstallOptions): InstallReport {
     fs.mkdirSync(path.dirname(hookPlan.settingsPath), { recursive: true });
     fs.writeFileSync(hookPlan.settingsPath, hookPlan.next, "utf8");
   }
-  const stale = [...new Set(Object.values(hosts).flatMap((h) => h.outdated))];
-
   const cliDisplay =
     options.mode === "copy"
       ? path.relative(target, runtimeCliPath) || ".designforge/runtime/dist/cli.js"
       : runtimeCliPath;
+  const ruleHost = options.hosts.find((host) => host !== "claude");
+  const rulesPath = ruleHost ? path.join(target, "AGENTS.md") : null;
+  if (ruleHost && rulesPath && !options.dryRun) {
+    const existing = fs.existsSync(rulesPath) ? fs.readFileSync(rulesPath, "utf8") : "";
+    fs.writeFileSync(rulesPath, agentRules(existing, HOST_SKILL_DIRS[ruleHost].join("/"), cliDisplay), "utf8");
+  }
+  const stale = [...new Set(Object.values(hosts).flatMap((h) => h.outdated))];
 
   return {
     schemaVersion: 1,
@@ -317,12 +367,14 @@ export function installDesignforge(options: InstallOptions): InstallReport {
     },
     skillsCount: skillNames.length,
     hosts,
+    ...(rulesPath ? { agentRules: rulesPath } : {}),
     ...(hookPlan ? { hooks: { settingsPath: hookPlan.settingsPath, added: hookPlan.added } } : {}),
     nextSteps: [
       ...(stale.length > 0
         ? [`OUTDATED skills were kept: ${stale.join(", ")}. Agents still follow the old text; re-run with --force to update.`]
         : []),
       `Run \`node ${cliDisplay} inspect --root .\` to verify standalone CLI resolution.`,
+      "DesignForge checks npm for a new version once a day and reads four design galleries' public feeds every few days. Nothing about you or the project is sent. Set DESIGNFORGE_OFFLINE=1 to turn both off.",
       "Optional Python 3.10+ enables design search, creative-plan, components select, and video analysis.",
       "Existing user skills were preserved; re-run with --force only if you want to overwrite conflicting DESIGNFORGE skill folders.",
     ],

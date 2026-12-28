@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
+import taste  # noqa: E402
 import slop  # noqa: E402
 
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit"}
@@ -38,6 +41,21 @@ def _context(event: str, text: str) -> dict[str, Any]:
     return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
 
 
+def _update_message(root: Path) -> str:
+    """Ask our own CLI whether a newer version is out. Silent on any problem."""
+    cli = Path(__file__).resolve().parents[2] / "dist" / "cli.js"
+    node = shutil.which("node")
+    if not node or not cli.is_file():
+        return ""
+    try:
+        out = subprocess.run([node, str(cli), "update", "check", "--root", str(root)],
+                             capture_output=True, text=True, timeout=10, check=True).stdout
+        notice = json.loads(out)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+    return f"{notice['tell']}\nCommand: {notice['command']}" if notice.get("required") else ""
+
+
 def handle(event: dict[str, Any], root: Path) -> dict[str, Any] | None:
     name = event.get("hook_event_name")
     config = pipeline.load_config(root)
@@ -51,15 +69,22 @@ def handle(event: dict[str, Any], root: Path) -> dict[str, Any] | None:
         pipeline.record_user_words(root, prompt)
         config["editsSinceUser"] = 0
         pipeline.save_config(root, config)
-        return _context(name, pipeline.describe(pipeline.status(root)))
+        text = pipeline.describe(pipeline.status(root))
+        heard = taste.feedback(prompt) if (root / "index.html").exists() or config.get("dirtyFiles") else {"change": []}
+        if heard["change"]:
+            text += "\nThe user's feedback, as concrete changes:\n" + "\n".join(f"- {c}" for c in heard["change"])
+        return _context(name, text)
 
-    if not config or not config.get("enforce"):
+    enforced = bool(config and config.get("enforce"))
+    if name == "SessionStart":
+        parts = [_update_message(root), pipeline.describe(pipeline.status(root)) if enforced else ""]
+        text = "\n\n".join(part for part in parts if part)
+        return _context(name, text) if text else None
+
+    if not config or not enforced:
         return None
     tool = event.get("tool_name")
     tool_input = event.get("tool_input") if isinstance(event.get("tool_input"), dict) else {}
-
-    if name == "SessionStart":
-        return _context(name, pipeline.describe(pipeline.status(root)))
 
     if name == "PreToolUse" and tool in WRITE_TOOLS:
         target = _ui_path(root, tool_input.get("file_path"))

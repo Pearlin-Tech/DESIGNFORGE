@@ -1,6 +1,6 @@
 # Ready-made effects
 
-The user should not have to ask for 3D or hover detail. When `q-motion` allows motion, choose for them, say what you chose, and ask only if the choice would change the direction.
+The user should not have to ask for 3D or hover detail. Unless `q-direction` is quiet, choose for them, say what you chose, and ask only if the choice would change the direction.
 
 ```bash
 node <cli> effects list
@@ -13,16 +13,10 @@ If the CLI is not built (plugin install), copy the files and snippets from `<thi
 
 ## Choosing
 
-| Subject | Signature effect | Support |
-| --- | --- | --- |
-| Physical product with a `.glb` model | `hero-3d` with `data-model` | `magnetic` on the main action |
-| Studio, developer or creative portfolio | `hero-3d` or `orbit` | `tilt` on project cards |
-| SaaS or developer tool | the real product screen with `tilt` | `magnetic` |
-| Hospitality or architecture | `depth` with real photography | none |
-| Shop or catalog | `tilt` on product cards | none |
+`node <cli> direct --query "<request>"` picks a set for the subject. To choose by hand: one signature (`hero-3d`, `hero-zoom`, `scroll-film`, `circle-reveal`, `before-after`, `marquee` or `orbit`), then two to four quieter ones from `effects list`. Effects that need something special come as recipes: `node <cli> direct --technique <name>`.
 
 ## Rules
-- One signature effect per page and at most one supporting effect. More reads as a demo.
+- One signature effect per page; the rest support it. Never two that fight for the same moment.
 - Match form to subject: `rings` for systems and audio, `sculpt` for craft and material, `knot` for connected services. If none fits the subject, use a real model or photography.
 - Always give `hero-3d` a poster image and a label. Set `--df-accent` from the brand.
 - Keep the headline and main action outside the canvas and readable without it.

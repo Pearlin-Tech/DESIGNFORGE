@@ -98,7 +98,7 @@
     {
       "id": "hospitality",
       "label": "Hospitality / Hotel & Travel",
-      "keywords": ["hospitality", "hotel", "resort", "boutique", "booking", "room", "suite", "travel", "restaurant", "wellness", "spa", "stay"],
+      "keywords": ["hospitality", "hotel", "resort", "boutique", "booking", "rooms", "travel", "restaurant", "wellness", "spa", "stay"],
       "userGoals": ["Feel the atmosphere of the place and evaluate room types, location, and amenities", "Check dates/availability and complete a booking request"],
       "primaryActions": ["Check availability / book a stay", "Explore rooms and amenities"],
       "visualHierarchy": "Calm full-bleed or framed atmospheric lead, immediately reachable booking action, measured room showcases, location/dining narrative, and guest policies.",

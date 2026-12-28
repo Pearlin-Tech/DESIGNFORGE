@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(MODULE_DIR, "..");
+export const REPO_ROOT = path.resolve(MODULE_DIR, "..");
 
 export const PYTHON_TOOL_SCRIPTS = {
   search: path.join(REPO_ROOT, "tools", "design_knowledge", "search.py"),
@@ -18,6 +18,11 @@ export const PYTHON_TOOL_SCRIPTS = {
   creativePlan: path.join(REPO_ROOT, "tools", "design_knowledge", "creative_plan.py"),
   pipeline: path.join(REPO_ROOT, "tools", "design_knowledge", "pipeline.py"),
   slop: path.join(REPO_ROOT, "tools", "design_knowledge", "slop.py"),
+  direct: path.join(REPO_ROOT, "tools", "design_knowledge", "direct.py"),
+  scaffold: path.join(REPO_ROOT, "tools", "design_knowledge", "scaffold.py"),
+  taste: path.join(REPO_ROOT, "tools", "design_knowledge", "taste.py"),
+  lessons: path.join(REPO_ROOT, "tools", "design_knowledge", "lessons.py"),
+  proof: path.join(REPO_ROOT, "tools", "design_knowledge", "proof.py"),
   research: path.join(REPO_ROOT, "tools", "design_knowledge", "research.py"),
   effects: path.join(REPO_ROOT, "tools", "design_knowledge", "effects.py"),
 } as const;

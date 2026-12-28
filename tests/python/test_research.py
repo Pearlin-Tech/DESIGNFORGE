@@ -1,7 +1,9 @@
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "design_knowledge"))
 import research  # noqa: E402
@@ -16,8 +18,12 @@ class ResearchTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
+        # Findings are remembered for later projects; keep the tests out of the real home folder.
+        self.env = mock.patch.dict(os.environ, {"DESIGNFORGE_HOME": self.tmp.name})
+        self.env.start()
 
     def tearDown(self):
+        self.env.stop()
         self.tmp.cleanup()
 
     def test_plan_gives_sources_for_every_aspect(self):
@@ -32,6 +38,14 @@ class ResearchTests(unittest.TestCase):
         done = research.add(self.root, finding("https://b.example/"))
         self.assertTrue(done["complete"])
         self.assertEqual(done["observedFonts"], ["Eiko 400"])
+
+    def test_one_visit_covers_several_aspects(self):
+        research.plan(self.root, "portfolio", ["hover", "color"])
+        for site in ("https://a.example/", "https://b.example/"):
+            research.visit(self.root, site, {"url": site, "fonts": ["Eiko 400"]})
+            shared = {"aspects": ["hover", "color"], "url": site, "observed": "x", "borrow": "y"}
+            result = research.add(self.root, shared)
+        self.assertTrue(result["complete"])
 
     def test_gallery_pages_and_unmeasured_claims_are_rejected(self):
         with self.assertRaises(ValueError):
