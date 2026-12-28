@@ -1,0 +1,33 @@
+{
+ "note": "Watched as still frames without sound. The site names are read from the video's address bars. They are mock sites made for the video and did not resolve on 2026-12-28, so study the idea, not the address.",
+ "reels": [
+  {"url": "https://www.instagram.com/reel/DgoDXHtyHXP/", "by": "arshan.adili", "shows": [
+   {"effect": "text scramble", "site": "sablewave.studio", "subject": "recording studio"},
+   {"effect": "magnetic buttons", "site": "orsoline.paris", "subject": "perfume"},
+   {"effect": "magnifier", "site": "halvren.ch", "subject": "watches"},
+   {"effect": "turning product", "site": "pacemara.run", "subject": "running shoe"},
+   {"effect": "stacking cards", "site": "fennwick.kitchen", "subject": "recipes"},
+   {"effect": "sideways scroll", "site": "stradalenta.travel", "subject": "train travel"},
+   {"effect": "words light up", "site": "brewmara.coffee", "subject": "coffee roaster"},
+   {"effect": "drag canvas", "site": "studiohalde.com", "subject": "design studio"},
+   {"effect": "scrolling lineup", "site": "lumafjord.live", "subject": "music festival"}]},
+  {"url": "https://www.instagram.com/reel/Dha1yV5uhTb/", "by": "arshan.adili", "shows": [
+   {"effect": "parallax layers", "site": null, "subject": "balloon flights"},
+   {"effect": "scroll video", "site": "drinksourcello.com", "subject": "lemon drink"},
+   {"effect": "link preview", "site": "hortavine.com", "subject": "garden travel"},
+   {"effect": "rising lines", "site": "chaihollow.com", "subject": "tea"},
+   {"effect": "hero zoom", "site": "squintello.com", "subject": "sunglasses"},
+   {"effect": "circle reveal", "site": "whalemoor.com", "subject": "whale voyages"},
+   {"effect": "film grain", "site": "halidorn.com", "subject": "night cinema or club"},
+   {"effect": "curved text", "site": "hairpinne.com", "subject": "road trips"},
+   {"effect": "logo menu", "site": "lacquermoor.com", "subject": "paint"},
+   {"effect": "sticky titles", "site": "figgleton.com", "subject": "greengrocer"}]},
+  {"url": "https://www.instagram.com/reel/DgnST0zRoB8/", "by": "charles.unemployed", "credits": ["https://motionsites.ai/"], "shows": [
+   {"effect": "exploded view"}, {"effect": "before and after hero"}, {"effect": "liquid distortion"}, {"effect": "goo button", "site": "Venom (on-screen name)"},
+   {"effect": "spiral gallery"}, {"effect": "particle portrait"}, {"effect": "image accordion", "site": "Summits (on-screen name)"},
+   {"effect": "ASCII animation", "site": "Furlong (on-screen name)"}, {"effect": "3D depth parallax", "site": "Hothouse (on-screen name)"}, {"effect": "dither explosion"}]},
+  {"url": "https://www.instagram.com/reel/DeHUvApTdxT/", "by": "kevin.snippet", "topic": "component libraries", "names": ["Vengeance UI", "Animate UI", "UIverse", "Forge UI", "UI Lora"]},
+  {"url": "https://www.instagram.com/reel/DfK9uklOWJ_/", "by": "textura.eu", "topic": "3D heroes recomposed for phones", "names": ["GetLayers"]},
+  {"url": "https://www.instagram.com/reel/Dgpuo65qB5q/", "by": "marcusbuildsai", "topic": "starting from finished designs", "names": ["Motion Skills by MotionSites"]}
+ ]
+}

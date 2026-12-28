@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Film scene</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}body{--ground:#0b0a0d;--df-accent:#ff5a2b;--df-second:#3d5bff;background:var(--ground)}
+#bg{position:fixed;inset:0}#bg canvas{width:100%;height:100%}</style>
+<!-- A starting shot: change the colours, the object and the camera move, then:
+     designforge render --entry film.html --seconds 6 --out assets/hero.mp4 -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<body>
+<script>window.renderReady = false; window.renderTime = 0;</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { objects } from "./designforge-effects/objects.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#0b0a0d");
+scene.fog = new THREE.FogExp2("#0b0a0d", 0.07);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture;
+for (const [color, x, y, z] of [["#ff5a2b", -4, 3, 2], ["#3d5bff", 5, -1, 1], ["#ffffff", 1, 4, -3]]) {
+  const light = new THREE.DirectionalLight(color, 3);
+  light.position.set(x, y, z);
+  scene.add(light);
+}
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: "#111014", roughness: 0.22, metalness: 0.7 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.6;
+const hero = objects.reel(THREE, "#ff5a2b");
+scene.add(floor, hero);
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 100);
+
+// seconds -> one frame. A slow push-in and arc: one move, no cuts.
+window.renderFrame = (t, length) => {
+  const p = t / length, ease = p * p * (3 - 2 * p);
+  hero.userData.update?.(t * 1000, 0);
+  hero.rotation.y = -0.6 + ease * 1.1;
+  camera.position.set(Math.sin(ease * 1.3 - 0.6) * (9 - ease * 3), 1.2 - ease * 0.7, Math.cos(ease * 1.3 - 0.6) * (9 - ease * 3));
+  camera.lookAt(0, -0.1, 0);
+  renderer.render(scene, camera);
+};
+window.renderFrame(0, 1);
+window.renderReady = true;
+</script>
+</body></html>

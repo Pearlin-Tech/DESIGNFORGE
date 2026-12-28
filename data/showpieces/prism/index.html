@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-df-slot="page title">Studio name</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header><a class="brand" href="#top" data-df-slot="name">Name</a><nav aria-label="Main"><a href="#craft" data-df-slot="link">Craft</a><a href="#work" data-df-slot="link">Work</a><a href="#contact" data-df-slot="link">Contact</a></nav></header>
+<main id="top">
+  <section class="chapter hero" data-chapter="0">
+    <h1 class="giant" data-df-slot="one giant word">HALDEN</h1>
+    <div class="foot"><p data-df-slot="what this is, one sentence">What this is and for whom.</p><a class="pill" href="#work" data-df-slot="main action">See the work</a></div>
+  </section>
+  <section class="chapter split" data-chapter="1" id="craft">
+    <div class="copy">
+      <h2 data-df-slot="claim about the craft">Every piece does one job</h2>
+      <ol>
+        <li data-df-slot="first part">First part and what it does.</li>
+        <li data-df-slot="second part">Second part and what it does.</li>
+        <li data-df-slot="third part">Third part and what it does.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="chapter work" data-chapter="2" id="work">
+    <div class="pin">
+      <h2 data-df-slot="work heading">Selected work</h2>
+      <ul class="index">
+        <li data-img=""><a href="#contact"><span data-df-slot="project 1">Project one</span><small data-df-slot="what was done">What was done</small></a></li>
+        <li data-img=""><a href="#contact"><span data-df-slot="project 2">Project two</span><small data-df-slot="what was done">What was done</small></a></li>
+        <li data-img=""><a href="#contact"><span data-df-slot="project 3">Project three</span><small data-df-slot="what was done">What was done</small></a></li>
+        <li data-img=""><a href="#contact"><span data-df-slot="project 4">Project four</span><small data-df-slot="what was done">What was done</small></a></li>
+        <li data-img=""><a href="#contact"><span data-df-slot="project 5">Project five</span><small data-df-slot="what was done">What was done</small></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="chapter end" data-chapter="3" id="contact">
+    <h2 data-df-slot="closing invitation">Bring the hard one</h2>
+    <p data-df-slot="how to reach">How to reach you.</p>
+    <a class="pill big" data-df-standin href="mailto:" data-df-slot="real email">email address</a>
+  </section>
+</main>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

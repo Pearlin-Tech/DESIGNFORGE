@@ -1,14 +1,14 @@
 <h1 align="center">DESIGNFORGE</h1>
 
 <p align="center">
-  <b>A local-first creative website development framework for AI coding agents.</b><br>
-  Turn short requests, references, screenshots, videos and feedback into coherent, professional websites.
+  <b>Claude Code design skills for building websites with 3D, hover effects and scroll animation.</b><br>
+  Also works with Codex, Cursor and Antigravity. Asks before it builds, and flags generic AI-looking design.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.1.0-blue?style=for-the-badge" alt="Version 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.2.0-blue?style=for-the-badge" alt="Version 0.2.0">
   <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="License: Apache 2.0">
-  <img src="https://img.shields.io/badge/agent_skills-11-purple?style=for-the-badge" alt="11 agent skills">
+  <img src="https://img.shields.io/badge/agent_skills-16-purple?style=for-the-badge" alt="16 agent skills">
   <img src="https://img.shields.io/badge/supported_hosts-4-orange?style=for-the-badge" alt="4 supported coding agent hosts">
 </p>
 
@@ -40,7 +40,66 @@ npx @pearlin/designforge@latest install
 ```
 
 > [!NOTE]
-> **Publication status.** The package name `@pearlin/designforge` and version `0.1.0` are configured in `package.json`. The command above is the **intended** public command. Until the package is confirmed as published on npm, use [local development installation](#local-development-installation).
+> **Publication status.** npm serves `0.1.0`. This source is `0.2.0`, which is not published yet; to try it now, use [local development installation](#local-development-installation).
+
+## Install as a Claude Code plugin
+
+```bash
+claude plugin marketplace add Pearlin-Tech/DESIGNFORGE
+```
+
+```bash
+claude plugin install designforge@designforge
+```
+
+This installs the 16 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
+
+## One plain prompt, a finished moving site
+
+Say "make a website for my bakery". The skill works out the rest:
+
+1. **Direct**: picks the idea, look, effects and which reference site to take what from.
+2. **Ask**: usually five to eight questions fitted to the request, including which pages you want. "You decide" is a valid answer.
+3. **Study**: opens live reference sites and measures their type, colour, hover and motion.
+4. **Scaffold**: writes a composed, animated first version to adapt, so any model starts strong. A "website" gets linked pages that suit its type, or exactly the ones you name; a "landing page" gets one.
+5. **Prove**: opens the page in Chrome at desktop and phone size, fails it if it is static, broken or unfinished, and returns the whole site as one image to judge.
+6. **Learn**: what you keep, remove and complain about is noted on your machine, so the next site starts closer to your taste.
+
+### It keeps itself current, and works with your other skills
+
+- A background job reads two design galleries' public feeds every few days, with no model calls. New sites that fit your project show up in `direct`.
+- Once a day it asks npm for the latest version. When there is one, your agent is told to offer the update before design work. Copies older than 0.2.0 cannot be notified.
+- Installed UI skills such as palette or component helpers are detected and given a supporting job. DesignForge leads and names whatever helped.
+- Set `DESIGNFORGE_OFFLINE=1` to turn both network checks off.
+
+## Updating
+
+```bash
+npx @pearlin/designforge@latest install --hosts <your-agent> --force
+```
+
+Add `--hooks` if you used it before. Project records are kept.
+
+```bash
+node dist/cli.js direct --query "website for my bakery"
+node dist/cli.js scaffold --query "website for my bakery" --root /path/to/empty/folder
+node dist/cli.js proof --root /path/to/project
+```
+
+The checks are a floor. They cannot promise an award: images, copy and the model still decide how good it gets.
+
+### Effects
+
+| Kind | Effects |
+|---|---|
+| 3D and depth | `hero-3d` (or your `.glb`), `tilt`, `orbit`, `depth` |
+| Scroll | `hero-zoom`, `scroll-film`, `circle-reveal`, `sideways`, `sticky-stack`, `light-words`, `marquee`, `rise` |
+| Hover and pointer | `link-preview`, `accordion`, `before-after`, `magnetic` |
+| Type and texture | `rising-lines`, `scramble`, `film-grain`, `curved-text` |
+| Menu | `logo-menu` |
+| Drama and ground | `page-tear`, `image-wall`, `glass`, `lightning`, `backdrop`, `rails` |
+
+Plain JavaScript and CSS, no build step, with touch and reduced-motion versions. Ten more, from liquid distortion to ASCII, come as build recipes: `direct --technique <name>`.
 
 ---
 
@@ -423,7 +482,7 @@ Different projects need different levels of motion. A calm architecture portfoli
 
 ## Skills catalog
 
-DESIGNFORGE ships **11 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
+DESIGNFORGE ships **16 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
 
 | Skill | Responsibility |
 |---|---|
@@ -438,6 +497,11 @@ DESIGNFORGE ships **11 skills**. The main `designforge` skill is the entry point
 | `forge-review` | Functional code review |
 | `forge-seo` | Page-level SEO checks |
 | `forge-verify` | Browser verification, fidelity and Lighthouse workflows |
+| `forge-3d` | 3D objects and scenes that fit the subject |
+| `forge-scout` | Learns from shared links, reactions and fresh gallery entries |
+| `forge-color` | Colour themes with guaranteed contrast |
+| `forge-plan` | Section-by-section plan; reference, director, builder and critic roles |
+| `forge-remix` | One trait each from several sites, rebuilt as a new design |
 
 ### Routing model
 
@@ -507,7 +571,7 @@ flowchart TB
         I["Requests, business requirements, screenshots, reference URLs, videos, feedback"]
     end
     subgraph L2["Layer 2 - Agent skills (instructions)"]
-        SK["11 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify"]
+        SK["16 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify, 3d, scout, color, remix, plan"]
     end
     subgraph L3["Layer 3 - TypeScript CLI (local tools)"]
         CLI["inspect, init, brief, reference, design, components, system, review, seo, verify, install"]
@@ -598,6 +662,19 @@ designforge verify browser --root .
 | `designforge design profile` | Profile project type and design priorities |
 | `designforge design creative-plan` | Build the creative blueprint (`--compact` for smaller output) |
 | `designforge components select` | Select compatible component candidates |
+| `designforge gate start\|status\|check\|off` | Question gate: what is still unanswered before UI code (Python) |
+| `designforge direct` | Turn a request into a design direction (Python) |
+| `designforge scaffold` | Write a composed, animated first version (Python) |
+| `designforge plan new\|check\|show` | The section-by-section creative plan (Python) |
+| `designforge palette` | Colour themes from a brand colour or mood (Python) |
+| `designforge render` | Turn a scene drawn in code into an image file (Chrome) |
+| `designforge proof` | Check the page in Chrome and return one overview image (Python, Chrome) |
+| `designforge learn add\|feedback\|reference\|list` | Lessons and taste kept between projects (Python) |
+| `designforge update check` | Is a newer version out |
+| `designforge research plan\|visit\|add\|status` | Study live reference sites per aspect before building (Python) |
+| `designforge effects list\|add` | Copy ready-made 3D and hover effects into a project (Python) |
+| `designforge design slop` | Flag generic AI-made patterns and claims the user never supplied (Python) |
+| `designforge install --hooks` | Also add Claude Code hooks that enforce the gate |
 | `designforge system css` | Export design tokens as CSS |
 | `designforge review code` | Functional code review |
 | `designforge seo check` | Page-level SEO checks |
@@ -641,7 +718,7 @@ DESIGNFORGE/
 
 | Path | Purpose |
 |---|---|
-| `.agents/skills/` | The 11 DESIGNFORGE skills (instructions for coding agents) |
+| `.agents/skills/` | The 16 DESIGNFORGE skills (instructions for coding agents) |
 | `src/` | TypeScript CLI source |
 | `tools/design_knowledge/` | Python modules (profiles, search, recommend, discover, components, motion plan, creative plan, video analysis, visual audit) |
 | `data/design/` | Local design catalogs used by the Python layer |

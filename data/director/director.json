@@ -1,0 +1,840 @@
+{
+ "schemaVersion": 1,
+ "subjects": [
+  {
+   "id": "film",
+   "words": [
+    "movie",
+    "movies",
+    "film",
+    "films",
+    "cinema",
+    "cinematic",
+    "streaming",
+    "trailer",
+    "screening",
+    "watchlist"
+   ],
+   "idea": "Every screen is a frame: one huge image or clip, a title that crosses it, film-equipment details",
+   "signature": "hero-zoom",
+   "support": [
+    "rails",
+    "link-preview",
+    "film-grain",
+    "marquee"
+   ],
+   "cards": [
+    "proartfilms",
+    "a24",
+    "mubi",
+    "zoo"
+   ],
+   "type": "heavy grotesque or high-contrast serif at 12-18vw",
+   "looks": [
+    {
+     "name": "projector",
+     "ground": "#0b0a0d",
+     "ink": "#f2efe6",
+     "accent": "#ff5a2b",
+     "surface": "#17151b",
+     "display": "Anton",
+     "text": "Instrument Sans"
+    },
+    {
+     "name": "lobby",
+     "ground": "#5a0f14",
+     "ink": "#ffe9d2",
+     "accent": "#f7b32b",
+     "surface": "#3f090d",
+     "display": "Bodoni Moda",
+     "text": "Hanken Grotesk"
+    },
+    {
+     "name": "daylight",
+     "ground": "#e3e9ee",
+     "ink": "#101418",
+     "accent": "#2461ff",
+     "surface": "#ffffff",
+     "display": "Archivo",
+     "text": "Archivo"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/cinematic-scroll-websites/references/prompts/renaissance-film.md",
+   "feedTags": [
+    "film",
+    "video",
+    "videography",
+    "entertainment",
+    "movie",
+    "production"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "films",
+     "label": "Films",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "reel",
+   "backdrop": "rays"
+  },
+  {
+   "id": "portfolio",
+   "words": [
+    "portfolio",
+    "designer",
+    "developer",
+    "photographer",
+    "artist",
+    "freelancer",
+    "resume"
+   ],
+   "idea": "The person's way of working becomes an object or toy on the first screen",
+   "signature": "hero-3d",
+   "support": [
+    "rising-lines",
+    "link-preview",
+    "sideways",
+    "magnetic"
+   ],
+   "cards": [
+    "josesentis",
+    "miscstudio",
+    "vandanar"
+   ],
+   "type": "one characterful display face, one plain text face",
+   "looks": [
+    {
+     "name": "studio",
+     "ground": "#dfe8d6",
+     "ink": "#17211a",
+     "accent": "#d63a14",
+     "surface": "#f3f7ee",
+     "display": "Bricolage Grotesque",
+     "text": "Figtree"
+    },
+    {
+     "name": "ultramarine",
+     "ground": "#1d2bff",
+     "ink": "#ffffff",
+     "accent": "#ffd60a",
+     "surface": "#1420c9",
+     "display": "Unbounded",
+     "text": "Manrope"
+    },
+    {
+     "name": "gallery",
+     "ground": "#eeefef",
+     "ink": "#111111",
+     "accent": "#00765a",
+     "surface": "#ffffff",
+     "display": "Instrument Serif",
+     "text": "Instrument Sans"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/3d-website-builder/references/prompts/feather-atlas.md",
+   "feedTags": [
+    "portfolio",
+    "freelance",
+    "designer",
+    "design engineer",
+    "photography",
+    "personal",
+    "illustration"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "work",
+     "label": "Work",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "phone",
+   "backdrop": "mesh"
+  },
+  {
+   "id": "product",
+   "words": [
+    "product",
+    "shop",
+    "store",
+    "ecommerce",
+    "perfume",
+    "shoe",
+    "watch",
+    "drink",
+    "coffee",
+    "bottle",
+    "brand"
+   ],
+   "idea": "The product is the hero object: turn it, open it, zoom through it",
+   "signature": "hero-3d",
+   "support": [
+    "circle-reveal",
+    "sticky-stack",
+    "tilt",
+    "before-after"
+   ],
+   "cards": [
+    "slsh",
+    "a24",
+    "nzn"
+   ],
+   "type": "short bold headline, small precise specs",
+   "looks": [
+    {
+     "name": "blush",
+     "ground": "#ffd9cf",
+     "ink": "#3a0d12",
+     "accent": "#c4002b",
+     "surface": "#ffeae4",
+     "display": "Gloock",
+     "text": "Figtree"
+    },
+    {
+     "name": "acid",
+     "ground": "#d7f64a",
+     "ink": "#10150a",
+     "accent": "#a3004f",
+     "surface": "#e8ff7a",
+     "display": "Anton",
+     "text": "Barlow"
+    },
+    {
+     "name": "cold",
+     "ground": "#dfe8ee",
+     "ink": "#0e1a24",
+     "accent": "#b84300",
+     "surface": "#f3f8fb",
+     "display": "Syne",
+     "text": "Hanken Grotesk"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/cinematic-scroll-websites/references/prompts/protein-bars.md",
+   "feedTags": [
+    "ecommerce",
+    "e-commerce",
+    "shop",
+    "product",
+    "fashion",
+    "beauty",
+    "food & drink",
+    "store"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "shop",
+     "label": "Shop",
+     "kind": "catalog"
+    },
+    {
+     "slug": "story",
+     "label": "Story",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "bottle",
+   "backdrop": "silk"
+  },
+  {
+   "id": "travel",
+   "words": [
+    "hotel",
+    "resort",
+    "travel",
+    "tour",
+    "trip",
+    "villa",
+    "restaurant",
+    "cafe",
+    "food",
+    "bakery"
+   ],
+   "idea": "Arrive somewhere: open on place, then light, food or rooms in changing scale",
+   "signature": "circle-reveal",
+   "support": [
+    "depth",
+    "accordion",
+    "rising-lines",
+    "light-words"
+   ],
+   "cards": [
+    "dwell",
+    "mubi"
+   ],
+   "type": "expressive serif, warm text face",
+   "looks": [
+    {
+     "name": "lagoon",
+     "ground": "#0f3d3e",
+     "ink": "#f7efe0",
+     "accent": "#ffb454",
+     "surface": "#0a2e2f",
+     "display": "Fraunces",
+     "text": "Figtree"
+    },
+    {
+     "name": "coast",
+     "ground": "#cfe6f2",
+     "ink": "#12303f",
+     "accent": "#b5361d",
+     "surface": "#e9f5fb",
+     "display": "Young Serif",
+     "text": "Hanken Grotesk"
+    },
+    {
+     "name": "terracotta",
+     "ground": "#8f321d",
+     "ink": "#fff3e2",
+     "accent": "#ffd36e",
+     "surface": "#752513",
+     "display": "DM Serif Display",
+     "text": "Instrument Sans"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/walk-in/references/prompts/bakery-tour.md",
+   "feedTags": [
+    "travel",
+    "hotel",
+    "restaurant",
+    "food",
+    "hospitality",
+    "cafe"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "menu",
+     "label": "Menu",
+     "kind": "catalog"
+    },
+    {
+     "slug": "story",
+     "label": "Story",
+     "kind": "story"
+    },
+    {
+     "slug": "visit",
+     "label": "Visit",
+     "kind": "contact"
+    }
+   ],
+   "object": "cup",
+   "backdrop": "mesh"
+  },
+  {
+   "id": "architecture",
+   "words": [
+    "architecture",
+    "architect",
+    "interior",
+    "construction",
+    "property",
+    "house"
+   ],
+   "idea": "From drawing to building; space revealed by scroll",
+   "signature": "before-after",
+   "support": [
+    "depth",
+    "sideways",
+    "rising-lines"
+   ],
+   "cards": [
+    "dwell",
+    "mubi",
+    "a24"
+   ],
+   "type": "quiet sans at confident scale",
+   "looks": [
+    {
+     "name": "concrete",
+     "ground": "#c9ccc8",
+     "ink": "#141614",
+     "accent": "#a32412",
+     "surface": "#dcdfdb",
+     "display": "Archivo",
+     "text": "Archivo"
+    },
+    {
+     "name": "site",
+     "ground": "#22262a",
+     "ink": "#eef0ee",
+     "accent": "#c7f464",
+     "surface": "#2e3338",
+     "display": "Familjen Grotesk",
+     "text": "Familjen Grotesk"
+    },
+    {
+     "name": "drawing",
+     "ground": "#e6e9ea",
+     "ink": "#1b1b1a",
+     "accent": "#2f5d50",
+     "surface": "#f6f8f8",
+     "display": "Newsreader",
+     "text": "Instrument Sans"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/walk-in/references/prompts/ghost-gallery.md",
+   "feedTags": [
+    "architecture",
+    "interior",
+    "interior design",
+    "real estate",
+    "construction"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "projects",
+     "label": "Projects",
+     "kind": "catalog"
+    },
+    {
+     "slug": "studio",
+     "label": "Studio",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "box",
+   "backdrop": "silk"
+  },
+  {
+   "id": "event",
+   "words": [
+    "event",
+    "festival",
+    "concert",
+    "music",
+    "band",
+    "conference",
+    "club"
+   ],
+   "idea": "A poster that moves",
+   "signature": "marquee",
+   "support": [
+    "scramble",
+    "sticky-stack",
+    "film-grain"
+   ],
+   "cards": [
+    "zoo",
+    "proartfilms",
+    "miscstudio"
+   ],
+   "type": "condensed poster type filling the width",
+   "looks": [
+    {
+     "name": "alarm",
+     "ground": "#ff4a3d",
+     "ink": "#0a0a0a",
+     "accent": "#ffffff",
+     "surface": "#ff6b60",
+     "display": "Anton",
+     "text": "Barlow"
+    },
+    {
+     "name": "strobe",
+     "ground": "#111111",
+     "ink": "#f5f5f0",
+     "accent": "#b6ff00",
+     "surface": "#1d1d1d",
+     "display": "Big Shoulders Display",
+     "text": "Barlow"
+    },
+    {
+     "name": "sun",
+     "ground": "#ffc800",
+     "ink": "#1b0b3b",
+     "accent": "#ae4f86",
+     "surface": "#ffd84d",
+     "display": "Unbounded",
+     "text": "Manrope"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/3d-website-builder/references/prompts/vhs-archive.md",
+   "feedTags": [
+    "event",
+    "music",
+    "festival",
+    "conference"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "lineup",
+     "label": "Lineup",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "tickets",
+     "label": "Tickets",
+     "kind": "contact"
+    }
+   ],
+   "object": "gem",
+   "backdrop": "aurora"
+  },
+  {
+   "id": "software",
+   "words": [
+    "saas",
+    "app",
+    "software",
+    "startup",
+    "api",
+    "dashboard",
+    "platform",
+    "tool",
+    "ai"
+   ],
+   "idea": "Show the real product doing its job, large, in the first screen",
+   "signature": "tilt",
+   "support": [
+    "scramble",
+    "sticky-stack",
+    "light-words"
+   ],
+   "cards": [
+    "miscstudio",
+    "nzn"
+   ],
+   "type": "distinct display face, not the default interface font",
+   "looks": [
+    {
+     "name": "terminal",
+     "ground": "#0d1f1a",
+     "ink": "#e9fff5",
+     "accent": "#3dffa2",
+     "surface": "#142d26",
+     "display": "Bricolage Grotesque",
+     "text": "Figtree"
+    },
+    {
+     "name": "signal",
+     "ground": "#e9edf3",
+     "ink": "#0b1220",
+     "accent": "#c23a10",
+     "surface": "#ffffff",
+     "display": "Schibsted Grotesk",
+     "text": "Schibsted Grotesk"
+    },
+    {
+     "name": "clear",
+     "ground": "#ffffff",
+     "ink": "#141414",
+     "accent": "#1f5fe0",
+     "surface": "#eef3ff",
+     "display": "Familjen Grotesk",
+     "text": "Hanken Grotesk"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/cinematic-scroll-websites/references/prompts/energy-fibres.md",
+   "feedTags": [
+    "saas",
+    "app",
+    "startup",
+    "design tool",
+    "technology",
+    "ai",
+    "software",
+    "productivity"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "features",
+     "label": "Features",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "phone",
+   "backdrop": "dots"
+  },
+  {
+   "id": "local",
+   "words": [
+    "gym",
+    "fitness",
+    "salon",
+    "barber",
+    "barbershop",
+    "spa",
+    "clinic",
+    "dentist",
+    "doctor",
+    "lawyer",
+    "law",
+    "school",
+    "tutor",
+    "plumber",
+    "garage",
+    "cleaning",
+    "wedding",
+    "church",
+    "charity",
+    "business",
+    "company",
+    "agency",
+    "service",
+    "services",
+    "consultant",
+    "shopfront"
+   ],
+   "idea": "Walk the visitor inside: the real place, people and craft at full size, one obvious way to book",
+   "signature": "hero-zoom",
+   "support": [
+    "accordion",
+    "sticky-stack",
+    "magnetic",
+    "before-after"
+   ],
+   "cards": [
+    "dwell",
+    "proartfilms",
+    "miscstudio"
+   ],
+   "type": "confident poster-size headline, very plain small text",
+   "looks": [
+    {
+     "name": "floor",
+     "ground": "#16181a",
+     "ink": "#f4f3ee",
+     "accent": "#ffcf24",
+     "surface": "#222629",
+     "display": "Big Shoulders Display",
+     "text": "Barlow"
+    },
+    {
+     "name": "clean",
+     "ground": "#e4f0ea",
+     "ink": "#10281f",
+     "accent": "#c64231",
+     "surface": "#f4faf7",
+     "display": "Bricolage Grotesque",
+     "text": "Figtree"
+    },
+    {
+     "name": "sign",
+     "ground": "#f04e23",
+     "ink": "#160a05",
+     "accent": "#ffffff",
+     "surface": "#ff6a42",
+     "display": "Archivo",
+     "text": "Archivo"
+    }
+   ],
+   "finished": "https://cdn.jsdelivr.net/gh/Motionsites-AI/claude-skill@325d8ba22464cd21de405968d17f7bf1e4ab22ac/plugins/motionsites-web-builder/skills/walk-in/references/prompts/gym-flythrough.md",
+   "feedTags": [
+    "agency",
+    "business",
+    "health",
+    "fitness",
+    "education",
+    "service",
+    "local"
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "services",
+     "label": "Services",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "gem",
+   "backdrop": "mesh"
+  }
+ ],
+ "fallback": "local",
+ "cards": {
+  "proartfilms": {
+   "url": "https://proartfilms.co/",
+   "take": "headline split across moving footage; REC and timecode details; frame grows to full-bleed on scroll",
+   "for": "layout, scroll"
+  },
+  "a24": {
+   "url": "https://a24films.com/",
+   "take": "title set so large it is the composition, crossing the bottom of a full-bleed still",
+   "for": "typography"
+  },
+  "mubi": {
+   "url": "https://mubi.com/",
+   "take": "one still fills the screen with a short headline and almost no chrome",
+   "for": "layout"
+  },
+  "zoo": {
+   "url": "https://zooproductions.de/",
+   "take": "logo with echoing outlines used as one repeated graphic motif",
+   "for": "identity"
+  },
+  "nzn": {
+   "url": "https://nzn.co.jp/en/",
+   "take": "3D canvas with quiet chrome; images scale slightly and links blur on hover",
+   "for": "3d, hover"
+  },
+  "vandanar": {
+   "url": "https://vandanar.design/",
+   "take": "off-white ground, near-black ink, a hero that reacts to the pointer",
+   "for": "color, interaction"
+  },
+  "miscstudio": {
+   "url": "https://miscstudio.nl/",
+   "take": "wordmark across the full width with one electric blue accent; process steps drawn as line icons on a dial; 0.35s colour and 0.9s reveal easing cubic-bezier(.22,1,.36,1)",
+   "for": "typography, hover, animation"
+  },
+  "slsh": {
+   "url": "https://www.slsh.studio/",
+   "take": "3D packages tumbling on an empty white page; plain copy; large work photos that stack; a small toy in the footer",
+   "for": "3d, layout"
+  },
+  "josesentis": {
+   "url": "https://josesentis.com/",
+   "take": "projects on a curved strip seen through a lens, edges blurring into colour; mono labels with yellow marker highlights",
+   "for": "3d, scroll"
+  },
+  "dwell": {
+   "url": "https://dwell.au/",
+   "take": "three headline words scattered around a small video over a full landscape film; pale blue type on warm footage; framed page edge",
+   "for": "layout, color"
+  }
+ },
+ "galleries": [
+  "https://www.awwwards.com/websites/",
+  "https://recent.design/"
+ ],
+ "libraries": {
+  "any": [
+   "https://uiverse.io/ (buttons, loaders)"
+  ],
+  "react": [
+   "https://animate-ui.com/",
+   "https://www.vengenceui.com/components",
+   "https://forgeui.in/",
+   "https://www.uilora.com/",
+   "https://reactbits.dev/llms.txt"
+  ],
+  "scenes": [
+   "https://www.getlayers.ai/ (3D scenes and prompts; check plan and licence)",
+   "https://motionsites.ai/ (motion demos and prompts)",
+   "https://threejs.org/examples/"
+  ]
+ },
+ "techniques": {
+  "exploded-view": "Split a layered image or model into parts; move each part along one axis with scroll progress",
+  "liquid-distortion": "WebGL plane with the image; displace UVs by a noise texture, strength from pointer speed",
+  "particle-portrait": "Sample image pixels to points; position from pixel, z from brightness; scatter then settle",
+  "ascii": "Draw video or image to a small canvas; map brightness to characters in a monospace grid",
+  "depth-parallax": "Image plus depth map in a shader; shift UVs by depth times pointer offset",
+  "dither-burst": "Ordered-dither shader over radial noise; animate the threshold",
+  "scroll-video": "Short all-keyframe video; set currentTime from scroll progress; poster fallback",
+  "magnifier": "Circular lens with a second, scaled copy of the image following the pointer",
+  "drag-canvas": "Large plane of items moved by pointer drag with inertia; keyboard and list fallback",
+  "goo-button": "SVG goo filter merges the button with a blob that follows the pointer"
+ },
+ "feedBoost": [
+  "animations",
+  "interactive",
+  "awards",
+  "3d",
+  "three.js",
+  "webgl",
+  "scrolling",
+  "scrollytelling",
+  "draggable",
+  "parallax",
+  "video background",
+  "react three fiber",
+  "gsap",
+  "hover"
+ ]
+}

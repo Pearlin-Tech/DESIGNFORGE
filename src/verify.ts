@@ -219,7 +219,7 @@ export async function startStaticServer(
   };
 }
 
-class CdpClient {
+export class CdpClient {
   private ws: WebSocket;
   private nextId = 1;
   private pending = new Map<number, { resolve: (v: Record<string, unknown>) => void; reject: (e: Error) => void }>();
@@ -312,16 +312,20 @@ class CdpClient {
   }
 }
 
-async function launchChrome(binary: string, userDataDir: string): Promise<{ proc: ChildProcess; port: number; version: string | null }> {
+export async function launchChrome(
+  binary: string,
+  userDataDir: string,
+  extraArgs: string[] = ["--disable-gpu"],
+): Promise<{ proc: ChildProcess; port: number; version: string | null }> {
   const args = [
     "--headless=new",
-    "--disable-gpu",
     "--no-first-run",
     "--no-default-browser-check",
     "--disable-background-networking",
     "--disable-sync",
     "--remote-debugging-port=0",
     `--user-data-dir=${userDataDir}`,
+    ...extraArgs,
     "about:blank",
   ];
   if (process.env.DESIGNFORGE_CHROME_NO_SANDBOX === "1") {
@@ -364,6 +368,18 @@ async function launchChrome(binary: string, userDataDir: string): Promise<{ proc
   }
 
   return { proc, port, version };
+}
+
+/** Chrome's crash and update helpers inherit its stderr and can outlive it, which would keep this process running. */
+export async function stopChrome(proc: ChildProcess): Promise<void> {
+  if (proc.exitCode === null && proc.signalCode === null) {
+    const gone = new Promise<void>((resolve) => proc.once("exit", () => resolve()));
+    proc.kill("SIGTERM");
+    const timer = setTimeout(() => proc.kill("SIGKILL"), 3000);
+    await gone;
+    clearTimeout(timer);
+  }
+  proc.stderr?.destroy();
 }
 
 async function wait(ms: number): Promise<void> {
@@ -945,13 +961,7 @@ export async function runBrowserVerify(
     };
   } finally {
     if (cdp) cdp.close();
-    if (chromeProc) {
-      try {
-        chromeProc.kill("SIGTERM");
-      } catch {
-        // Ignore cleanup errors.
-      }
-    }
+    if (chromeProc) await stopChrome(chromeProc);
     if (serverHandle) await serverHandle.close();
     try {
       fs.rmSync(userDataDir, { recursive: true, force: true });

@@ -1,0 +1,14 @@
+{
+ "rule": "Open the component's own page, copy its source into the project, adapt it, and record it in the plan. Licences were read on 2026-12-28; re-check before shipping. Anything paid or unlisted: ask the user.",
+ "libraries": [
+  {"name": "React Bits", "url": "https://reactbits.dev/", "index": "https://reactbits.dev/llms.txt", "licence": "MIT + Commons Clause", "note": "Use inside a site or app. Never redistribute the components themselves.", "best": "text animation, backgrounds, cursor, cards"},
+  {"name": "Magic UI", "url": "https://magicui.design/", "licence": "MIT", "best": "bento, marquee, orbit, beams, device mockups"},
+  {"name": "UIverse", "url": "https://uiverse.io/", "licence": "MIT", "best": "buttons, loaders, toggles, inputs, card hovers"},
+  {"name": "Vengeance UI", "url": "https://www.vengenceui.com/components", "licence": "MIT", "best": "animated interactions"},
+  {"name": "Codrops demos", "url": "https://tympanus.net/codrops/hub/", "licence": "MIT on most demos; check each repository", "best": "scroll typography, page transitions, image effects"},
+  {"name": "Three.js examples", "url": "https://threejs.org/examples/", "licence": "MIT (some assets differ)", "best": "3D, shaders, particles"},
+  {"name": "Lenis", "url": "https://lenis.dev/", "licence": "MIT", "best": "smooth scroll"},
+  {"name": "Animate UI", "url": "https://animate-ui.com/", "licence": "check the repository", "best": "animated React primitives"},
+  {"name": "GSAP", "url": "https://gsap.com/", "licence": "GSAP's own no-charge licence, not open source; read its terms", "best": "pinned and scrubbed timelines"}
+ ]
+}

@@ -26,6 +26,10 @@ node <cli> brief update --root <project-path> --file <tmp-brief.json>
 
 Keep `<tmp-brief.json>` outside `.designforge/` and delete it after the update succeeds.
 
+## Question ids
+
+When `gate status` lists open questions, ask all of them (4 per batch with a picker) and record each answer as a `decisions[]` entry whose `id` is that question id (`q-primary-action`, `q-pages`, `q-assets`, `q-content`, `q-3d`, `q-direction`, `q-brand`, `q-inspiration`, and `q-subject` when the request names none). The gate rejects a `user` answer that nothing the user said supports.
+
 ## Workflow
 
 1. **Inspect existing context first**  

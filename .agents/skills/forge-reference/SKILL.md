@@ -26,6 +26,10 @@ node <cli> reference discover --industry <text> [--audience <text>] [--style <te
 
 Keep `<tmp-references.json>` outside `.designforge/` and delete it after the update succeeds.
 
+## Live research
+
+When designing a new site or redesign, gather references yourself by following [references/research.md](./references/research.md); do not stop at gallery links.
+
 ## Workflow
 
 1. **Check existing records**  

@@ -25,6 +25,10 @@ node <cli> verify lighthouse --root <project-path> [--entry index.html] [--out <
 node <cli> metrics summary --root <project-path>
 ```
 
+## Start here for new sites
+
+`node <cli> proof --root <project-path>` (or `--url` for a dev server) measures desktop, phone and reduced motion and writes one overview image. Fix its failures and look at the image before using the detailed checks below.
+
 ## Workflow
 
 1. **Run real browser verification**  

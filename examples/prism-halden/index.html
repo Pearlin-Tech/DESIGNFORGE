@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden — a design studio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<header><a class="brand" href="#top">Halden</a><nav aria-label="Main"><a href="#craft">Craft</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></header>
+<main id="top">
+  <section class="chapter hero" data-chapter="0">
+    <h1 class="giant">Halden</h1>
+    <div class="foot"><p>A design studio for products that have to feel as good as they look.</p><a class="pill" href="#work">See the work</a></div>
+  </section>
+  <section class="chapter split" data-chapter="1" id="craft">
+    <div class="copy">
+      <h2>Taken apart, then put right</h2>
+      <ol>
+        <li>Research. Sit with the people using it.</li>
+        <li>System. One set of parts, used everywhere.</li>
+        <li>Motion. Show where things went.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="chapter work" data-chapter="2" id="work">
+    <div class="pin">
+      <h2>Concept work</h2>
+      <ul class="index">
+        <li data-img=""><a href="#contact"><span>Tide</span><small>Transit timing</small></a></li>
+        <li data-img=""><a href="#contact"><span>Kitty</span><small>Shared money</small></a></li>
+        <li data-img=""><a href="#contact"><span>Dose</span><small>Care rota</small></a></li>
+        <li data-img=""><a href="#contact"><span>Shelf</span><small>Café stock</small></a></li>
+        <li data-img=""><a href="#contact"><span>Hush</span><small>Quiet hours</small></a></li>
+      </ul>
+    </div>
+  </section>
+  <section class="chapter end" data-chapter="3" id="contact">
+    <h2>Bring the hard one</h2>
+    <p>This is a concept studio, so no address is listed.</p>
+    <a class="pill big" href="#top">Back to the top</a>
+  </section>
+</main>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

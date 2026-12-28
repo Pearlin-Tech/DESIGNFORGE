@@ -1,0 +1,73 @@
+:root { --ground: #ece7df; --ink: #14110f; --accent: #ff4d1f; --on-accent: #14110f; --night: #14110f; --on-night: #ece7df;
+  --display: "Anton", Impact, sans-serif; --text: "Instrument Sans", system-ui, sans-serif; --pad: clamp(1.25rem, 4vw, 4rem); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 clamp(1rem, .9rem + .35vw, 1.3rem)/1.45 var(--text); }
+body.night { background: var(--night); color: var(--on-night); }
+body.hot { background: var(--accent); color: var(--on-accent); }
+#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; }
+/* Headings slide in from outside; clip so they never widen the page (clip keeps sticky working). */
+main { position: relative; overflow-x: clip; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+header { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.2rem var(--pad); gap: 1rem; }
+header a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.brand, header nav { background: var(--chip, var(--ground)); border-radius: 99px; padding-inline: 1.1rem; }
+.night { --chip: var(--night); } .hot { --chip: var(--accent); }
+header nav { display: flex; gap: clamp(1rem, 3vw, 2.4rem); }
+header nav a { background: linear-gradient(currentColor, currentColor) 0 78% / 0 2px no-repeat; transition: background-size .35s; }
+header nav a:hover, header nav a:focus-visible { background-size: 100% 2px; }
+.brand { font-family: var(--display); font-size: 1.7rem; letter-spacing: .02em; transition: letter-spacing .35s; }
+.brand:hover { letter-spacing: .12em; }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; line-height: .9; text-transform: uppercase; overflow-wrap: anywhere; }
+h2 { font-size: clamp(3rem, 8.5vw, 9rem); }
+.chapter { position: relative; min-height: 100vh; min-height: 100svh; padding: var(--pad); }
+.hero { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; }
+.giant { font-size: 24vw; position: absolute; left: 0; right: 0; top: 50%; translate: 0 -54%; text-align: center; white-space: nowrap; }
+/* The canvas draws the same word, so the DOM copy only shows when WebGL does not run. */
+.live .giant { opacity: 0; }
+.foot { position: relative; display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between; align-items: flex-end; }
+.foot p { margin: 0; max-width: 26ch; }
+.pill { display: inline-block; padding: 1.1rem 2rem; border-radius: 99px; background: var(--ink); color: var(--ground); text-decoration: none; font-weight: 600; transition: background-color .3s, color .3s, translate .3s; }
+.night .pill { background: var(--on-night); color: var(--night); }
+.pill:hover, .pill:focus-visible { background: var(--accent); color: var(--on-accent); translate: 0 -4px; }
+.split { min-height: 260vh; }
+.split .copy { position: sticky; top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 2.5rem; max-width: min(44rem, 46vw); }
+.split ol { list-style: none; margin: 0; padding: 0; }
+.split li { padding: 1.1rem 0; border-top: 2px solid; opacity: .28; translate: 0 0; transition: opacity .4s, translate .4s; }
+.split li.on { opacity: 1; translate: 1rem 0; }
+.split li:hover { opacity: 1; }
+.index a span, .index a small { transition: translate .3s; }
+.index a:hover span { translate: 0 -4px; }
+.index a:hover small { translate: 6px 0; }
+.work { min-height: 420vh; padding: 0; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 6rem var(--pad) var(--pad); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.pin h2 { font-size: clamp(2.4rem, 6vw, 6rem); }
+.index { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; pointer-events: auto; }
+.index a { display: block; min-height: 5rem; padding-top: .9rem; border-top: 3px solid currentColor; text-decoration: none; opacity: .75; transition: opacity .3s, border-color .3s, padding .3s; }
+.index a span { display: block; font-family: var(--display); text-transform: uppercase; font-size: clamp(1.1rem, 2.2vw, 2.2rem); line-height: 1; }
+.index a small { display: block; font-size: .9rem; }
+.index li.on a { opacity: 1; border-color: var(--accent); padding-top: 1.4rem; }
+.index a:hover, .index a:focus-visible { opacity: 1; border-color: var(--accent); }
+.end { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; min-height: 130vh; }
+.end h2 { font-size: clamp(3.5rem, 15vw, 17rem); }
+.end p { margin: 0; max-width: 30ch; }
+.big { font-size: clamp(1.1rem, 2.4vw, 2rem); }
+@media (max-width: 760px) {
+  .giant { font-size: 29vw; }
+  header { padding-inline: .75rem; gap: .5rem; }
+  header nav { gap: .7rem; font-size: .85rem; }
+  .brand, header nav { padding-inline: .7rem; }
+  .brand { font-size: 1.35rem; }
+  .split .copy { max-width: none; justify-content: flex-end; padding-bottom: 2rem; }
+  .split h2 { font-size: 13vw; }
+  .index { grid-template-columns: 1fr; gap: 0; background: var(--chip, var(--ground)); margin-inline: calc(var(--pad) * -1); padding: .5rem var(--pad); }
+  .index a { min-height: 44px; padding: .3rem 0; border-top-width: 2px; }
+  .index a small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+  .split li { opacity: 1; translate: none; }
+  .index a { opacity: 1; }
+}

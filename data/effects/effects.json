@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "hero-3d",
+      "files": [
+        "hero-3d.js",
+        "objects.js",
+        "effects.css"
+      ],
+      "summary": "Lit, reflective 3D object for a hero (or your own .glb product model). Drag, pointer and scroll aware.",
+      "bestFor": [
+        "portfolio",
+        "product",
+        "saas",
+        "studio",
+        "launch"
+      ],
+      "dependency": "Three.js 0.188.0 from jsDelivr, no build step",
+      "html": "<script type=\"importmap\">{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js\",\"three/addons/\":\"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/\"}}</script>\n<div data-df-hero3d data-shape=\"knot\" role=\"img\" tabindex=\"0\" aria-label=\"Describe the object\">\n  <img src=\"poster.jpg\" alt=\"\">\n</div>\n<script type=\"module\" src=\"designforge-effects/hero-3d.js\"></script>",
+      "options": "data-shape=bottle|cup|phone|box|reel|gem (nameable objects; phone and box open with scroll), data-scene=scene.js, data-model=file.glb, knot|sculpt|rings as last resort; colour from --df-accent"
+    },
+    {
+      "id": "tilt",
+      "files": [
+        "tilt.js",
+        "effects.css"
+      ],
+      "summary": "3D card tilt with moving light and raised inner layers.",
+      "bestFor": [
+        "portfolio",
+        "product",
+        "ecommerce",
+        "agency"
+      ],
+      "dependency": "none",
+      "html": "<a class=\"df-tilt\" data-df-tilt href=\"#\">\n  <img src=\"work.jpg\" alt=\"Project name\">\n  <span class=\"df-raise\">Project name</span>\n</a>\n<script type=\"module\" src=\"designforge-effects/tilt.js\"></script>",
+      "options": "data-df-tilt=max degrees (default 8)"
+    },
+    {
+      "id": "orbit",
+      "files": [
+        "orbit.js",
+        "effects.css"
+      ],
+      "summary": "Rotating 3D ring of projects with buttons, arrow keys and drag.",
+      "bestFor": [
+        "portfolio",
+        "gallery",
+        "exhibition",
+        "catalog"
+      ],
+      "dependency": "none",
+      "html": "<section class=\"df-orbit\" data-df-orbit aria-label=\"Selected work\">\n  <ul>\n    <li><img src=\"a.jpg\" alt=\"Project A\"></li>\n    <li><img src=\"b.jpg\" alt=\"Project B\"></li>\n    <li><img src=\"c.jpg\" alt=\"Project C\"></li>\n    <li><img src=\"d.jpg\" alt=\"Project D\"></li>\n    <li><img src=\"e.jpg\" alt=\"Project E\"></li>\n    <li><img src=\"f.jpg\" alt=\"Project F\"></li>\n  </ul>\n</section>\n<script type=\"module\" src=\"designforge-effects/orbit.js\"></script>",
+      "options": "5 to 12 items; fewer do not read as a ring"
+    },
+    {
+      "id": "depth",
+      "files": [
+        "depth.js",
+        "effects.css"
+      ],
+      "summary": "Layered parallax tied to scroll position, reversing when scrolling up.",
+      "bestFor": [
+        "hospitality",
+        "architecture",
+        "editorial",
+        "story"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-depth>\n  <img data-speed=\"-0.25\" src=\"back.jpg\" alt=\"\">\n  <h2 data-speed=\"0.15\">Headline</h2>\n</section>\n<script type=\"module\" src=\"designforge-effects/depth.js\"></script>",
+      "options": "data-speed from -0.5 to 0.5"
+    },
+    {
+      "id": "magnetic",
+      "files": [
+        "magnetic.js"
+      ],
+      "summary": "Button leans toward a nearby pointer.",
+      "bestFor": [
+        "portfolio",
+        "agency",
+        "launch"
+      ],
+      "dependency": "none",
+      "html": "<button type=\"button\" data-df-magnetic>Start a project</button>\n<script type=\"module\" src=\"designforge-effects/magnetic.js\"></script>",
+      "options": "data-df-magnetic=strength 0.1 to 0.5 (default 0.25)"
+    },
+    {
+      "id": "rising-lines",
+      "files": [
+        "lines.js",
+        "effects.css"
+      ],
+      "summary": "Headline lines rise in one by one.",
+      "bestFor": [
+        "any"
+      ],
+      "dependency": "none",
+      "html": "<h1 data-df-lines><span>First line</span><span>Second line</span></h1>\n<script type=\"module\" src=\"designforge-effects/lines.js\"></script>",
+      "options": "one span per line"
+    },
+    {
+      "id": "scramble",
+      "files": [
+        "scramble.js"
+      ],
+      "summary": "Letters shuffle into place.",
+      "bestFor": [
+        "portfolio",
+        "saas",
+        "devtool",
+        "agency"
+      ],
+      "dependency": "none",
+      "html": "<p data-df-scramble>SELECTED WORK</p>\n<script type=\"module\" src=\"designforge-effects/scramble.js\"></script>",
+      "options": "short labels only"
+    },
+    {
+      "id": "hero-zoom",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "Scroll zooms through the hero into the next scene.",
+      "bestFor": [
+        "film",
+        "travel",
+        "product"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-zoom><div><img class=\"df-zoom-next\" src=\"next.jpg\" alt=\"\"><img class=\"df-zoom-front\" src=\"front.jpg\" alt=\"Describe it\"></div></section>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "--df-origin sets the zoom point"
+    },
+    {
+      "id": "circle-reveal",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "A growing circle uncovers the picture.",
+      "bestFor": [
+        "film",
+        "travel",
+        "architecture"
+      ],
+      "dependency": "none",
+      "html": "<figure data-df-reveal><img src=\"scene.jpg\" alt=\"Describe it\"></figure>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "--df-origin sets the centre"
+    },
+    {
+      "id": "light-words",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "Words light up as the reader scrolls.",
+      "bestFor": [
+        "editorial",
+        "agency",
+        "story"
+      ],
+      "dependency": "none",
+      "html": "<p data-df-words>One honest paragraph about the work.</p>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "plain text only"
+    },
+    {
+      "id": "sideways",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "Vertical scroll moves a row sideways.",
+      "bestFor": [
+        "portfolio",
+        "travel",
+        "catalog"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-side><div><ul><li><img src=\"a.jpg\" alt=\"A\"></li><li><img src=\"b.jpg\" alt=\"B\"></li><li><img src=\"c.jpg\" alt=\"C\"></li><li><img src=\"d.jpg\" alt=\"D\"></li></ul></div></section>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "4 or more items"
+    },
+    {
+      "id": "marquee",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "Big rows of names drift with scroll speed.",
+      "bestFor": [
+        "event",
+        "film",
+        "music",
+        "agency"
+      ],
+      "dependency": "none",
+      "html": "<div data-df-marquee aria-label=\"Lineup\"><p>NAME ONE \u2726 NAME TWO \u2726 NAME THREE \u2726 NAME FOUR \u2726</p><p>NAME FIVE \u2726 NAME SIX \u2726 NAME SEVEN \u2726 NAME EIGHT \u2726</p></div>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "repeat names to fill the row"
+    },
+    {
+      "id": "link-preview",
+      "files": [
+        "preview.js",
+        "effects.css"
+      ],
+      "summary": "Hover a title and its picture appears.",
+      "bestFor": [
+        "film",
+        "portfolio",
+        "travel",
+        "catalog"
+      ],
+      "dependency": "none",
+      "html": "<ul class=\"df-titles\" data-df-preview><li><a href=\"#a\" data-img=\"a.jpg\">First title</a></li><li><a href=\"#b\" data-img=\"b.jpg\">Second title</a></li></ul>\n<script type=\"module\" src=\"designforge-effects/preview.js\"></script>",
+      "options": "one image per link"
+    },
+    {
+      "id": "sticky-stack",
+      "files": [
+        "effects.css"
+      ],
+      "summary": "Section headers or cards stack while scrolling.",
+      "bestFor": [
+        "food",
+        "catalog",
+        "process",
+        "film"
+      ],
+      "dependency": "none",
+      "html": "<div class=\"df-stack\"><section style=\"--df-i:0\"><h2>First</h2></section><section style=\"--df-i:1\"><h2>Second</h2></section><section style=\"--df-i:2\"><h2>Third</h2></section></div>",
+      "options": "3 to 6 sections"
+    },
+    {
+      "id": "film-grain",
+      "files": [
+        "effects.css"
+      ],
+      "summary": "Fine moving grain over imagery.",
+      "bestFor": [
+        "film",
+        "editorial",
+        "music"
+      ],
+      "dependency": "none",
+      "html": "<div class=\"df-grain\"><img src=\"scene.jpg\" alt=\"Describe it\"></div>",
+      "options": "imagery only, never body text"
+    },
+    {
+      "id": "before-after",
+      "files": [
+        "compare.js",
+        "effects.css"
+      ],
+      "summary": "Drag to compare two pictures.",
+      "bestFor": [
+        "architecture",
+        "product",
+        "service"
+      ],
+      "dependency": "none",
+      "html": "<div class=\"df-compare\" data-df-compare=\"Sketch and built house\"><img src=\"before.jpg\" alt=\"Sketch\"><img src=\"after.jpg\" alt=\"Built\"></div>\n<script type=\"module\" src=\"designforge-effects/compare.js\"></script>",
+      "options": "two same-size images"
+    },
+    {
+      "id": "accordion",
+      "files": [
+        "effects.css"
+      ],
+      "summary": "Narrow photo strips stretch open on hover or focus.",
+      "bestFor": [
+        "travel",
+        "catalog",
+        "portfolio"
+      ],
+      "dependency": "none",
+      "html": "<div class=\"df-accordion\"><a href=\"#a\"><img src=\"a.jpg\" alt=\"A\"></a><a href=\"#b\"><img src=\"b.jpg\" alt=\"B\"></a><a href=\"#c\"><img src=\"c.jpg\" alt=\"C\"></a></div>",
+      "options": "3 to 8 strips"
+    },
+    {
+      "id": "scroll-film",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "A film that plays forward and back as you scroll.",
+      "bestFor": [
+        "film",
+        "product",
+        "food",
+        "travel"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-film><div><video src=\"film.mp4\" poster=\"film.jpg\" muted playsinline preload=\"auto\"></video></div></section>\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "5-10s clip, one shot, no audio; make every frame a keyframe: ffmpeg -i in.mp4 -an -g 1 -crf 24 -vf scale=1600:-2 -movflags +faststart film.mp4"
+    },
+    {
+      "id": "rise",
+      "files": [
+        "scroll.js",
+        "effects.css"
+      ],
+      "summary": "Pictures and headings wipe into view.",
+      "bestFor": [
+        "any"
+      ],
+      "dependency": "none",
+      "html": "<h2 data-df-rise>Heading</h2>\n<img data-df-rise src=\"a.jpg\" alt=\"Describe it\">\n<script type=\"module\" src=\"designforge-effects/scroll.js\"></script>",
+      "options": "use below the first screen"
+    },
+    {
+      "id": "curved-text",
+      "files": [
+        "curve.js",
+        "effects.css"
+      ],
+      "summary": "A headline bends along a curve and travels with the scroll.",
+      "bestFor": [
+        "travel",
+        "event",
+        "product"
+      ],
+      "dependency": "none",
+      "html": "<p data-df-curve>Take the long way home</p>\n<script type=\"module\" src=\"designforge-effects/curve.js\"></script>",
+      "options": "data-df-curve takes an SVG path in a 1000x300 box"
+    },
+    {
+      "id": "logo-menu",
+      "files": [
+        "fan.js",
+        "effects.css"
+      ],
+      "summary": "The menu fans out of the logo like paint swatches.",
+      "bestFor": [
+        "portfolio",
+        "product",
+        "creative"
+      ],
+      "dependency": "none",
+      "html": "<nav data-df-fan=\"Brand name\" aria-label=\"Main\">\n  <ul>\n    <li><a href=\"#work\">Work</a></li>\n    <li><a href=\"#about\">About</a></li>\n    <li><a href=\"#contact\">Contact</a></li>\n  </ul>\n</nav>\n<script type=\"module\" src=\"designforge-effects/fan.js\"></script>",
+      "options": "3 to 6 links"
+    },
+    {
+      "id": "rails",
+      "files": [
+        "rails.js",
+        "effects.css"
+      ],
+      "summary": "Streaming-style rows: cards open on hover, arrows page through, optional Top 10 numerals.",
+      "bestFor": [
+        "film",
+        "music",
+        "catalog",
+        "shop"
+      ],
+      "dependency": "none",
+      "html": "<section class=\"df-rails\" data-df-rails aria-label=\"Trending\">\n  <ul>\n    <li><a href=\"title.html\"><img src=\"a.jpg\" alt=\"Title\"><span class=\"df-info\">Title \u00b7 1h 52m</span></a></li>\n    <li><a href=\"title.html\"><img src=\"a.jpg\" alt=\"Title\"><span class=\"df-info\">Title \u00b7 1h 52m</span></a></li>\n    <li><a href=\"title.html\"><img src=\"a.jpg\" alt=\"Title\"><span class=\"df-info\">Title \u00b7 1h 52m</span></a></li>\n  </ul>\n</section>\n<script type=\"module\" src=\"designforge-effects/rails.js\"></script>",
+      "options": "add class df-top for a numbered Top 10 row; 8 or more items per row"
+    },
+    {
+      "id": "backdrop",
+      "files": [
+        "backdrop.js",
+        "effects.css"
+      ],
+      "summary": "Living GPU background: liquid mesh, aurora, projector rays with dust, reactive dots or silk.",
+      "bestFor": [
+        "any"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-backdrop=\"rays\">\n  <h1>Headline</h1>\n</section>\n<script type=\"module\" src=\"designforge-effects/backdrop.js\"></script>",
+      "options": "mesh|aurora|rays|dots|silk; colours from --ground, --df-accent, --df-second"
+    },
+    {
+      "id": "page-tear",
+      "files": [
+        "fx.js",
+        "effects.css"
+      ],
+      "summary": "The screen rips down the middle and the next scene is behind it.",
+      "bestFor": [
+        "event",
+        "film",
+        "product",
+        "any"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-tear><div><div class=\"df-under\"><img src=\"b.jpg\" alt=\"Describe it\"><h2>What was underneath</h2></div><div class=\"df-cover\"><h2>What you thought</h2></div></div></section>\n<script type=\"module\" src=\"designforge-effects/fx.js\"></script>",
+      "options": "cover and under must each fill a screen"
+    },
+    {
+      "id": "image-wall",
+      "files": [
+        "fx.js",
+        "effects.css"
+      ],
+      "summary": "A tilted 3D wall of pictures, columns moving against each other.",
+      "bestFor": [
+        "film",
+        "portfolio",
+        "shop",
+        "travel"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-wall><div><img src=\"1.jpg\" alt=\"Name it\"><img src=\"2.jpg\" alt=\"Name it\"></div></section>\n<script type=\"module\" src=\"designforge-effects/fx.js\"></script>",
+      "options": "12 or more pictures"
+    },
+    {
+      "id": "glass",
+      "files": [
+        "fx.js",
+        "effects.css"
+      ],
+      "summary": "Frosted glass pane with a highlight that follows the pointer.",
+      "bestFor": [
+        "software",
+        "product",
+        "any"
+      ],
+      "dependency": "none",
+      "html": "<div data-df-glass><p>Words over a picture or a living backdrop</p></div>\n<script type=\"module\" src=\"designforge-effects/fx.js\"></script>",
+      "options": "needs something rich behind it"
+    },
+    {
+      "id": "lightning",
+      "files": [
+        "fx.js",
+        "effects.css"
+      ],
+      "summary": "Branching bolts on hover and now and then.",
+      "bestFor": [
+        "event",
+        "game",
+        "fitness",
+        "music"
+      ],
+      "dependency": "none",
+      "html": "<section data-df-lightning><h2>Headline</h2></section>\n<script type=\"module\" src=\"designforge-effects/fx.js\"></script>",
+      "options": "dark grounds only; --df-bolt sets the colour; never more than two a second"
+    }
+  ]
+}

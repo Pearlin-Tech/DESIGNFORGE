@@ -32,8 +32,8 @@
     },
     {
       "id": "src-godly-web",
-      "platform": "Godly",
-      "url": "https://godly.website/",
+      "platform": "Recent (formerly Godly)",
+      "url": "https://recent.design/",
       "industries": ["portfolio", "startup", "product", "saas", "devtool", "studio", "creative"],
       "styles": ["expressive", "interactive", "modern", "bold", "dark", "minimal"],
       "aspects": ["motion", "scroll", "interaction", "typography", "layout", "responsive"],
@@ -41,7 +41,7 @@
       "apiStatus": "No public official REST API",
       "limitations": "Anti-bot protections may block headless access; automated harvesting is restricted.",
       "attributionNote": "Credit the linked live site and creator; extract interaction principles only.",
-      "manualFallback": "Browse Godly directly, record the target site URL, and provide keyframes or a short clip for any animation reference.",
+      "manualFallback": "Browse the gallery directly, record the target site URL, and provide keyframes or a short clip for any animation reference.",
       "summary": "Motion-forward, typographic, and technically adventurous websites with curated visual previews."
     },
     {
@@ -62,6 +62,7 @@
       "id": "src-dribbble",
       "platform": "Dribbble",
       "url": "https://dribbble.com/",
+      "searchUrl": "https://dribbble.com/search/{query}",
       "industries": ["portfolio", "saas", "fintech", "dashboard", "ecommerce", "brand", "mobile", "creative"],
       "styles": ["bold", "expressive", "minimal", "warm", "dark", "modern", "editorial"],
       "aspects": ["color", "typography", "components", "art-direction", "interaction"],
@@ -76,6 +77,7 @@
       "id": "src-behance",
       "platform": "Behance",
       "url": "https://www.behance.net/",
+      "searchUrl": "https://www.behance.net/search/projects?search={query}",
       "industries": ["portfolio", "brand", "editorial", "hospitality", "fashion", "architecture", "photography", "product"],
       "styles": ["editorial", "luxury", "warm", "art-directed", "minimal", "bold", "spacious"],
       "aspects": ["art-direction", "photography", "typography", "color", "layout", "copy"],
