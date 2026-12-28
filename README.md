@@ -8,7 +8,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.2.0-blue?style=for-the-badge" alt="Version 0.2.0">
   <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="License: Apache 2.0">
-  <img src="https://img.shields.io/badge/agent_skills-13-purple?style=for-the-badge" alt="13 agent skills">
+  <img src="https://img.shields.io/badge/agent_skills-15-purple?style=for-the-badge" alt="15 agent skills">
   <img src="https://img.shields.io/badge/supported_hosts-4-orange?style=for-the-badge" alt="4 supported coding agent hosts">
 </p>
 
@@ -52,16 +52,16 @@ claude plugin marketplace add Pearlin-Tech/DESIGNFORGE
 claude plugin install designforge@designforge
 ```
 
-This installs the 13 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
+This installs the 15 skills. The CLI is not prebuilt in the plugin, and the enforced question gate needs the [project install](docs/INSTALLATION.md#enforced-question-gate-claude-code).
 
 ## One plain prompt, a finished moving site
 
 Say "make a website for my bakery". The skill works out the rest:
 
 1. **Direct**: picks the idea, look, effects and which reference site to take what from.
-2. **Ask once**: one short message. "You decide" is a valid answer.
+2. **Ask**: usually five to eight questions fitted to the request, including which pages you want. "You decide" is a valid answer.
 3. **Study**: opens live reference sites and measures their type, colour, hover and motion.
-4. **Scaffold**: writes a composed, animated first version to adapt, so any model starts strong.
+4. **Scaffold**: writes a composed, animated first version to adapt, so any model starts strong. A "website" gets linked pages that suit its type, or exactly the ones you name; a "landing page" gets one.
 5. **Prove**: opens the page in Chrome at desktop and phone size, fails it if it is static, broken or unfinished, and returns the whole site as one image to judge.
 6. **Learn**: what you keep, remove and complain about is noted on your machine, so the next site starts closer to your taste.
 
@@ -97,6 +97,7 @@ The checks are a floor. They cannot promise an award: images, copy and the model
 | Hover and pointer | `link-preview`, `accordion`, `before-after`, `magnetic` |
 | Type and texture | `rising-lines`, `scramble`, `film-grain`, `curved-text` |
 | Menu | `logo-menu` |
+| Drama and ground | `page-tear`, `image-wall`, `glass`, `lightning`, `backdrop`, `rails` |
 
 Plain JavaScript and CSS, no build step, with touch and reduced-motion versions. Ten more, from liquid distortion to ASCII, come as build recipes: `direct --technique <name>`.
 
@@ -481,7 +482,7 @@ Different projects need different levels of motion. A calm architecture portfoli
 
 ## Skills catalog
 
-DESIGNFORGE ships **13 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
+DESIGNFORGE ships **15 skills**. The main `designforge` skill is the entry point: it plans and routes, then loads supporting skills **selectively** rather than loading everything at once.
 
 | Skill | Responsibility |
 |---|---|
@@ -498,6 +499,8 @@ DESIGNFORGE ships **13 skills**. The main `designforge` skill is the entry point
 | `forge-verify` | Browser verification, fidelity and Lighthouse workflows |
 | `forge-3d` | 3D objects and scenes that fit the subject |
 | `forge-scout` | Learns from shared links, reactions and fresh gallery entries |
+| `forge-color` | Colour themes with guaranteed contrast |
+| `forge-remix` | One trait each from several sites, rebuilt as a new design |
 
 ### Routing model
 
@@ -567,7 +570,7 @@ flowchart TB
         I["Requests, business requirements, screenshots, reference URLs, videos, feedback"]
     end
     subgraph L2["Layer 2 - Agent skills (instructions)"]
-        SK["13 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify, 3d, scout"]
+        SK["15 skills: designforge router + forge-brief, reference, assets, system, components, motion, copy, review, seo, verify, 3d, scout, color, remix"]
     end
     subgraph L3["Layer 3 - TypeScript CLI (local tools)"]
         CLI["inspect, init, brief, reference, design, components, system, review, seo, verify, install"]
@@ -661,6 +664,8 @@ designforge verify browser --root .
 | `designforge gate start\|status\|check\|off` | Question gate: what is still unanswered before UI code (Python) |
 | `designforge direct` | Turn a request into a design direction (Python) |
 | `designforge scaffold` | Write a composed, animated first version (Python) |
+| `designforge palette` | Colour themes from a brand colour or mood (Python) |
+| `designforge render` | Turn a scene drawn in code into an image file (Chrome) |
 | `designforge proof` | Check the page in Chrome and return one overview image (Python, Chrome) |
 | `designforge learn add\|feedback\|reference\|list` | Lessons and taste kept between projects (Python) |
 | `designforge update check` | Is a newer version out |
@@ -711,7 +716,7 @@ DESIGNFORGE/
 
 | Path | Purpose |
 |---|---|
-| `.agents/skills/` | The 13 DESIGNFORGE skills (instructions for coding agents) |
+| `.agents/skills/` | The 15 DESIGNFORGE skills (instructions for coding agents) |
 | `src/` | TypeScript CLI source |
 | `tools/design_knowledge/` | Python modules (profiles, search, recommend, discover, components, motion plan, creative plan, video analysis, visual audit) |
 | `data/design/` | Local design catalogs used by the Python layer |

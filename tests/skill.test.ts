@@ -10,6 +10,8 @@ const SKILLS_ROOT = path.join(REPO_ROOT, ".agents", "skills");
 
 const SKILL_SPECS = [
   { name: "forge-3d", references: [] },
+  { name: "forge-color", references: [] },
+  { name: "forge-remix", references: [] },
   { name: "forge-scout", references: [] },
   {
     name: "designforge",

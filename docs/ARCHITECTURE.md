@@ -78,3 +78,7 @@ After the questions, the gate holds UI writes until `.designforge/RESEARCH.json`
 | Pixel checks | `src/readability.ts` | Text contrast over the real background, and empty screens |
 
 Nothing here edits DesignForge's own code or skills. "Self-improving" means the next project reads what earlier ones recorded.
+
+## Multi-page sites
+
+`scaffold` writes one file per entry in the subject's `pages` (home, catalog, story, contact), each composed differently, with shared navigation and cross-document view transitions. `proof` crawls local links from `index.html` (`src/site.ts`), checks each page, and reports links that are broken or go nowhere.

@@ -63,7 +63,7 @@ def handle(event: dict[str, Any], root: Path) -> dict[str, Any] | None:
     if name == "UserPromptSubmit":
         prompt = str(event.get("prompt", ""))
         if config is None and BUILD_REQUEST_RE.search(prompt):
-            config = pipeline.start(root)
+            config = pipeline.start(root, prompt=prompt)
         if not config or not config.get("enforce"):
             return None
         pipeline.record_user_words(root, prompt)

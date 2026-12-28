@@ -14,27 +14,15 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research  # noqa: E402
+from questions import BATCH_SIZE, ask  # noqa: E402
 
 STATE_DIR = ".designforge"
 CONFIG_FILE = "pipeline.json"
 LEDGER_FILE = "ledger.jsonl"
 DEFAULT_CHECKPOINT_EVERY = 8
-BATCH_SIZE = 4  # AskUserQuestion accepts at most four questions
-
-# Four, so one message settles everything and the build can then run without stopping.
-QUESTIONS: list[dict[str, Any]] = [
-    {"id": "q-primary-action", "question": "Who is it for, and what is the one thing they should do?",
-     "options": ["Contact or book", "Buy or sign up", "Browse the work or catalog"]},
-    {"id": "q-direction", "question": "How bold should it look and move?",
-     "options": ["Showcase: 3D, scroll and hover effects", "Confident but calmer", "Quiet and simple"]},
-    {"id": "q-assets", "question": "What real material can be used (photos, video, logo, 3D model, text)?",
-     "options": ["I will add files to the project", "Generate concept images", "Use free-licence photos"]},
-    {"id": "q-sections", "question": "Which pages are needed?",
-     "options": ["One landing page", "A few pages", "Full multi-page site"]},
-]
 
 # Slots an existing codebase can legitimately answer without the user.
-CODEBASE_ANSWERABLE = {"q-assets", "q-sections"}
+CODEBASE_ANSWERABLE = {"q-assets", "q-pages", "q-brand", "q-content"}
 
 DELEGATION_RE = re.compile(
     r"\b(you (?:pick|choose|decide)|your (?:choice|call)|up to you|skip (?:the )?questions|"
@@ -70,8 +58,11 @@ def save_config(root: Path, config: dict[str, Any]) -> None:
     (folder / CONFIG_FILE).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 
 
-def start(root: Path, checkpoint_every: int | None = None) -> dict[str, Any]:
+def start(root: Path, checkpoint_every: int | None = None, prompt: str = "") -> dict[str, Any]:
     config = load_config(root) or {"editsSinceUser": 0, "dirtyFiles": [], "startedAt": now_iso()}
+    # The questions are fixed when the request is first seen, so they do not shift between turns.
+    if prompt.strip() or not config.get("questions"):
+        config["questions"] = ask(prompt)
     config["enforce"] = True
     config["checkpointEvery"] = checkpoint_every or config.get("checkpointEvery", DEFAULT_CHECKPOINT_EVERY)
     save_config(root, config)
@@ -133,10 +124,12 @@ def open_questions(root: Path) -> tuple[list[dict[str, Any]], list[str]]:
         if isinstance(d, dict) and isinstance(d.get("id"), str)
     }
     ledger = read_ledger(root)
-    delegated = bool(ledger) and any(DELEGATION_RE.search(t) for t in ledger or [])
+    # With no hook recording the user's words, nothing can be checked either way. Refusing an honest
+    # "assumption" there would only push an agent to label its own choice as the user's.
+    delegated = ledger is None or any(DELEGATION_RE.search(t) for t in ledger)
     missing: list[dict[str, Any]] = []
     problems: list[str] = []
-    for question in QUESTIONS:
+    for question in (load_config(root) or {}).get("questions") or ask(""):
         qid = question["id"]
         decision = decisions.get(qid)
         answer = str(decision.get("answer", "")).strip() if decision else ""
@@ -190,9 +183,10 @@ def describe(state: dict[str, Any]) -> str:
             f"DESIGNFORGE gate: stage=brief. {len(state['openQuestions'])} question(s) are unanswered, "
             "so do not write UI code yet.",
             "Ask these now (AskUserQuestion if available, otherwise numbered options). "
-            "in one message, tailored to this project, adding that the user can just answer 'you decide'. Then wait:",
+            "Tailor them to this project and say the user can just answer 'you decide'. A picker takes four at a time: "
+            "ask the next four after the reply. Without a picker, ask them all in one message. Then wait:",
         ]
-        for q in state["askNow"]:
+        for q in state["openQuestions"]:
             lines.append(f"- [{q['id']}] {q['question']} Options: " + " | ".join(q["options"]))
         lines.append(
             "Save each reply in .designforge/BRIEF.json decisions[] using that id, with source 'user' "
@@ -223,7 +217,7 @@ def main() -> None:
         root = Path(req["root"]).resolve()
         action = req.get("action", "status")
         if action == "start":
-            start(root, req.get("checkpointEvery"))
+            start(root, req.get("checkpointEvery"), str(req.get("prompt") or ""))
         elif action == "stop":
             stop(root)
         elif action != "status":

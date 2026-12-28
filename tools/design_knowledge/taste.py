@@ -70,7 +70,7 @@ def record_outcome(root: Path, marks: dict[str, str]) -> None:
     """After a page passes: compare it with what was scaffolded. `marks` maps effect id to its HTML mark."""
     try:
         started = json.loads((root / SCAFFOLD_RECORD).read_text(encoding="utf-8"))
-        html = (root / "index.html").read_text(encoding="utf-8", errors="replace")
+        html = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted(root.glob("*.html"))[:12])
         styles = (root / "styles.css").read_text(encoding="utf-8", errors="replace") if (root / "styles.css").is_file() else ""
     except (OSError, ValueError):
         return

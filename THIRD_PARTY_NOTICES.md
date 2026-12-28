@@ -14,6 +14,7 @@ This document tracks upstream references, adapted patterns, optional dependencie
 | **Three.js / React Three Fiber** (`https://threejs.org/`, `https://r3f.docs.pmnd.rs/`) | Installed only in the isolated `examples/studio-lab/` showcase (`three@^0.175.0`, `@react-three/fiber@^9.1.0`). | MIT |
 | **Ponytail** by DietrichGebert (`https://github.com/DietrichGebert/ponytail`) | `.agents/skills/designforge/references/lean-build.md` is an adapted, reworded version of its decision order. | MIT, Copyright (c) 2026 DietrichGebert |
 | **MotionSites claude-skill** (`https://github.com/Motionsites-AI/claude-skill`) | No files are bundled. `data/director/director.json` links to a few of its MIT-licensed build specs at a pinned commit; the scoring step and image recipe were informed by its public guidance. Its Web Builder `examples/` and `media/` are not MIT and are neither linked nor copied. | MIT for the linked files, Copyright (c) 2026 MotionSites |
+| **taste-skill** (Leonxlnx) and **Impeccable** (pbakaus) | Their published lists of AI tells informed `forge-review/references/ai-tells.md`, `slop.py` and the layout checks. No files or code copied. | MIT; Apache-2.0 |
 | **React / Vite / TypeScript** | Dev/build tooling (`typescript`, `@types/node` in root; `react`, `vite` only in `examples/studio-lab/`). | MIT / Apache-2.0 |
 
 ## Catalog-Only Pointers (No Source Code Bundled)

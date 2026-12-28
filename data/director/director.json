@@ -18,9 +18,9 @@
    "idea": "Every screen is a frame: one huge image or clip, a title that crosses it, film-equipment details",
    "signature": "hero-zoom",
    "support": [
+    "rails",
     "link-preview",
     "film-grain",
-    "tilt",
     "marquee"
    ],
    "cards": [
@@ -67,7 +67,31 @@
     "entertainment",
     "movie",
     "production"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "films",
+     "label": "Films",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "reel",
+   "backdrop": "rays"
   },
   {
    "id": "portfolio",
@@ -132,7 +156,31 @@
     "photography",
     "personal",
     "illustration"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "work",
+     "label": "Work",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "phone",
+   "backdrop": "mesh"
   },
   {
    "id": "product",
@@ -202,7 +250,31 @@
     "beauty",
     "food & drink",
     "store"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "shop",
+     "label": "Shop",
+     "kind": "catalog"
+    },
+    {
+     "slug": "story",
+     "label": "Story",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "bottle",
+   "backdrop": "silk"
   },
   {
    "id": "travel",
@@ -268,7 +340,31 @@
     "food",
     "hospitality",
     "cafe"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "menu",
+     "label": "Menu",
+     "kind": "catalog"
+    },
+    {
+     "slug": "story",
+     "label": "Story",
+     "kind": "story"
+    },
+    {
+     "slug": "visit",
+     "label": "Visit",
+     "kind": "contact"
+    }
+   ],
+   "object": "cup",
+   "backdrop": "mesh"
   },
   {
    "id": "architecture",
@@ -329,7 +425,31 @@
     "interior design",
     "real estate",
     "construction"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "projects",
+     "label": "Projects",
+     "kind": "catalog"
+    },
+    {
+     "slug": "studio",
+     "label": "Studio",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "box",
+   "backdrop": "silk"
   },
   {
    "id": "event",
@@ -390,7 +510,31 @@
     "music",
     "festival",
     "conference"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "lineup",
+     "label": "Lineup",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "tickets",
+     "label": "Tickets",
+     "kind": "contact"
+    }
+   ],
+   "object": "gem",
+   "backdrop": "aurora"
   },
   {
    "id": "software",
@@ -456,7 +600,31 @@
     "ai",
     "software",
     "productivity"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "features",
+     "label": "Features",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "phone",
+   "backdrop": "dots"
   },
   {
    "id": "local",
@@ -540,7 +708,31 @@
     "education",
     "service",
     "local"
-   ]
+   ],
+   "pages": [
+    {
+     "slug": "index",
+     "label": "Home",
+     "kind": "home"
+    },
+    {
+     "slug": "services",
+     "label": "Services",
+     "kind": "catalog"
+    },
+    {
+     "slug": "about",
+     "label": "About",
+     "kind": "story"
+    },
+    {
+     "slug": "contact",
+     "label": "Contact",
+     "kind": "contact"
+    }
+   ],
+   "object": "gem",
+   "backdrop": "mesh"
   }
  ],
  "fallback": "local",

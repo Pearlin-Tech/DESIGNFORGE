@@ -221,6 +221,8 @@ export function installDesignforge(options: InstallOptions): InstallReport {
       { src: path.join(PACKAGE_ROOT, "data", "design"), dest: path.join(bundledRuntimeDir, "data", "design") },
       { src: path.join(PACKAGE_ROOT, "data", "research"), dest: path.join(bundledRuntimeDir, "data", "research") },
       { src: path.join(PACKAGE_ROOT, "data", "director"), dest: path.join(bundledRuntimeDir, "data", "director") },
+      { src: path.join(PACKAGE_ROOT, "data", "showpieces"), dest: path.join(bundledRuntimeDir, "data", "showpieces") },
+      { src: path.join(PACKAGE_ROOT, "data", "media"), dest: path.join(bundledRuntimeDir, "data", "media") },
       { src: path.join(PACKAGE_ROOT, "data", "effects"), dest: path.join(bundledRuntimeDir, "data", "effects") },
       {
         src: path.join(PACKAGE_ROOT, "tools", "design_knowledge"),

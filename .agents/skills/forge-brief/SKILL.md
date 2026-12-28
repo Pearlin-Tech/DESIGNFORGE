@@ -28,7 +28,7 @@ Keep `<tmp-brief.json>` outside `.designforge/` and delete it after the update s
 
 ## Question ids
 
-When `gate status` lists open questions, ask up to 4 per batch and record each answer as a `decisions[]` entry whose `id` is that question id (`q-primary-action`, `q-direction`, `q-assets`, `q-sections`). The gate rejects a `user` answer that nothing the user said supports.
+When `gate status` lists open questions, ask all of them (4 per batch with a picker) and record each answer as a `decisions[]` entry whose `id` is that question id (`q-primary-action`, `q-pages`, `q-assets`, `q-content`, `q-3d`, `q-direction`, `q-brand`, `q-inspiration`, and `q-subject` when the request names none). The gate rejects a `user` answer that nothing the user said supports.
 
 ## Workflow
 

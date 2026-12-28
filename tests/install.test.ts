@@ -38,7 +38,7 @@ describe("DESIGNFORGE CLI — install", () => {
       assert.equal(first.status, 0, first.stderr);
       const report1 = JSON.parse(first.stdout);
       assert.equal(report1.mode, "copy");
-      assert.equal(report1.skillsCount, 13);
+      assert.equal(report1.skillsCount, 15);
       assert.equal(report1.runtime.mode, "bundled");
       assert.deepEqual(Object.keys(report1.hosts), ["claude"]);
       assert.equal(fs.existsSync(path.join(tmp, ".agents", "skills")), false);
@@ -54,7 +54,7 @@ describe("DESIGNFORGE CLI — install", () => {
       assert.equal(second.status, 0, second.stderr);
       const report2 = JSON.parse(second.stdout);
       assert.deepEqual(report2.hosts.claude.installed, []);
-      assert.equal(report2.hosts.claude.skipped.length, 13);
+      assert.equal(report2.hosts.claude.skipped.length, 15);
       assert.equal(fs.existsSync(path.join(customSkill, "SKILL.md")), true);
 
       // Standalone bundled CLI works directly from target project

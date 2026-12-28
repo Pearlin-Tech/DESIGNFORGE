@@ -7,7 +7,7 @@ Follow the shared repository rules in [AGENTS.md](./AGENTS.md).
 - `src/` — Zero-runtime-dependency TypeScript CLI (compiled to `dist/cli.js`).
 - `tools/design_knowledge/` — Optional stdlib-only Python modules for catalogs, recommendations, creative planning, visual audit, motion planning, and video analysis.
 - `data/design/` — Original JSON catalogs (typography, layouts, palettes, motion, components, project profiles, discovery sources).
-- `.agents/skills/` — Canonical skill definitions (13 skills).
+- `.agents/skills/` — Canonical skill definitions (15 skills).
 - `examples/` — Durable showcase projects (`cala-solene`, `tomas-vela`, `kuro-architecture`, `nocturne-foundry`, `scrub-atelier`, `motion-3d-lab`, and isolated React app `studio-lab`).
 
 ## Verification

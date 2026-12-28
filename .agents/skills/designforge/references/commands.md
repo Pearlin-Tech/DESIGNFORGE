@@ -5,6 +5,7 @@ Available commands (all accept `--root <project-path>`, defaulting to cwd; JSON 
 ```bash
 node <cli> direct --query "<request>" [--look <name>] [--technique <name>]
 node <cli> scaffold --query "<request>" [--look <name>] --root <project-path>
+node <cli> render --entry <scene.html> --out <image.jpg> [--width <px>] [--height <px>] --root <project-path>
 node <cli> proof --root <project-path> [--entry <file>] [--url <http-url>] [--level <showcase|quiet>] [--out <sheet.jpg>]
 node <cli> research visit --url <live-site> --root <project-path>
 node <cli> research add --file <finding.json> --root <project-path>

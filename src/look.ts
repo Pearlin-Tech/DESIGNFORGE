@@ -1,4 +1,5 @@
 import type { ChildProcess } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -188,6 +189,95 @@ export async function lookAtPage(options: LookOptions): Promise<LookResult> {
     return { desktop: desktop.seen, mobile: mobile.seen, reduced, consoleErrors: [...consoleErrors].slice(0, 5), readability, sheet: options.sheet };
   } finally {
     for (const client of clients) client.close();
+    if (proc) await stopChrome(proc);
+    if (server) await server.close();
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+export interface RenderOptions {
+  root: string;
+  /** A page of your own that draws the picture (Three.js, canvas, SVG or CSS). */
+  entry: string;
+  out: string;
+  width: number;
+  height: number;
+  chromePath?: string;
+  /** When set, render a video: the page's window.renderFrame(seconds, length) draws each frame. */
+  seconds?: number;
+  fps?: number;
+}
+
+/**
+ * Turn a scene written in code into a real image file, for projects with no photos and no image
+ * generator. The page may set `window.renderReady = false` and flip it to true when it has drawn.
+ */
+export async function renderImage(options: RenderOptions): Promise<{ out: string; errors: string[] }> {
+  const chrome = findChromeBinary(options.chromePath);
+  if (!chrome) throw new Error("Chrome or Chromium was not found. Install it or pass --chrome <path>.");
+  if (!fs.existsSync(path.join(options.root, options.entry))) throw new Error(`Scene page not found: ${options.entry}`);
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "df-render-"));
+  let server: { url: string; close: () => Promise<void> } | null = null;
+  let proc: ChildProcess | null = null;
+  let page: CdpClient | null = null;
+  try {
+    server = await startStaticServer(options.root);
+    const launched = await launchChrome(chrome, profile, ["--enable-unsafe-swiftshader", "--hide-scrollbars", "--mute-audio"]);
+    proc = launched.proc;
+    const res = await fetch(`http://127.0.0.1:${launched.port}/json/new?about:blank`, { method: "PUT" });
+    const target = (await res.json()) as { webSocketDebuggerUrl?: string };
+    if (!target.webSocketDebuggerUrl) throw new Error("No inspectable Chrome page target available");
+    page = await CdpClient.connect(target.webSocketDebuggerUrl);
+    const errors: string[] = [];
+    page.on("Runtime.exceptionThrown", (p) => {
+      const d = p.exceptionDetails as { text?: string; exception?: { description?: string } } | undefined;
+      errors.push((d?.exception?.description ?? d?.text ?? "Uncaught exception").split("\n")[0]!.slice(0, 200));
+    });
+    await page.send("Page.enable");
+    await page.send("Runtime.enable");
+    await page.send("Emulation.setDeviceMetricsOverride", {
+      width: options.width,
+      height: options.height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    const loaded = new Promise<void>((resolve) => page!.on("Page.loadEventFired", () => resolve()));
+    await page.send("Page.navigate", { url: `${server.url}/${options.entry}` });
+    await Promise.race([loaded, wait(15_000)]);
+    for (let i = 0; i < 40; i++) {
+      await wait(250);
+      if (await page.evalValue<boolean>("window.renderReady !== false")) break;
+    }
+    await wait(400);
+    if (options.seconds) {
+      if (!(await page.evalValue<boolean>("typeof window.renderFrame === 'function'"))) {
+        throw new Error("For video the scene page must define window.renderFrame(seconds, length). See data/media/film.html.");
+      }
+      const fps = options.fps ?? 30;
+      const frames = path.join(profile, "frames");
+      fs.mkdirSync(frames);
+      const total = Math.round(options.seconds * fps);
+      for (let i = 0; i < total; i++) {
+        await page.evalValue(`window.renderTime=${i / fps};window.renderFrame(${i / fps},${options.seconds});new Promise(r=>requestAnimationFrame(()=>r(true)))`);
+        const frame = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
+        fs.writeFileSync(path.join(frames, `${String(i).padStart(5, "0")}.jpg`), Buffer.from(String(frame.data), "base64"));
+      }
+      fs.mkdirSync(path.dirname(options.out), { recursive: true });
+      // Every frame is a keyframe so a page can seek it smoothly while scrolling.
+      const encode = spawnSync("ffmpeg", ["-y", "-framerate", String(fps), "-i", path.join(frames, "%05d.jpg"), "-c:v", "libx264",
+        "-g", "1", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", options.out], { encoding: "utf8" });
+      if (encode.error) throw new Error("ffmpeg was not found. Install it to render video, or render still images.");
+      if (encode.status !== 0) throw new Error(`ffmpeg failed: ${encode.stderr.trim().split("\n").pop()}`);
+      // A poster from the first frame, for the moment before the video loads.
+      fs.copyFileSync(path.join(frames, "00000.jpg"), options.out.replace(/\.\w+$/, ".jpg"));
+      return { out: options.out, errors: errors.slice(0, 5) };
+    }
+    const shot = await page.send("Page.captureScreenshot", { format: "jpeg", quality: 90 });
+    fs.mkdirSync(path.dirname(options.out), { recursive: true });
+    fs.writeFileSync(options.out, Buffer.from(String(shot.data), "base64"));
+    return { out: options.out, errors: errors.slice(0, 5) };
+  } finally {
+    page?.close();
     if (proc) await stopChrome(proc);
     if (server) await server.close();
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });

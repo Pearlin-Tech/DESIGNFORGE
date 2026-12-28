@@ -17,24 +17,13 @@ import effects  # noqa: E402
 import lessons  # noqa: E402
 import partners  # noqa: E402
 import taste  # noqa: E402
+from questions import SINGLE_PAGE_RE, ask as questions_for, subject_for  # noqa: E402
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "director"
 # Google Fonts that ship one weight only; asking for 700 returns an error.
 SINGLE_WEIGHT = {"Anton", "Gloock", "Instrument Serif", "Young Serif", "DM Serif Display"}
 QUIET_RE = re.compile(r"\b(?:minimal(?:ist)?|quiet|calm|simple|static|no (?:animation|motion)|restrained)\b", re.I)
 BOLD_RE = re.compile(r"\b(?:award|awwwards|3d|animat\w+|motion|effects?|hover|premium|cinematic|bold|immersive|interactive)\b", re.I)
-
-
-def subject_for(prompt: str, subjects: list[dict[str, Any]], fallback: str) -> tuple[dict[str, Any], list[str]]:
-    # Whole words only, first mention weighs most: "screening room" must not become a hotel.
-    words = re.findall(r"[a-z0-9]+", prompt.lower())
-    best, hits, top = None, [], 0.0
-    for subject in subjects:
-        found = [w for w in subject["words"] if w in words]
-        score = sum(1 + 1 / (1 + words.index(w)) for w in found)
-        if score > top:
-            best, hits, top = subject, found, score
-    return best or next(s for s in subjects if s["id"] == fallback), hits
 
 
 def fresh_sites(subject: dict[str, Any], boost: list[str], limit: int = 3) -> list[dict[str, Any]]:
@@ -73,23 +62,28 @@ def direct(prompt: str, project_text: str = "", look: str | None = None, root: P
         raise ValueError(f"Unknown look: {look}. Available for {subject['id']}: {', '.join(looks)}")
     unused = [entry for entry in subject["looks"] if entry["name"] not in known["recentLooks"]] or subject["looks"]
     pick = looks[look] if look else unused[int(hashlib.sha256(prompt.encode()).hexdigest(), 16) % len(unused)]
-    ask = []
-    if not hits:
-        ask.append("What is the site for? The subject was not clear from the request.")
+    ask = questions_for(prompt)
     if wants_bold and (wants_quiet or QUIET_RE.search(project_text)):
-        ask.append("The request wants rich motion but the project files or prompt also ask for restraint. Which wins?")
-    ask += ["What real photos, video, logo or 3D model can be used?", "What must a visitor do first?"]
+        ask.insert(0, {"id": "q-restraint", "question": "You want rich motion but the project files or request also ask for restraint. Which wins?",
+                       "options": ["Rich motion", "Restraint", "Rich on the home page only"]})
     return {
         "by": "DESIGNFORGE",
         "subject": subject["id"],
         "matched": hits,
         "level": level,
         "idea": subject["idea"],
+        # A "website" gets real pages; only a landing page or one-pager stays on one.
+        "pages": subject["pages"][:1] if SINGLE_PAGE_RE.search(prompt) else subject["pages"],
         "look": pick,
         "otherLooks": [name for name in looks if name != pick["name"]],
         "typeScale": subject["type"],
         "effects": [{"id": e, "role": "signature" if i == 0 else "support", "does": catalog[e]["summary"]} for i, e in enumerate(chosen)],
         "addEffects": f"effects add --id {','.join(chosen)}",
+        # The quality to meet or beat, from the leading sites of this kind. Learn patterns, never copy brand or code.
+        "benchmark": json.loads((DATA / "benchmarks.json").read_text(encoding="utf-8"))[subject["id"]],
+        "object": f"hero-3d data-shape={subject['object']}, or a model of the real thing",
+        "backdrop": f"data-df-backdrop={subject['backdrop']} behind at least one section",
+        "writing": "Follow forge-copy/references/writing.md",
         "takeFrom": [*known["references"], *[data["cards"][c] for c in subject["cards"]]][:4],
         "fresh": fresh_sites(subject, data["feedBoost"]),
         "taste": known["taste"],
@@ -99,11 +93,14 @@ def direct(prompt: str, project_text: str = "", look: str | None = None, root: P
         "otherTechniques": sorted(data["techniques"]),
         "partners": partners.find(root),
         "avoid": lessons.pick(subject["id"]),
-        "askFirst": ask[:4],
+        "askFirst": ask,
         "build": [
-            "Ask askFirst in ONE message; the user may answer 'you decide'. Then work without stopping until done.",
+            "Ask askFirst (all of it; skip only what the user already said or delegated with 'you decide').",
+            "Build the home page first and show it; ask if the direction is right before the other pages, unless delegated.",
+            "For a showcase site start from `scaffold --showpiece prism`; pick colours with `palette --seed <brand colour>`.",
+            "research visit two or three benchmark.sites; build every benchmark.pattern that fits, then beat them on art direction. Sign-in walls: use the patterns listed.",
             "research visit the takeFrom urls and the best fresh one; it follows gallery entries to the live site.",
-            "scaffold, then adapt it: real images, real copy, a composition that belongs to this subject.",
+            "scaffold writes every page in `pages`; give each the same care. Then adapt it: real images, real copy, a composition that belongs to this subject.",
             "proof; open its sheet image; fix the weakest screen; repeat up to 3 rounds.",
         ],
     }

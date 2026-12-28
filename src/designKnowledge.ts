@@ -20,6 +20,7 @@ export const PYTHON_TOOL_SCRIPTS = {
   slop: path.join(REPO_ROOT, "tools", "design_knowledge", "slop.py"),
   direct: path.join(REPO_ROOT, "tools", "design_knowledge", "direct.py"),
   scaffold: path.join(REPO_ROOT, "tools", "design_knowledge", "scaffold.py"),
+  palette: path.join(REPO_ROOT, "tools", "design_knowledge", "palette.py"),
   taste: path.join(REPO_ROOT, "tools", "design_knowledge", "taste.py"),
   lessons: path.join(REPO_ROOT, "tools", "design_knowledge", "lessons.py"),
   proof: path.join(REPO_ROOT, "tools", "design_knowledge", "proof.py"),

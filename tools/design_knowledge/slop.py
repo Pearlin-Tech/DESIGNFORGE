@@ -41,8 +41,21 @@ LOOK_RULES: list[tuple[str, int, str, str, str]] = [
      "Hover zoom", "Use quieter feedback and give touch users an equivalent."),
     ("cliche-copy", 8,
      r"\b(?:unlock the power|supercharge|revolutioni[sz]e|game.?changing|elevate your|seamless(?:ly)?|"
-     r"all-in-one|cutting.edge|in today'?s fast.paced|take .{1,30} to the next level|crafted with passion)\b",
+     r"all-in-one|cutting.edge|in today'?s fast.paced|take .{1,30} to the next level|crafted with passion|"
+     r"delve|tapestry|testament to|unleash|empower(?:s|ing)?|harness the|world.class|best.in.class|next.(?:level|generation)|"
+     r"state.of.the.art|reimagined?|nestled|unparalleled|one.stop (?:shop|solution)|made simple|at your fingertips|"
+     r"say goodbye to|whether you'?re|join thousands|imagine a world|look no further|not just (?:a|an) [^.]{1,40}, it'?s)\b",
      "Stock marketing phrase", "Say the specific thing this business does."),
+    ("empty-headline", 8, r"<h[12][^>]*>\s*(?:welcome(?: to)?|our (?:services|products|story|work|mission|features)|about us|why choose us|get started|what we (?:do|offer)|features|services|solutions)\b",
+     "Heading that only names the section", "Make the heading say something true about this business."),
+    ("side-stripe", 5, r"border-(?:left|right)\s*:\s*[3-9]px\s+solid", "Coloured stripe down the side of a box",
+     "Use space, type or a full ground to group instead."),
+    ("bounce-easing", 4, r"cubic-bezier\([^)]*,\s*1\.[3-9]\d*\s*,|\banimate-bounce\b", "Bouncy easing",
+     "Ease out without overshoot."),
+    ("typed-arrow", 4, r">[^<]{2,30}(?:\u2192|&rarr;)\s*</a>", "Arrow typed after link words",
+     "Let the hover state show it is a link."),
+    ("numbered-eyebrow", 6, r">\s*0\d\s*(?:/|\u2014|-|\.)\s*[A-Z]", "Numbered section label",
+     "Drop it unless the numbers mean something to the reader."),
 ]
 
 # Claims that must be backed by something the user supplied.

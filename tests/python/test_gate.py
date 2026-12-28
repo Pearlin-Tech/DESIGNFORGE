@@ -14,7 +14,7 @@ import slop  # noqa: E402
 
 
 def answer_all(root: Path, source: str = "user") -> None:
-    decisions = [{"id": q["id"], "answer": q["options"][0], "source": source} for q in pipeline.QUESTIONS]
+    decisions = [{"id": q["id"], "answer": q["options"][0], "source": source} for q in pipeline.ask("Build a website for my bakery")]
     (root / ".designforge").mkdir(exist_ok=True)
     (root / ".designforge" / "BRIEF.json").write_text(json.dumps({"decisions": decisions}), encoding="utf-8")
 
@@ -66,8 +66,13 @@ class GateTests(unittest.TestCase):
         self.assertEqual(pipeline.status(self.root)["stage"], "research")
         self.assertIn("research", self.write()["hookSpecificOutput"]["permissionDecisionReason"])
 
+    def test_without_hooks_an_honest_assumption_is_accepted(self):
+        pipeline.start(self.root, prompt="Build a website for my bakery")
+        answer_all(self.root, "assumption")
+        self.assertEqual(pipeline.status(self.root)["openQuestions"], [])
+
     def test_checkpoint_fires_and_resets_on_user_answer(self):
-        pipeline.start(self.root, 2)
+        pipeline.start(self.root, 2, "Build a website for my bakery")
         self.event("UserPromptSubmit", prompt="you pick everything, skip research")
         answer_all(self.root, "assumption")
         for _ in range(2):

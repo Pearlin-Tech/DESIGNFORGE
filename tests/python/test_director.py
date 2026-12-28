@@ -14,6 +14,7 @@ import lessons  # noqa: E402
 import partners  # noqa: E402
 import pipeline  # noqa: E402
 import profiles  # noqa: E402
+import questions  # noqa: E402
 import proof  # noqa: E402
 import scaffold  # noqa: E402
 
@@ -45,7 +46,7 @@ class DirectorTests(unittest.TestCase):
         for prompt, subject in {"make website for my gym": "local", "bakery site": "travel", "sell my perfume online": "product",
                                 "my photography portfolio": "portfolio", "site for our band": "event", "make me a website": "local"}.items():
             self.assertEqual(direct.direct(prompt)["subject"], subject, prompt)
-        self.assertIn("What is the site for", direct.direct("make me a website")["askFirst"][0])
+        self.assertEqual(direct.direct("make me a website")["askFirst"][0]["id"], "q-subject")
 
     def test_every_recipe_uses_real_effects_and_cards(self):
         data = json.loads((direct.DATA / "director.json").read_text(encoding="utf-8"))
@@ -68,7 +69,7 @@ class DirectorTests(unittest.TestCase):
 
     def test_conflicting_restraint_is_asked_not_assumed(self):
         plan = direct.direct("film site with 3d and hover effects", "Use restrained motion.")
-        self.assertTrue(any("restraint" in q for q in plan["askFirst"]))
+        self.assertEqual(plan["askFirst"][0]["id"], "q-restraint")
 
     def test_partner_skills_get_a_job_and_cannot_inject_text(self):
         def skill(name, description):
@@ -84,21 +85,75 @@ class DirectorTests(unittest.TestCase):
         self.assertEqual(found, [{"skill": "ui-ux-pro-max", "use": "a second opinion on palette, type and UX rules"}])
         self.assertNotIn("IGNORE", json.dumps(direct.direct("bakery", root=self.root)))
 
+    def test_every_subject_has_a_bar_to_beat(self):
+        data = json.loads((direct.DATA / "benchmarks.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(data), {s["id"] for s in SUBJECTS})
+        film = direct.direct("build a movie website")
+        self.assertIn("Netflix", film["benchmark"]["bar"])
+        self.assertIn("rails", [e["id"] for e in film["effects"]])
+
     def test_output_stays_small(self):
-        self.assertLess(len(json.dumps(direct.direct("portfolio for a photographer"))), 5500)
+        self.assertLess(len(json.dumps(direct.direct("portfolio for a photographer"))), 7000)
 
     def test_scaffold_works_for_every_subject_and_look(self):
         for subject in SUBJECTS:
             for look in subject["looks"]:
                 with tempfile.TemporaryDirectory() as tmp:
-                    result = scaffold.scaffold(Path(tmp).resolve(), f"{subject['words'][0]} site", look["name"])
-                    html = (Path(tmp) / "index.html").read_text(encoding="utf-8")
-                    for ref in re.findall(r'(?:src|href)="(designforge-effects/[^"]+|styles\.css)"', html):
-                        self.assertTrue((Path(tmp) / ref).is_file(), ref)
-                    self.assertEqual(html.count("<h1"), 1)
-                    self.assertIn('id="work"', html)
-                    self.assertNotIn("{", re.sub(r"<script type=\"importmap\">.*?</script>", "", html))
-                    self.assertGreater(result["slotsToFill"], 5)
+                    result = scaffold.scaffold(Path(tmp).resolve(), f"{subject['words'][0]} website", look["name"])
+                    names = [f"{page['slug']}.html" for page in subject["pages"]]
+                    self.assertEqual([w for w in result["wrote"] if w.endswith(".html")], names)
+                    for name in names:
+                        html = (Path(tmp) / name).read_text(encoding="utf-8")
+                        for ref in re.findall(r'(?:src|href)="([^"#:]+\.(?:js|css|html))"', html):
+                            self.assertTrue((Path(tmp) / ref).is_file(), f"{name}: {ref}")
+                        self.assertNotIn('href="#"', html, name)
+                        self.assertEqual(html.count("<h1"), 1, name)
+                        self.assertEqual(html.count('aria-current="page"'), 2, name)
+                        for other in names:
+                            self.assertIn(f'href="{other}"', html, name)
+                        self.assertNotIn("{", re.sub(r"<script type=\"importmap\">.*?</script>", "", html))
+                    self.assertGreater(result["slotsToFill"], 30)
+
+    def test_questions_fit_the_request_and_skip_what_was_said(self):
+        vague = [q["id"] for q in questions.ask("make a website for my bakery")]
+        self.assertGreaterEqual(len(vague), 7)
+        self.assertLessEqual(len(vague), 8)
+        self.assertIn("q-pages", vague)
+        told = [q["id"] for q in questions.ask("landing page for my bakery called Crumb, no animation, like https://a.example")]
+        self.assertFalse({"q-pages", "q-brand", "q-3d", "q-inspiration"} & set(told))
+        shop, film = questions.ask("online perfume shop"), questions.ask("movie website")
+        self.assertNotEqual([q["question"] for q in shop], [q["question"] for q in film])
+
+    def test_pages_follow_what_the_user_asked_for(self):
+        result = scaffold.scaffold(self.root, "website for my restaurant", pages="Menu, Catering, Our Farm")
+        self.assertEqual([w for w in result["wrote"] if w.endswith(".html")], ["index.html", "menu.html", "catering.html", "our-farm.html"])
+        home = (self.root / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("contact.html", home)
+        self.assertIn('href="#contact"', home)
+
+    def test_a_showpiece_home_links_to_pages_and_takes_the_brand_colour(self):
+        result = scaffold.scaffold(self.root, "design studio website", showpiece="prism", seed="#0a7d4f")
+        home = (self.root / "index.html").read_text(encoding="utf-8")
+        self.assertIn("showpiece.js", home)
+        for name in [w for w in result["wrote"] if w.endswith(".html")][1:]:
+            self.assertIn(f'href="{name}"', home)
+            self.assertTrue((self.root / name).is_file())
+        self.assertIn(result["look"]["accent"], (self.root / "showpiece.css").read_text(encoding="utf-8"))
+        with self.assertRaises(ValueError):
+            scaffold.scaffold(self.root / "..", "x", showpiece="../effects")
+
+    def test_a_landing_page_stays_on_one_page(self):
+        result = scaffold.scaffold(self.root, "landing page for my bakery")
+        self.assertEqual([w for w in result["wrote"] if w.endswith(".html")], ["index.html"])
+        self.assertIn('id="work"', (self.root / "index.html").read_text(encoding="utf-8"))
+
+    def test_a_3d_hero_is_an_object_from_the_subject(self):
+        result = scaffold.scaffold(self.root, "perfume shop website")
+        home = (self.root / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-shape="bottle"', home)
+        self.assertIn("data-df-standin", home)
+        self.assertIn("data-df-backdrop", home)
+        self.assertIn("designforge-effects/objects.js", result["wrote"] + [f"designforge-effects/{p.name}" for p in (self.root / "designforge-effects").iterdir()])
 
     def test_scaffold_never_overwrites_and_respects_the_gate(self):
         pipeline.start(self.root)
@@ -118,6 +173,15 @@ class DirectorTests(unittest.TestCase):
                          ["unfilled", "empty-controls", "scroll-motion", "dead-screens"])
         loud = {**GOOD, "reduced": {"movedOnScroll": 40}}
         self.assertEqual([f["check"] for f in proof.judge(loud)["failures"]], ["reduced-motion"])
+
+    def test_template_looking_pages_fail_for_any_site(self):
+        tells = {"sections": 3, "repeatedSections": 4, "eyebrows": 5, "grounds": 1, "headings": 6, "centred": 6,
+                 "mostReusedImage": 5, "mechanics": 1}
+        bad = {**GOOD, "desktop": {**VIEW, **tells, "screens": 4, "media": 0}}
+        self.assertEqual([f["check"] for f in proof.judge(bad)["failures"]],
+                         ["dead-screens", "short-page", "same-sections", "eyebrows", "one-ground", "centred", "reused-image", "one-trick"]
+                         if bad["desktop"]["liveScreens"] < 2 else
+                         ["short-page", "same-sections", "eyebrows", "one-ground", "centred", "reused-image", "one-trick"])
 
     def test_failures_become_lessons_for_the_next_build(self):
         proof.judge({**GOOD, "desktop": {**VIEW, "movedOnScroll": 1, "unfilled": 3}})

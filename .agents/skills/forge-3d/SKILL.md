@@ -37,6 +37,16 @@ No model and nothing that fits? Use photography with `tilt` or `depth` and say w
 - If a Blender tool is connected, model there and export `.glb` with Draco compression, under 2 MB.
 - Materials decide quality: keep the environment map, vary roughness between parts, take colours from the brand tokens.
 
+## Bringing in 3D from elsewhere
+
+| Source | Use it |
+| --- | --- |
+| The user's own model, or one they bought | Yes |
+| Openly licensed libraries (CC0 such as Kenney or Quaternius; CC-BY with credit; Poly Haven assets are CC0, check the API's terms before automating) | Yes, after checking that item's licence |
+| A model, scene or code on someone else's website | No. Study how it looks and moves (`research visit`), then build your own |
+
+Ask before downloading anything. Save it under `models/`, and add a line to `models/CREDITS.md`: file name, source address, licence, author. `proof` fails a `.glb` or `.gltf` that has no line there.
+
 ## 3. Choreograph it
 
 Give scroll two or three clear states (whole, turned, open), each with one line of copy. Ease between them; never spin for the sake of spinning. The headline and main action stay as HTML outside the canvas.

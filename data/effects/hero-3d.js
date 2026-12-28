@@ -2,6 +2,7 @@
 // The element's own content (a poster) stays visible if WebGL or the CDN fails.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { objects } from "./objects.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -58,7 +59,14 @@ async function mount(host) {
   const material = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(accent), metalness: 0.65, roughness: 0.22, clearcoat: 1,
   });
-  const object = host.dataset.model ? await loadModel(host.dataset.model) : shape(host.dataset.shape, material);
+  let object;
+  if (host.dataset.model) object = await loadModel(host.dataset.model);
+  else if (host.dataset.scene) {
+    // data-scene: a module of your own that returns the object, so the 3D belongs to the subject.
+    const module = await import(new URL(host.dataset.scene, document.baseURI).href);
+    object = await module.default(THREE, { accent, material });
+  } else if (objects[host.dataset.shape]) object = objects[host.dataset.shape](THREE, accent);
+  else object = shape(host.dataset.shape, material);
   scene.add(object);
   host.append(renderer.domElement);
 
@@ -74,6 +82,8 @@ async function mount(host) {
     const spin = still ? 0 : time * 0.00018 + scrollY * 0.002;
     const targetY = turn + spin + (still ? 0 : pointer.x * 0.5);
     const targetX = still ? 0.25 : 0.25 + pointer.y * 0.35;
+    // A custom scene can animate its parts from time and how far the hero has been scrolled.
+    object.userData.update?.(still ? 0 : time, Math.min(1, Math.max(0, scrollY / Math.max(1, host.offsetHeight))));
     object.rotation.y += (targetY - object.rotation.y) * (still ? 1 : 0.07);
     object.rotation.x += (targetX - object.rotation.x) * (still ? 1 : 0.07);
     renderer.render(scene, camera);

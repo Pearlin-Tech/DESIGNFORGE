@@ -9,12 +9,21 @@ All notable changes to DESIGNFORGE are recorded here.
 - `proof` now catches unreadable text and empty screens.
 - New `forge-3d` and `forge-scout` skills; `curved-text` and `logo-menu` effects.
 - Works alongside other installed design skills.
+- `page-tear`, `image-wall`, `glass` and `lightning` effects; home pages are long, with a different mechanism per section.
+- Nameable 3D objects, living GPU backgrounds, `render --seconds` video, media recipes and a writing method.
+- Every site type has benchmark sites and patterns to match; film sites get streaming-style rows (`rails`).
+- `proof` now fails template-looking pages (repeated layouts, tiny labels, one trick, short pages) and machine-sounding copy.
+- `palette` colour engine, `forge-color` and `forge-remix` skills, and the `prism` 3D showpiece (`scaffold --showpiece`).
+- Questions are fitted to the request (up to eight) and pages follow the user's list (`scaffold --pages`).
+- 3D models need a recorded licence in `CREDITS.md`, or `proof` fails.
+- `scaffold` builds linked multi-page sites with page transitions; `proof` checks every page and dead links.
+- `render` turns a scene drawn in code into an image; `hero-3d` accepts your own `scene.js`.
+- Fixed: kept and removed effects were never recorded after a passing `proof`.
 
 - Added `direct`, `scaffold`, `proof`, `research visit` and `learn`, and a much shorter main skill built around them.
 - Added 14 effects (19 in total) and 12 build recipes.
 - `install` for Antigravity, Codex and Cursor now adds a marked block to `AGENTS.md`.
 - Fixed film and other sites being classified as hospitality because of the word "room".
-- The question gate asks four questions in one message.
 - Added the question gate (`gate`) and optional Claude Code hooks (`install --hooks`).
 - Added `design slop`, a detector for generic patterns and unsupplied claims.
 - `install` now reports outdated skills it kept.

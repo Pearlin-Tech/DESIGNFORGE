@@ -46,7 +46,8 @@ import { runReferenceCompare } from "./fidelity.js";
 import { installDesignforge, SUPPORTED_HOSTS, type SupportedHost } from "./install.js";
 import { buildResumeSummary } from "./resume.js";
 import { createInterface } from "node:readline/promises";
-import { lookAtPage } from "./look.js";
+import { lookAtPage, renderImage } from "./look.js";
+import { crawlSite } from "./site.js";
 import { runLighthouseCheck } from "./lighthouse.js";
 import { measureEfficiency } from "./metrics.js";
 import { runCodeReview } from "./review.js";
@@ -72,8 +73,10 @@ const USAGE = `DESIGNFORGE CLI (v${installedVersion()})
 
 Usage:
   designforge direct --query <request> [--look <name>] [--technique <name>] [--root <project-path>] [--python <bin>]
-  designforge scaffold --query <request> [--look <name>] [--root <project-path>] [--python <bin>]
+  designforge palette [--seed <#hex>] [--mood <name>] [--scheme <name>] [--mode <light|dark|flood>]
+  designforge scaffold --query <request> [--showpiece prism] [--seed <#hex>] [--look <name>] [--pages <"Menu, Story"|1>] [--root <project-path>] [--python <bin>]
   designforge proof [--root <project-path>] [--entry <file>] [--url <http-url>] [--level <showcase|quiet>] [--out <sheet.jpg>] [--chrome <path>] [--python <bin>]
+  designforge render --entry <scene.html> --out <image.jpg|film.mp4> [--seconds <n>] [--fps <n>] [--width <px>] [--height <px>] [--root <project-path>] [--chrome <path>]
   designforge research visit --url <live-site> [--root <project-path>] [--out <sheet.jpg>] [--chrome <path>] [--python <bin>]
   designforge learn <add|list|feedback|reference> [--text <words>] [--url <link>] [--types <csv>] [--root <project-path>] [--python <bin>]
   designforge update <check|refresh> [--root <project-path>]
@@ -95,7 +98,7 @@ Usage:
   designforge design recommend [--root <project-path>] [--query <text>] [--types <csv>] [--limit <n>] [--budget <low|standard>] [--allow-paid] [--python <bin>]
   designforge design profile [--root <project-path>] [--query <text>] [--types <csv>] [--python <bin>]
   designforge design slop [--root <project-path>] [--entry <file>] [--python <bin>]
-  designforge gate <start|status|check|off> [--root <project-path>] [--every <n>] [--python <bin>]
+  designforge gate <start|status|check|off> [--root <project-path>] [--query <request>] [--every <n>] [--python <bin>]
   designforge effects list [--python <bin>]
   designforge effects add --id <csv> [--root <project-path>] [--force] [--python <bin>]
   designforge research plan --industry <text> [--aspects <csv>] [--root <project-path>] [--python <bin>]
@@ -169,6 +172,15 @@ const VALUE_FLAGS = new Set([
   "--url",
   "--level",
   "--text",
+  "--width",
+  "--seconds",
+  "--fps",
+  "--pages",
+  "--showpiece",
+  "--seed",
+  "--mood",
+  "--scheme",
+  "--height",
 ]);
 const BOOLEAN_FLAGS = new Set(["--allow-paid", "--force", "--skip-browser", "--compact", "--dry-run", "--hooks"]);
 
@@ -1226,7 +1238,7 @@ function handleComponentsSelect(args: ParsedArgs): number {
 }
 
 function handleGate(args: ParsedArgs, action: string): number {
-  rejectDisallowedFlags(args.flags, new Set(["--root", "--every", "--python"]), `gate ${action}`);
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--every", "--python", "--query"]), `gate ${action}`);
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
   inspectProjectRootExists(root);
   const every = args.flags.get("--every");
@@ -1238,6 +1250,7 @@ function handleGate(args: ParsedArgs, action: string): number {
     root,
     action: action === "check" ? "status" : action === "off" ? "stop" : action,
     ...(every ? { checkpointEvery: Number(every) } : {}),
+    prompt: args.flags.get("--query") ?? "",
   };
   const output = invokeDesignKnowledge("pipeline", request, pythonBin ? { pythonBin } : {}) as {
     uiWritesAllowed?: boolean;
@@ -1294,7 +1307,7 @@ function pythonOptions(args: ParsedArgs): { pythonBin?: string } {
 }
 
 function handleDirect(args: ParsedArgs, action: "direct" | "scaffold"): number {
-  const extra = action === "direct" ? ["--technique"] : [];
+  const extra = action === "direct" ? ["--technique"] : ["--pages", "--showpiece", "--seed"];
   rejectDisallowedFlags(args.flags, new Set(["--root", "--query", "--look", "--python", ...extra]), action);
   const root = path.resolve(args.flags.get("--root") ?? process.cwd());
   inspectProjectRootExists(root);
@@ -1303,6 +1316,9 @@ function handleDirect(args: ParsedArgs, action: "direct" | "scaffold"): number {
     prompt: args.flags.get("--query") ?? "",
     look: args.flags.get("--look") ?? null,
     technique: args.flags.get("--technique") ?? null,
+    pages: args.flags.get("--pages") ?? "",
+    showpiece: args.flags.get("--showpiece") ?? "",
+    seed: args.flags.get("--seed") ?? "",
   };
   // Compact on purpose: this output goes straight into a model's context.
   const output = withNotice(root, invokeDesignKnowledge(action, request, pythonOptions(args)));
@@ -1340,6 +1356,14 @@ function handleLearn(args: ParsedArgs, action: string): number {
   return EXIT_OK;
 }
 
+interface Verdict {
+  report: string;
+  pass: boolean;
+  failures: Array<{ check: string; problem: string; fix: string }>;
+  checked: number;
+  next: string;
+}
+
 async function handleProof(args: ParsedArgs): Promise<number> {
   rejectDisallowedFlags(
     args.flags,
@@ -1351,23 +1375,127 @@ async function handleProof(args: ParsedArgs): Promise<number> {
   const url = args.flags.get("--url");
   const entry = args.flags.get("--entry");
   const chromePath = args.flags.get("--chrome");
-  const seen = await lookAtPage({
+  const out = args.flags.get("--out");
+  const level = args.flags.get("--level") ?? "showcase";
+  // One page when asked for one; otherwise every local page the site links to.
+  const site = url || entry ? null : crawlSite(root);
+  const pages = site && site.pages.length > 0 ? site.pages : [entry ?? "index.html"];
+  const script = fs.readFileSync(path.join(REPO_ROOT, "data", "director", "proof.js"), "utf8");
+  const sheetFor = (page: string): string => {
+    if (pages.length === 1) return path.resolve(out ?? path.join(root, ".designforge", "proof.jpg"));
+    const name = page.replace(/\.html?$/i, "").replace(/[^\w-]+/g, "-");
+    return path.join(root, ".designforge", `proof-${name}.jpg`);
+  };
+  const checkPage = async (page: string): Promise<Verdict & { page: string; sheet: string }> => {
+    const seen = await lookAtPage({
+      root,
+      ...(url ? { url } : { entry: page }),
+      ...(chromePath ? { chromePath } : {}),
+      script,
+      sheet: sheetFor(page),
+      reducedMotion: true,
+      readability: true,
+    });
+    // Outcomes are recorded once, for the whole site, after every page has passed.
+    const verdict = invokeDesignKnowledge(
+      "proof",
+      { ...seen, level, page: pages.length > 1 ? page : null },
+      pythonOptions(args),
+    ) as Verdict;
+    return { ...verdict, page, sheet: seen.sheet };
+  };
+
+  const results: Array<Verdict & { page: string; sheet: string }> = [];
+  // Two Chrome instances at a time keeps a small machine responsive.
+  for (let i = 0; i < pages.length; i += 2) {
+    results.push(...(await Promise.all(pages.slice(i, i + 2).map(checkPage))));
+  }
+
+  const links: Verdict["failures"] = [];
+  const list = (items: Array<{ page: string; href: string }>): string =>
+    items.slice(0, 5).map((l) => `${l.page} -> ${l.href}`).join("; ");
+  if (site?.broken.length) {
+    links.push({ check: "broken-links", problem: `Links to missing files: ${list(site.broken)}`, fix: "Build the page or fix the address" });
+  }
+  if (site?.empty.length) {
+    links.push({ check: "empty-links", problem: `Links that go nowhere: ${list(site.empty)}`, fix: "Point every link at a real page or address" });
+  }
+  if (site?.uncredited.length) {
+    links.push({
+      check: "uncredited-model",
+      problem: `3D models with no recorded source and licence: ${site.uncredited.slice(0, 5).join(", ")}`,
+      fix: "Add file, source, licence and author to models/CREDITS.md, or replace the model",
+    });
+  }
+  if (!url) {
+    // The source check reads copy and styles for the tells a screenshot cannot show.
+    const tells = invokeDesignKnowledge("slop", { root }, pythonOptions(args)) as {
+      genericScore: number;
+      findings: Array<{ rule: string; severity: string; file: string; message: string }>;
+    };
+    const invented = tells.findings.filter((f) => f.severity === "error");
+    const shown = (items: typeof tells.findings): string => items.slice(0, 5).map((f) => `${f.message} (${f.file})`).join("; ");
+    if (invented.length) {
+      links.push({ check: "invented-content", problem: shown(invented), fix: "Use the user's real facts, or remove the claim" });
+    }
+    if (tells.genericScore >= 20) {
+      links.push({ check: "ai-tells", problem: `Reads as machine-made (${tells.genericScore}/100): ${shown(tells.findings)}`, fix: "Fix each tell; see forge-review/references/ai-tells.md" });
+    }
+  }
+  const pass = links.length === 0 && results.every((r) => r.pass);
+  if (pass && !url) invokeDesignKnowledge("proof", { record: true, root }, pythonOptions(args));
+
+  if (results.length === 1) {
+    const only = results[0]!;
+    const failures = [...only.failures, ...links];
+    printJson({ ...only, pass, failures, page: undefined });
+  } else {
+    const failed = results.filter((r) => !r.pass).length;
+    printJson({
+      report: `DESIGNFORGE proof: ${pass ? "PASS" : "not passing"} (${results.length - failed}/${results.length} pages)`,
+      pass,
+      siteFailures: links,
+      pages: results.map((r) => ({ page: r.page, pass: r.pass, failures: r.failures, sheet: r.sheet })),
+      next: pass ? results[0]!.next : "Fix these, then run proof again.",
+    });
+  }
+  return pass ? EXIT_OK : EXIT_ERROR;
+}
+
+async function handleRender(args: ParsedArgs): Promise<number> {
+  rejectDisallowedFlags(args.flags, new Set(["--root", "--entry", "--out", "--width", "--height", "--chrome", "--seconds", "--fps"]), "render");
+  const root = path.resolve(args.flags.get("--root") ?? process.cwd());
+  inspectProjectRootExists(root);
+  const entry = args.flags.get("--entry");
+  const out = args.flags.get("--out");
+  if (!entry || !out) throw new UsageError('"render" requires --entry <scene.html> and --out <image.jpg>');
+  const size = (flag: string, fallback: number): number => {
+    const value = Number(args.flags.get(flag) ?? fallback);
+    if (!Number.isInteger(value) || value < 100 || value > 4000) throw new UsageError(`${flag} must be 100 to 4000`);
+    return value;
+  };
+  const chromePath = args.flags.get("--chrome");
+  const number = (flag: string, max: number): number | undefined => {
+    const raw = args.flags.get(flag);
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    if (!(value > 0 && value <= max)) throw new UsageError(`${flag} must be above 0 and at most ${max}`);
+    return value;
+  };
+  const seconds = number("--seconds", 20);
+  const fps = number("--fps", 60);
+  const result = await renderImage({
     root,
-    ...(url ? { url } : {}),
-    ...(entry ? { entry } : {}),
+    entry,
+    out: path.resolve(root, out),
+    width: size("--width", 1600),
+    height: size("--height", 1000),
+    ...(seconds ? { seconds } : {}),
+    ...(fps ? { fps } : {}),
     ...(chromePath ? { chromePath } : {}),
-    script: fs.readFileSync(path.join(REPO_ROOT, "data", "director", "proof.js"), "utf8"),
-    sheet: path.resolve(args.flags.get("--out") ?? path.join(root, ".designforge", "proof.jpg")),
-    reducedMotion: true,
-    readability: true,
   });
-  const verdict = invokeDesignKnowledge(
-    "proof",
-    { ...seen, level: args.flags.get("--level") ?? "showcase" },
-    pythonOptions(args),
-  ) as { pass?: boolean };
-  printJson({ ...verdict, sheet: seen.sheet });
-  return verdict.pass ? EXIT_OK : EXIT_ERROR;
+  printJson(result);
+  return result.errors.length ? EXIT_ERROR : EXIT_OK;
 }
 
 async function handleResearchVisit(args: ParsedArgs): Promise<number> {
@@ -1723,6 +1851,19 @@ export async function run(argv: string[]): Promise<number> {
       throw new UsageError('Expected "update check" or "update refresh"');
     }
     return await handleUpdate(args, sub);
+  }
+
+  if (cmd === "palette") {
+    if (args.positionals.length !== 1) throw new UsageError('Unexpected arguments after "palette"');
+    rejectDisallowedFlags(args.flags, new Set(["--seed", "--mood", "--scheme", "--mode", "--python"]), "palette");
+    const request = Object.fromEntries(["seed", "mood", "scheme", "mode"].map((k) => [k, args.flags.get(`--${k}`) ?? ""]));
+    printJson(invokeDesignKnowledge("palette", request, pythonOptions(args)));
+    return EXIT_OK;
+  }
+
+  if (cmd === "render") {
+    if (args.positionals.length !== 1) throw new UsageError('Unexpected arguments after "render"');
+    return await handleRender(args);
   }
 
   if (cmd === "learn") {
