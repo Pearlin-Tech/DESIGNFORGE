@@ -7,7 +7,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.2.0-blue?style=for-the-badge" alt="Version 0.2.0">
-  <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="License: Apache 2.0">
+  <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License: MIT">
   <img src="https://img.shields.io/badge/agent_skills-16-purple?style=for-the-badge" alt="16 agent skills">
   <img src="https://img.shields.io/badge/supported_hosts-4-orange?style=for-the-badge" alt="4 supported coding agent hosts">
 </p>
@@ -727,7 +727,7 @@ DESIGNFORGE/
 | `examples/` | Demonstration websites |
 | `docs/` | Architecture and installation documentation |
 | `package.json` / `package-lock.json` | Package metadata and locked dependencies |
-| `LICENSE` | Apache License 2.0 |
+| `LICENSE` | MIT License |
 | `THIRD_PARTY_NOTICES.md` | Third-party attributions and licenses |
 | `PRIVACY.md` | Privacy and data-handling statement |
 | `AGENTS.md` / `CLAUDE.md` | Instructions for AI agents working on this repository |
@@ -796,7 +796,7 @@ Full statement: [`PRIVACY.md`](PRIVACY.md).
 
 ## Licensing and attribution
 
-- **Original DESIGNFORGE material** is licensed under the **Apache License 2.0**: see [`LICENSE`](LICENSE).
+- **Original DESIGNFORGE material** is licensed under the **MIT License**: see [`LICENSE`](LICENSE).
 - **Third-party material retains its applicable licenses**: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Components and libraries referenced by DESIGNFORGE (including adapted React Bits BlurText and catalog candidates such as Skiper UI, Vengeance UI, Animmaster Lib and GSAP) are governed by **their own** licenses and entitlements.
 
@@ -862,4 +862,4 @@ DESIGNFORGE aims to be transparent about what it does and does not do today.
 - GitHub: [Pearlin-Tech](https://github.com/Pearlin-Tech)
 - Repository: [Pearlin-Tech/DESIGNFORGE](https://github.com/Pearlin-Tech/DESIGNFORGE)
 
-DESIGNFORGE original material is released under the [Apache License 2.0](LICENSE).
+DESIGNFORGE original material is released under the [MIT License](LICENSE).

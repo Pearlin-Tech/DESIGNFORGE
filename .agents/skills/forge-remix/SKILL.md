@@ -5,7 +5,7 @@ description: >-
   design: one takes the composition, one the motion, one the type, one the
   colour. Use when the user shares several sites or asks to make something like
   award-winning references without copying any one of them.
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.1.0"
 ---

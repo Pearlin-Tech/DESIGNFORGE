@@ -6,7 +6,7 @@ description: >-
   turn corrections into taste, and list fresh sites from design galleries. Use
   when the user shares an inspiration link, says they saw a new design or effect,
   or complains about or praises a result.
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.1.0"
 ---

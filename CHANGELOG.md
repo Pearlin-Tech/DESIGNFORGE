@@ -9,6 +9,7 @@ All notable changes to DESIGNFORGE are recorded here.
 - `proof` now catches unreadable text and empty screens.
 - New `forge-3d` and `forge-scout` skills; `curved-text` and `logo-menu` effects.
 - Works alongside other installed design skills.
+- Relicensed from Apache-2.0 to MIT.
 - `plan new|check|show`, the `forge-plan` skill and seven agent roles, a library of the effects seen in shared reels; a list of component libraries with their licences.
 - `page-tear`, `image-wall`, `glass` and `lightning` effects; home pages are long, with a different mechanism per section.
 - Nameable 3D objects, living GPU backgrounds, `render --seconds` video, media recipes and a writing method.

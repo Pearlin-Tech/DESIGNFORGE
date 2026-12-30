@@ -5,7 +5,7 @@ description: >-
   scroll and hover animation, small previews, references and reused components.
   Runs the reference, director, builder and critic roles. Use for any new site,
   redesign, or "make it more creative".
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.1.0"
 ---

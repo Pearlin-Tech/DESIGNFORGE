@@ -2,7 +2,7 @@
 
 This document tracks upstream references, adapted patterns, optional dependencies, and external platform terms referenced by DESIGNFORGE. The core DESIGNFORGE CLI has **zero runtime npm dependencies** and uses **Python standard library modules only**.
 
-> **Licensing Boundary:** DESIGNFORGE's own original code, documentation, and local catalogs are licensed under the **Apache License 2.0** (`Copyright 2026 Pearlin Dadhania`; see [LICENSE](./LICENSE)). Nothing in this repository relicenses third-party projects, adapted patterns, or external assets under Apache 2.0 — each remains subject to its own upstream license and notices below.
+> **Licensing Boundary:** DESIGNFORGE's own original code, documentation, and local catalogs are licensed under the **MIT License** (`Copyright 2026 Pearlin Dadhania`; see [LICENSE](./LICENSE)). Nothing in this repository relicenses third-party projects, adapted patterns, or external assets under MIT — each remains subject to its own upstream license and notices below.
 
 ## Adapted or Referenced Patterns
 
@@ -42,4 +42,4 @@ Images under `examples/*/assets/` were AI-generated strictly as **conceptual moo
 
 ## Owner Note
 
-Copyright holder and Apache-2.0 license are finalized for `Pearlin Dadhania`. Before sharing `examples/*/assets/` externally, confirm desired content licensing for those AI-generated conceptual images.
+Copyright holder and MIT license are finalized for `Pearlin Dadhania`. Before sharing `examples/*/assets/` externally, confirm desired content licensing for those AI-generated conceptual images.

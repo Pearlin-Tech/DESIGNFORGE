@@ -4,7 +4,7 @@ description: >-
   Choose and apply colour themes and combinations for a website: build palettes
   from a brand colour or mood, keep text readable, and change mood between page
   chapters. Use for colour, theme, palette, dark mode or "the colours look bad".
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.1.0"
 ---

@@ -1,7 +1,7 @@
 {
   "name": "@pearlin/designforge",
   "version": "0.2.0",
-  "license": "Apache-2.0",
+  "license": "MIT",
   "private": false,
   "publishConfig": {
     "access": "public"

@@ -5,7 +5,7 @@ description: >-
   choose what it is, model or load it, light it, make it react to scroll and
   pointer, keep it fast, and check it rendered. Use for 3D heroes, product
   viewers, WebGL, Three.js or "make it 3D" requests.
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.1.0"
 ---

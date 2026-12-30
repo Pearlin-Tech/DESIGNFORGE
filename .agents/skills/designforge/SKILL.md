@@ -5,7 +5,7 @@ description: >-
   it looks art-directed: 3D, scroll and hover effects, real references, checked
   in a browser. Use for any request to make, improve or animate a site, however
   short or vague, and to resume or verify web UI work.
-license: Apache-2.0
+license: MIT
 metadata:
   version: "0.12.0"
 ---
